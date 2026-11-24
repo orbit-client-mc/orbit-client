@@ -120,6 +120,15 @@ class ConfigStoreTest {
 	}
 
 	@Test
+	void nonNumericSchemaIsTreatedAsCurrent() throws IOException {
+		writeFile("{\"schema\":\"one\"}");
+
+		ConfigStore store = load();
+
+		assertThat(store.get(MODE)).isEqualTo(MODE.defaultValue());
+	}
+
+	@Test
 	void duplicateOptionPathsAreRejected() {
 		assertThatIllegalArgumentException().isThrownBy(() ->
 			ConfigStore.load(dir.resolve("x.json"), List.of(ENABLED, Option.bool("hud", "enabled", false)), LogManager.getLogger("test")));

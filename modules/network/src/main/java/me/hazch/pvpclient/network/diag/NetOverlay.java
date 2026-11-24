@@ -1,65 +1,116 @@
 package me.hazch.pvpclient.network.diag;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
+import me.hazch.pvpclient.core.config.Option;
+import me.hazch.pvpclient.core.hud.HudAnchor;
+import me.hazch.pvpclient.core.hud.HudElement;
+import me.hazch.pvpclient.core.hud.HudPlacement;
+import me.hazch.pvpclient.core.hud.HudTextStyle;
+import me.hazch.pvpclient.core.module.Setting;
 import me.hazch.pvpclient.network.NetworkOptions;
 import me.hazch.pvpclient.network.interpolation.InterpolationSteps;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
-import net.minecraft.client.render.Window;
-import net.minecraft.client.render.TextRenderer;
 
 /**
- * Connection diagnostics in the top-right corner (toggled with F8, see {@link NetworkControls}). The real ping
- * comes from {@link PingSampler}; the tab value is what the server reports (Hypixel always says 1). The text is
- * rebuilt twice a second, so drawing it costs no allocations in between. Render thread only.
+ * Connection diagnostics HUD element, top-right by default and shown or hidden with F8 (see
+ * {@link NetworkControls}). The real ping comes from {@link PingSampler}; the tab value is what the server reports
+ * (Hypixel always says 1). The text is rebuilt twice a second, so drawing it costs no allocations in between.
+ * Render thread only.
  */
-public final class NetOverlay {
+public final class NetOverlay implements HudElement {
+
+	/** Key of this element in the HUD layout. */
+	public static final String KEY = "network.diagnostics";
+
+	static final Option.Bool SHOW_PING = Option.bool("network", "diagPing", true);
+	static final Option.Bool SHOW_JITTER = Option.bool("network", "diagJitter", true);
+	static final Option.Bool SHOW_TPS = Option.bool("network", "diagTps", true);
+	static final Option.Bool SHOW_QUEUE = Option.bool("network", "diagQueue", true);
+	static final Option.Bool SHOW_PACKETS = Option.bool("network", "diagPackets", true);
+	static final Option.Bool SHOW_INTERPOLATION = Option.bool("network", "diagInterpolation", true);
+	private static final HudTextStyle STYLE = HudTextStyle.of("network", "diag", 0xFFFFFF, false);
 
 	private static final long REFRESH_NANOS = TimeUnit.MILLISECONDS.toNanos(500);
 	private static final double NANOS_PER_SECOND = TimeUnit.SECONDS.toNanos(1);
 	private static final int MARGIN = 4;
-	private static final int LINE_HEIGHT = 10;
-	private static final int WHITE = 0xFFFFFF;
 
-	private static boolean visible;
-	private static String[] lines = new String[0];
-	private static int[] widths = new int[0];
-	private static int screenWidth;
-	private static long lastRefresh;
-	private static long lastPackets;
+	private List<String> lines = List.of("Ping midiendo...");
+	private int width;
+	private long lastRefresh;
+	private long lastPackets;
 
-	private NetOverlay() {
+	public static List<Option<?>> options() {
+		List<Option<?>> options = new ArrayList<>(List.of(SHOW_PING, SHOW_JITTER, SHOW_TPS, SHOW_QUEUE, SHOW_PACKETS,
+			SHOW_INTERPOLATION));
+		options.addAll(STYLE.options());
+		return List.copyOf(options);
 	}
 
-	public static boolean toggle() {
-		visible = !visible;
-		lastRefresh = 0;
-		return visible;
+	@Override
+	public String id() {
+		return "diagnostics";
 	}
 
-	public static boolean isVisible() {
-		return visible;
+	@Override
+	public String name() {
+		return "Diagnóstico de red";
 	}
 
-	public static void render(Minecraft minecraft) {
-		if (!visible || minecraft.options.debugEnabled) {
-			return;
-		}
+	@Override
+	public String description() {
+		return "Ping real, jitter, TPS del servidor y cola de paquetes.";
+	}
+
+	@Override
+	public HudPlacement defaultPlacement() {
+		return new HudPlacement(false, HudAnchor.TOP_RIGHT, -MARGIN, MARGIN, 1.0F);
+	}
+
+	@Override
+	public List<Setting> settings() {
+		List<Setting> settings = new ArrayList<>(List.of(
+			Setting.of(SHOW_PING, "Ping"),
+			Setting.of(SHOW_JITTER, "Jitter"),
+			Setting.of(SHOW_TPS, "TPS del servidor"),
+			Setting.of(SHOW_QUEUE, "Cola de paquetes"),
+			Setting.of(SHOW_PACKETS, "Paquetes por segundo"),
+			Setting.of(SHOW_INTERPOLATION, "Interpolación")));
+		settings.addAll(STYLE.settings());
+		return List.copyOf(settings);
+	}
+
+	@Override
+	public void update(Minecraft minecraft, boolean preview) {
 		long now = System.nanoTime();
 		if (lastRefresh == 0 || now - lastRefresh >= REFRESH_NANOS) {
 			refresh(minecraft, now);
-		}
-		TextRenderer text = minecraft.textRenderer;
-		for (int i = 0; i < lines.length; i++) {
-			text.drawWithShadow(lines[i], screenWidth - MARGIN - widths[i], MARGIN + i * LINE_HEIGHT, WHITE);
+			width = STYLE.width(minecraft.textRenderer, lines);
 		}
 	}
 
-	private static void refresh(Minecraft minecraft, long now) {
+	@Override
+	public int width() {
+		return width;
+	}
+
+	@Override
+	public int height() {
+		return STYLE.height(lines);
+	}
+
+	@Override
+	public void render(Minecraft minecraft, boolean alignRight) {
+		STYLE.draw(minecraft.textRenderer, lines, width, alignRight);
+	}
+
+	private void refresh(Minecraft minecraft, long now) {
 		NetStats stats = NetStats.INSTANCE;
 		long packets = stats.packets();
 		double perSecond = lastRefresh == 0 ? Double.NaN : (packets - lastPackets) / ((now - lastRefresh) / NANOS_PER_SECOND);
@@ -67,20 +118,26 @@ public final class NetOverlay {
 		lastRefresh = now;
 
 		DelayWindow queue = stats.queueDelay();
-		lines = new String[] {
-			"Ping " + realPing() + " (tab " + tabPing(minecraft) + ")",
-			"Jitter " + format(stats.jitterMillis(), "%.1f ms"),
-			"TPS servidor " + format(stats.tps(), "%.1f"),
-			"Cola " + format(queue.medianMillis(), "%.1f ms") + " (máx " + format(queue.maxMillis(), "%.0f") + ")",
-			"Paquetes " + format(perSecond, "%.0f/s"),
-			"Interpolación " + interpolation(stats),
-		};
-		TextRenderer text = minecraft.textRenderer;
-		widths = new int[lines.length];
-		for (int i = 0; i < lines.length; i++) {
-			widths[i] = text.getWidth(lines[i]);
+		List<String> built = new ArrayList<>(6);
+		if (ClientConfig.get(SHOW_PING)) {
+			built.add("Ping " + realPing() + " (tab " + tabPing(minecraft) + ")");
 		}
-		screenWidth = new Window(minecraft).getWidth();
+		if (ClientConfig.get(SHOW_JITTER)) {
+			built.add("Jitter " + format(stats.jitterMillis(), "%.1f ms"));
+		}
+		if (ClientConfig.get(SHOW_TPS)) {
+			built.add("TPS servidor " + format(stats.tps(), "%.1f"));
+		}
+		if (ClientConfig.get(SHOW_QUEUE)) {
+			built.add("Cola " + format(queue.medianMillis(), "%.1f ms") + " (máx " + format(queue.maxMillis(), "%.0f") + ")");
+		}
+		if (ClientConfig.get(SHOW_PACKETS)) {
+			built.add("Paquetes " + format(perSecond, "%.0f/s"));
+		}
+		if (ClientConfig.get(SHOW_INTERPOLATION)) {
+			built.add("Interpolación " + interpolation(stats));
+		}
+		lines = built.isEmpty() ? List.of("Red") : List.copyOf(built);
 	}
 
 	private static String interpolation(NetStats stats) {

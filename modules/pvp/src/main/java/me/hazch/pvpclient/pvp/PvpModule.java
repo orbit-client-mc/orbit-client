@@ -5,6 +5,8 @@ import java.util.List;
 import me.hazch.pvpclient.core.config.ClientConfig;
 import me.hazch.pvpclient.core.config.Option;
 import me.hazch.pvpclient.core.module.ClientModule;
+import me.hazch.pvpclient.core.module.Feature;
+import me.hazch.pvpclient.core.module.FeatureCategory;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -24,6 +26,12 @@ public final class PvpModule implements ClientModule {
 	@Override
 	public List<Option<?>> options() {
 		return PvpOptions.ALL;
+	}
+
+	@Override
+	public List<Feature> features() {
+		return List.of(Feature.toggle("removeHitDelay", "Quitar retraso de golpe",
+			"Sin la espera de 1.8 después de un golpe al aire.", FeatureCategory.PVP, PvpOptions.REMOVE_HIT_DELAY));
 	}
 
 	@Override

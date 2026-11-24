@@ -15,6 +15,7 @@ rootProject.name = "PvPClient"
 include(
     ":modules:auth",
     ":modules:core",
+    ":modules:gui",
     ":modules:hud",
     ":modules:network",
     ":modules:performance",

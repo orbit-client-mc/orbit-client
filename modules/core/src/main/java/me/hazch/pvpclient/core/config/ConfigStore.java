@@ -1,13 +1,7 @@
 package me.hazch.pvpclient.core.config;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -19,8 +13,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import org.apache.logging.log4j.Logger;
 
 /**
@@ -42,7 +34,6 @@ public final class ConfigStore {
 
 	private static final String SCHEMA_KEY = "schema";
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private static final DateTimeFormatter BACKUP_SUFFIX = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 
 	private final Path file;
 	private final Logger logger;
@@ -66,8 +57,10 @@ public final class ConfigStore {
 		Objects.requireNonNull(logger, "logger");
 		Map<String, Option<?>> options = index(declared);
 
-		JsonObject root = readRoot(file, logger);
-		int schema = root.has(SCHEMA_KEY) && root.get(SCHEMA_KEY).isJsonPrimitive() ? root.get(SCHEMA_KEY).getAsInt() : SCHEMA;
+		JsonObject root = JsonFiles.readObject(file, logger);
+		JsonElement schemaValue = root.get(SCHEMA_KEY);
+		boolean numeric = schemaValue != null && schemaValue.isJsonPrimitive() && schemaValue.getAsJsonPrimitive().isNumber();
+		int schema = numeric ? schemaValue.getAsInt() : SCHEMA;
 		boolean newer = schema > SCHEMA;
 		if (newer) {
 			logger.warn("{} was written by a newer PvPClient (schema {} > {}); using defaults and leaving the file untouched", file, schema, SCHEMA);
@@ -119,7 +112,7 @@ public final class ConfigStore {
 			root.add(option.section(), section);
 		}
 		try {
-			writeAtomically(file, GSON.toJson(root));
+			JsonFiles.writeAtomically(file, GSON.toJson(root));
 			stored = root;
 		} catch (IOException e) {
 			logger.error("Could not save {}", file, e);
@@ -155,47 +148,5 @@ public final class ConfigStore {
 			logger.warn("Invalid value for {} in config; using default {}", option.path(), option.defaultValue());
 			return option.defaultValue();
 		});
-	}
-
-	private static JsonObject readRoot(Path file, Logger logger) {
-		if (!Files.exists(file)) {
-			return new JsonObject();
-		}
-		try {
-			JsonElement parsed = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
-			if (parsed.isJsonObject()) {
-				return parsed.getAsJsonObject();
-			}
-			throw new JsonParseException("Top level is not an object");
-		} catch (IOException | JsonParseException | IllegalStateException e) {
-			backUpCorrupt(file, logger, e);
-			return new JsonObject();
-		}
-	}
-
-	private static void backUpCorrupt(Path file, Logger logger, Exception cause) {
-		Path backup = file.resolveSibling(file.getFileName() + ".corrupt-" + LocalDateTime.now().format(BACKUP_SUFFIX));
-		try {
-			Files.move(file, backup, StandardCopyOption.REPLACE_EXISTING);
-			logger.error("{} is unreadable; moved it to {} and using defaults", file, backup.getFileName(), cause);
-		} catch (IOException e) {
-			logger.error("{} is unreadable and could not be backed up; using defaults", file, e);
-		}
-	}
-
-	private static void writeAtomically(Path file, String content) throws IOException {
-		Path parent = file.toAbsolutePath().getParent();
-		Files.createDirectories(parent);
-		Path temp = Files.createTempFile(parent, file.getFileName().toString(), ".tmp");
-		try {
-			Files.writeString(temp, content, StandardCharsets.UTF_8);
-			try {
-				Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-			} catch (AtomicMoveNotSupportedException e) {
-				Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
-			}
-		} finally {
-			Files.deleteIfExists(temp);
-		}
 	}
 }

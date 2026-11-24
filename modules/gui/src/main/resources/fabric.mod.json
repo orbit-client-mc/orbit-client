@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "pvpclient-gui",
+	"version": "${version}",
+	"name": "PvPClient GUI",
+	"description": "The client's screens: the module screen (Right Shift). Bundles the Geist font (SIL OFL 1.1, see assets/pvpclient-gui/font/OFL.txt).",
+	"authors": ["hazch"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"pvpclient:module": ["me.hazch.pvpclient.gui.GuiModule"]
+	},
+	"mixins": ["pvpclient-gui.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": "1.8.9",
+		"java": ">=21",
+		"pvpclient-core": "*",
+		"legacy-lwjgl3": ">=1.4.11 <1.5.0"
+	}
+}

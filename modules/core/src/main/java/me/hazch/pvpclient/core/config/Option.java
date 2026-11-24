@@ -3,6 +3,7 @@ package me.hazch.pvpclient.core.config;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
@@ -11,7 +12,7 @@ import com.google.gson.JsonPrimitive;
  * A typed, validated configuration option stored at {@code <section>.<key>} in {@code pvpclient.json}.
  * Modules declare their options as constants and expose them through {@code ClientModule#options()}.
  */
-public sealed interface Option<T> permits Option.Bool, Option.Choice, Option.IntRange {
+public sealed interface Option<T> permits Option.Bool, Option.Choice, Option.IntRange, Option.Rgb {
 
 	String section();
 
@@ -40,6 +41,10 @@ public sealed interface Option<T> permits Option.Bool, Option.Choice, Option.Int
 
 	static IntRange intRange(String section, String key, int min, int max, int defaultValue) {
 		return new IntRange(section, key, min, max, defaultValue);
+	}
+
+	static Rgb rgb(String section, String key, int defaultValue) {
+		return new Rgb(section, key, defaultValue);
 	}
 
 	private static void requireName(String value, String what) {
@@ -137,6 +142,43 @@ public sealed interface Option<T> permits Option.Bool, Option.Choice, Option.Int
 		@Override
 		public JsonElement encode(Integer value) {
 			return new JsonPrimitive(value);
+		}
+	}
+
+	/** A colour without alpha, {@code 0xRRGGBB}; stored as {@code "#rrggbb"}. */
+	record Rgb(String section, String key, Integer defaultValue) implements Option<Integer> {
+
+		private static final int MAX = 0xFFFFFF;
+		private static final Pattern HEX = Pattern.compile("#[0-9A-Fa-f]{6}");
+
+		public Rgb {
+			requireName(section, "section");
+			requireName(key, "key");
+			if (defaultValue == null || defaultValue < 0 || defaultValue > MAX) {
+				throw new IllegalArgumentException("Invalid colour for " + section + "." + key);
+			}
+		}
+
+		@Override
+		public boolean accepts(Integer value) {
+			return value != null && value >= 0 && value <= MAX;
+		}
+
+		@Override
+		public Optional<Integer> decode(JsonElement json) {
+			if (json == null || !json.isJsonPrimitive() || !json.getAsJsonPrimitive().isString()) {
+				return Optional.empty();
+			}
+			String text = json.getAsString();
+			if (!HEX.matcher(text).matches()) {
+				return Optional.empty();
+			}
+			return Optional.of(Integer.parseInt(text.substring(1), 16));
+		}
+
+		@Override
+		public JsonElement encode(Integer value) {
+			return new JsonPrimitive(String.format(Locale.ROOT, "#%06x", value));
 		}
 	}
 }

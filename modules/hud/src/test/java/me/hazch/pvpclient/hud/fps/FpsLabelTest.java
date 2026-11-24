@@ -36,4 +36,13 @@ class FpsLabelTest {
 
 		assertThat(label.text(-1)).isEqualTo("0 FPS");
 	}
+
+	@Test
+	void formatsChangeTheText() {
+		FpsLabel label = new FpsLabel();
+
+		assertThat(label.text(144, FpsLabel.Format.PREFIX)).isEqualTo("FPS: 144");
+		assertThat(label.text(144, FpsLabel.Format.NUMBER)).isEqualTo("144");
+		assertThat(label.text(144, FpsLabel.Format.SUFFIX)).isEqualTo("144 FPS");
+	}
 }

@@ -3,6 +3,7 @@ package me.hazch.pvpclient.core.module;
 import java.util.List;
 
 import me.hazch.pvpclient.core.config.Option;
+import me.hazch.pvpclient.core.hud.HudElement;
 
 /**
  * A feature module of the client (security, fixes, perf, ui, third-party add-ons...).
@@ -20,6 +21,22 @@ public interface ClientModule {
 
 	/** Options this module stores in {@code pvpclient.json}; loaded before {@link #initialize()}. */
 	default List<Option<?>> options() {
+		return List.of();
+	}
+
+	/**
+	 * Cards this module shows on the module screen (see {@link Feature}); read once, after every module has
+	 * initialised. Ids must be unique within the module.
+	 */
+	default List<Feature> features() {
+		return List.of();
+	}
+
+	/**
+	 * Elements this module draws on the HUD (see {@link HudElement}); read once, after every module has
+	 * initialised. Ids must be unique within the module.
+	 */
+	default List<HudElement> hudElements() {
 		return List.of();
 	}
 }

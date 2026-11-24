@@ -1,5 +1,6 @@
 package me.hazch.pvpclient.network.diag;
 
+import me.hazch.pvpclient.core.hud.ClientHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.KeyBinding;
 import net.ornithemc.osl.keybinds.api.KeybindEvents;
@@ -29,8 +30,8 @@ public final class NetworkControls {
 			return;
 		}
 		while (overlayKey.consumeClick()) {
-			NetOverlay.toggle();
+			ClientHud.find(NetOverlay.KEY).ifPresent(element -> ClientHud.setVisible(element, !ClientHud.placement(element).visible()));
 		}
-		PingSampler.tick(minecraft, NetOverlay.isVisible());
+		PingSampler.tick(minecraft, ClientHud.isEditing() || ClientHud.isVisible(NetOverlay.KEY));
 	}
 }

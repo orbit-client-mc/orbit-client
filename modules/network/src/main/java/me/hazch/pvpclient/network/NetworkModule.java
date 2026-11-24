@@ -4,7 +4,11 @@ import java.util.List;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
 import me.hazch.pvpclient.core.config.Option;
+import me.hazch.pvpclient.core.hud.HudElement;
 import me.hazch.pvpclient.core.module.ClientModule;
+import me.hazch.pvpclient.core.module.Feature;
+import me.hazch.pvpclient.core.module.FeatureCategory;
+import me.hazch.pvpclient.network.diag.NetOverlay;
 import me.hazch.pvpclient.network.diag.NetworkControls;
 import me.hazch.pvpclient.network.srv.JndiSrvLookup;
 import me.hazch.pvpclient.network.srv.ServerAddressResolver;
@@ -30,6 +34,19 @@ public final class NetworkModule implements ClientModule {
 	@Override
 	public List<Option<?>> options() {
 		return NetworkOptions.ALL;
+	}
+
+	@Override
+	public List<Feature> features() {
+		return List.of(
+			Feature.toggle("reducedInterpolation", "Interpolación adaptativa",
+				"Rivales con 1–2 ticks de retraso en lugar de 3, según tu conexión.",
+				FeatureCategory.NETWORK, NetworkOptions.REDUCED_INTERPOLATION).markedAsAdvantage());
+	}
+
+	@Override
+	public List<HudElement> hudElements() {
+		return List.of(new NetOverlay());
 	}
 
 	@Override

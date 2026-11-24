@@ -6,6 +6,12 @@ import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 import java.util.ArrayList;
 import java.util.List;
 
+import me.hazch.pvpclient.core.config.Option;
+import me.hazch.pvpclient.core.hud.HudAnchor;
+import me.hazch.pvpclient.core.hud.HudElement;
+import me.hazch.pvpclient.core.hud.HudPlacement;
+import me.hazch.pvpclient.core.hud.ModuleHudElement;
+import net.minecraft.client.Minecraft;
 import org.junit.jupiter.api.Test;
 
 class ModuleRegistryTest {
@@ -59,5 +65,164 @@ class ModuleRegistryTest {
 	@Test
 	void rejectsNullModuleList() {
 		assertThatNullPointerException().isThrownBy(() -> new ModuleRegistry(null));
+	}
+
+	private record DeclaringModule(String id, List<Feature> declared) implements ClientModule {
+		@Override
+		public void initialize() {
+		}
+
+		@Override
+		public List<Feature> features() {
+			return declared;
+		}
+	}
+
+	private static Feature key(String id) {
+		return Feature.key(id, "Name " + id, "Description", FeatureCategory.HUD, () -> "F8");
+	}
+
+	@Test
+	void collectsFeaturesOfStartedModulesInModuleOrder() {
+		ModuleRegistry registry = new ModuleRegistry(List.of(
+			new DeclaringModule("pvp", List.of(key("b"))),
+			new DeclaringModule("hud", List.of(key("a"), key("c"))),
+			new DeclaringModule("broken", List.of(key("x")))));
+
+		List<ModuleFeature> features = registry.featuresOf(List.of("hud", "pvp"), failure -> {
+		});
+
+		assertThat(features).extracting(ModuleFeature::key).containsExactly("hud.a", "hud.c", "pvp.b");
+	}
+
+	@Test
+	void leavesOutAModuleThatRepeatsAnId() {
+		List<ModuleRegistry.Failure> failures = new ArrayList<>();
+		ModuleRegistry registry = new ModuleRegistry(List.of(
+			new DeclaringModule("hud", List.of(key("a"), key("a"))),
+			new DeclaringModule("pvp", List.of(key("a")))));
+
+		List<ModuleFeature> features = registry.featuresOf(List.of("hud", "pvp"), failures::add);
+
+		assertThat(features).extracting(ModuleFeature::key).containsExactly("pvp.a");
+		assertThat(failures).singleElement().satisfies(f -> assertThat(f.module().id()).isEqualTo("hud"));
+	}
+
+	@Test
+	void leavesOutAModuleWhoseFeaturesThrow() {
+		List<ModuleRegistry.Failure> failures = new ArrayList<>();
+		ClientModule throwing = new ClientModule() {
+			@Override
+			public String id() {
+				return "bad";
+			}
+
+			@Override
+			public void initialize() {
+			}
+
+			@Override
+			public List<Feature> features() {
+				throw new IllegalStateException("boom");
+			}
+		};
+		ModuleRegistry registry = new ModuleRegistry(List.of(throwing, new DeclaringModule("hud", List.of(key("a")))));
+
+		List<ModuleFeature> features = registry.featuresOf(List.of("bad", "hud"), failures::add);
+
+		assertThat(features).extracting(ModuleFeature::key).containsExactly("hud.a");
+		assertThat(failures).singleElement().satisfies(f -> assertThat(f.cause()).hasMessage("boom"));
+	}
+
+	private record OptionModule(String id, List<Option<?>> options, List<Feature> declared, List<HudElement> elements)
+			implements ClientModule {
+		@Override
+		public void initialize() {
+		}
+
+		@Override
+		public List<Feature> features() {
+			return declared;
+		}
+
+		@Override
+		public List<HudElement> hudElements() {
+			return elements;
+		}
+	}
+
+	@Test
+	void leavesOutAToggleWhoseOptionIsNotDeclared() {
+		Option.Bool undeclared = Option.bool("hud", "missing", true);
+		List<ModuleRegistry.Failure> failures = new ArrayList<>();
+		ModuleRegistry registry = new ModuleRegistry(List.of(new OptionModule("hud", List.of(),
+			List.of(Feature.toggle("a", "A", "Description", FeatureCategory.HUD, undeclared)), List.of())));
+
+		assertThat(registry.featuresOf(List.of("hud"), failures::add)).isEmpty();
+		assertThat(failures).singleElement().satisfies(f -> assertThat(f.cause()).hasMessageContaining("hud.missing"));
+	}
+
+	@Test
+	void acceptsSettingsWhoseOptionsAreDeclared() {
+		Option.Bool enabled = Option.bool("hud", "enabled", true);
+		Option.IntRange size = Option.intRange("hud", "size", 1, 10, 5);
+		Feature feature = Feature.toggle("a", "A", "Description", FeatureCategory.HUD, enabled)
+			.withSettings(Setting.of(size, "Tamaño", "px"));
+		ModuleRegistry registry = new ModuleRegistry(List.of(new OptionModule("hud", List.of(enabled, size),
+			List.of(feature), List.of())));
+
+		assertThat(registry.featuresOf(List.of("hud"), failure -> {
+		})).extracting(ModuleFeature::key).containsExactly("hud.a");
+	}
+
+	@Test
+	void collectsHudElementsOfStartedModulesAndDropsInvalidOnes() {
+		Option.Bool undeclared = Option.bool("net", "missing", true);
+		List<ModuleRegistry.Failure> failures = new ArrayList<>();
+		ModuleRegistry registry = new ModuleRegistry(List.of(
+			new OptionModule("hud", List.of(), List.of(), List.of(new StubElement("fps", List.of()), new StubElement("cps", List.of()))),
+			new OptionModule("net", List.of(), List.of(), List.of(new StubElement("ping", List.of(Setting.of(undeclared, "Ping"))))),
+			new OptionModule("dup", List.of(), List.of(), List.of(new StubElement("a", List.of()), new StubElement("a", List.of()))),
+			new OptionModule("off", List.of(), List.of(), List.of(new StubElement("x", List.of())))));
+
+		List<ModuleHudElement> elements = registry.hudElementsOf(List.of("hud", "net", "dup"), failures::add);
+
+		assertThat(elements).extracting(ModuleHudElement::key).containsExactly("hud.fps", "hud.cps");
+		assertThat(failures).extracting(f -> f.module().id()).containsExactlyInAnyOrder("net", "dup");
+	}
+
+	private record StubElement(String id, List<Setting> settings) implements HudElement {
+		@Override
+		public String name() {
+			return id;
+		}
+
+		@Override
+		public String description() {
+			return id;
+		}
+
+		@Override
+		public HudPlacement defaultPlacement() {
+			return HudPlacement.at(HudAnchor.TOP_LEFT, 0, 0);
+		}
+
+		@Override
+		public void update(Minecraft minecraft, boolean preview) {
+		}
+
+		@Override
+		public int width() {
+			return 10;
+		}
+
+		@Override
+		public int height() {
+			return 10;
+		}
+
+		@Override
+		public void render(Minecraft minecraft, boolean alignRight) {
+		}
 	}
 }

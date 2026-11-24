@@ -3,6 +3,7 @@ package me.hazch.pvpclient.performance.profiler;
 import java.nio.file.Path;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.KeyBinding;
 import net.minecraft.text.LiteralText;
 import net.ornithemc.osl.keybinds.api.KeybindEvents;
@@ -31,6 +32,15 @@ public final class ProfilerControls {
 			recordKey = KeybindRegistry.register("Perfilador (grabar 30 s)", Keyboard.KEY_F6, CATEGORY);
 		});
 		MinecraftClientEvents.TICK_END.register(ProfilerControls::tick);
+	}
+
+	/** "overlay / record" key bindings as they are now, for the module screen. */
+	public static String keyNames() {
+		return name(overlayKey) + " / " + name(recordKey);
+	}
+
+	private static String name(KeyBinding key) {
+		return key == null ? "-" : GameOptions.getKeyName(key.getKeyCode());
 	}
 
 	private static void tick(Minecraft minecraft) {
