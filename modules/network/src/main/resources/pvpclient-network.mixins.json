@@ -4,7 +4,10 @@
 	"package": "me.hazch.pvpclient.network.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
-		"ServerAddressMixin"
+		"ServerAddressMixin",
+		"diag.ConnectionMixin",
+		"diag.GameGuiMixin",
+		"diag.PacketUtilsMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
