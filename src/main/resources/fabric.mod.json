@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "pvpclient",
+	"version": "${version}",
+	"name": "PvPClient",
+	"description": "Modern 1.8.9 PvP client on Ornithe.",
+	"authors": ["hazch"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": "1.8.9",
+		"java": ">=21",
+		"legacy-lwjgl3": ">=1.4.11 <1.5.0",
+		"celeritas": "*",
+		"pvpclient-core": "*",
+		"pvpclient-auth": "*",
+		"pvpclient-hud": "*",
+		"pvpclient-network": "*",
+		"pvpclient-performance": "*",
+		"pvpclient-pvp": "*",
+		"pvpclient-security": "*"
+	}
+}

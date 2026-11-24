@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "pvpclient-pvp",
+	"version": "${version}",
+	"name": "PvPClient PvP",
+	"description": "Fixes for vanilla 1.8.9 bugs that affect PvP.",
+	"authors": ["hazch"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"pvpclient:module": ["me.hazch.pvpclient.pvp.PvpModule"]
+	},
+	"mixins": ["pvpclient-pvp.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": "1.8.9",
+		"java": ">=21",
+		"pvpclient-core": "*",
+		"legacy-lwjgl3": ">=1.4.11 <1.5.0"
+	}
+}

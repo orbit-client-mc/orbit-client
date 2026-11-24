@@ -1,0 +1,39 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "me.hazch.pvpclient.performance.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"render.PlayerEntityMixin"
+	],
+	"client": [
+		"client.FramePacingMixin",
+		"client.GameOptionsMixin",
+		"client.MinecraftMixin",
+		"client.TitleScreenMixin",
+		"culling.EntityMixin",
+		"culling.EntityRenderDispatcherMixin",
+		"gui.GameGuiMixin",
+		"gui.PlayerTabOverlayMixin",
+		"nametag.EntityRenderDispatcherMixin",
+		"particle.GameRendererMixin",
+		"particle.ParticleManagerMixin",
+		"particle.WorldMixin",
+		"profiler.EntityRenderDispatcherMixin",
+		"profiler.GameGuiMixin",
+		"profiler.MinecraftMixin",
+		"profiler.ProfilerAccessor",
+		"render.AbstractArmorLayerMixin",
+		"render.EntityRendererMixin",
+		"render.LivingEntityRendererMixin",
+		"render.WorldRendererCloudsMixin",
+		"render.WorldRendererMixin",
+		"text.TextRendererMixin",
+		"texture.HttpTextureMixin",
+		"world.ClientChunkCacheMixin",
+		"world.WorldTickingChunksMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

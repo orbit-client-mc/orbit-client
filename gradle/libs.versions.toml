@@ -1,0 +1,25 @@
+[versions]
+minecraft = "1.8.9"
+feather = "2"
+fabric-loader = "0.20.1"
+osl = "0.23.1"
+loom = "1.19.4"
+ploceus = "1.19.2"
+legacy-lwjgl3 = "1.4.11"
+# >= 2.12 adds JsonReader nesting limits (protects the recursive chat/book JSON parser)
+gson = "2.13.1"
+# Same version Celeritas is compiled against (third_party/celeritas)
+fastutil = "8.5.15"
+junit = "5.12.2"
+assertj = "3.27.3"
+
+[libraries]
+plugin-loom = { module = "net.fabricmc:fabric-loom", version.ref = "loom" }
+plugin-ploceus = { module = "net.ornithemc:ploceus", version.ref = "ploceus" }
+legacy-lwjgl3 = { module = "io.github.moehreag:legacy-lwjgl3", version.ref = "legacy-lwjgl3" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+fastutil = { module = "it.unimi.dsi:fastutil", version.ref = "fastutil" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }

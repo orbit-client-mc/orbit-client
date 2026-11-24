@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "pvpclient-performance",
+	"version": "${version}",
+	"name": "PvPClient Performance",
+	"description": "Removes stutters and leaks of vanilla 1.8.9.",
+	"authors": ["hazch"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"pvpclient:module": ["me.hazch.pvpclient.performance.PerformanceModule"]
+	},
+	"mixins": ["pvpclient-performance.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": "1.8.9",
+		"java": ">=21",
+		"pvpclient-core": "*",
+		"osl-keybinds": "*",
+		"osl-lifecycle-events": "*",
+		"legacy-lwjgl3": ">=1.4.11 <1.5.0"
+	}
+}

@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "me.hazch.pvpclient.auth.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"MinecraftAccessor",
+		"TitleScreenMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

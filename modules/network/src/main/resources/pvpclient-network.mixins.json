@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "me.hazch.pvpclient.network.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"ServerAddressMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

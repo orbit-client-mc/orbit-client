@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "pvpclient-security",
+	"version": "${version}",
+	"name": "PvPClient Security",
+	"description": "Protects the 1.8.9 client against malicious servers and content.",
+	"authors": ["hazch"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"pvpclient:module": ["me.hazch.pvpclient.security.SecurityModule"]
+	},
+	"mixins": ["pvpclient-security.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": "1.8.9",
+		"java": ">=21",
+		"pvpclient-core": "*"
+	}
+}

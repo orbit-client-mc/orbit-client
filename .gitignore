@@ -1,0 +1,17 @@
+.gradle/
+build/
+out/
+run/
+.idea/
+*.iml
+.kotlin/
+*.log
+
+# Decompiled Mojang code: local reference only, never commit or redistribute
+minecraft-src/
+
+# IDE compiler output
+bin/
+
+# Logs written by tests that boot the logger
+logs/

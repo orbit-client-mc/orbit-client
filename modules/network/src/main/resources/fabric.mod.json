@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "pvpclient-network",
+	"version": "${version}",
+	"name": "PvPClient Network",
+	"description": "Networking fixes for the 1.8.9 client on modern Java.",
+	"authors": ["hazch"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"pvpclient:module": ["me.hazch.pvpclient.network.NetworkModule"]
+	},
+	"mixins": ["pvpclient-network.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": "1.8.9",
+		"java": ">=21",
+		"pvpclient-core": "*"
+	}
+}

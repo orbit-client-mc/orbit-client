@@ -1,0 +1,299 @@
+diff --git a/ornithe/build.gradle.kts b/ornithe/build.gradle.kts
+index 0ab14f0..8304d56 100644
+--- a/ornithe/build.gradle.kts
++++ b/ornithe/build.gradle.kts
+@@ -45,7 +45,9 @@ val versionDataMap = mapOf(
+ 
+ val isClientServerSplit = stonecutter.eval(project.name, "<1.3")
+ 
+-val featherVersion = if(isClientServerSplit) 23 else 28
++// PvPClient: 1.8.9 is built against Ornithe intermediary gen2 + Feather gen2, like the client.
++val isGen2 = project.name == "1.8.9"
++val featherVersion = if (isGen2) 2 else if(isClientServerSplit) 23 else 28
+ val versionData = versionDataMap.getOrDefault(project.name, VersionData(project.name))
+ 
+ base.archivesName = "celeritas-fabriclike-mc${versionData.uniminedVersion.replace(Regex("^1\\."), "")}"
+@@ -66,6 +68,9 @@ loom {
+ }
+ 
+ ploceus {
++    if (isGen2) {
++        setIntermediaryGeneration(2)
++    }
+     if (isClientServerSplit) {
+         clientOnlyMappings()
+     }
+@@ -110,6 +115,14 @@ val shadowJar = tasks.register<ShadowJar>("shadowRemapJar") {
+     configurations = listOf(project.configurations.shadow.get())
+     from(zipTree(remapJarTask.get().archiveFile))
+     manifest.from(tasks.named<Jar>("jar").get().manifest)
++    // PvPClient: keep the attributes remapJar adds. Without Fabric-Loom-Mixin-Remap-Type, Loom does not remap the
++    // mixin annotation strings when this jar is consumed as a dependency, and the game crashes in dev.
++    manifest.attributes(mapOf(
++        "Fabric-Loom-Mixin-Remap-Type" to "static",
++        "Fabric-Mapping-Namespace" to "intermediary",
++        "Fabric-Jar-Type" to "classes",
++        "Calamus-Generation" to (if (isGen2) "2" else "1"),
++    ))
+     mergeServiceFiles()
+ 
+     from("COPYING", "COPYING.LESSER", "README.md")
+diff --git a/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/CeleritasWorldRenderer.java b/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/CeleritasWorldRenderer.java
+index 9fbb1f1..f7b40a0 100644
+--- a/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/CeleritasWorldRenderer.java
++++ b/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/CeleritasWorldRenderer.java
+@@ -63,9 +63,9 @@ public class CeleritasWorldRenderer extends SimpleWorldRenderer<World, Primitive
+ 
+         Objects.requireNonNull(viewEntity, "Client must have view entity");
+ 
+-        double x = viewEntity.prevTickX + (viewEntity.x - viewEntity.prevTickX) * ticks;
+-        double y = viewEntity.prevTickY + (viewEntity.y - viewEntity.prevTickY) * ticks + (double) viewEntity.getEyeHeight();
+-        double z = viewEntity.prevTickZ + (viewEntity.z - viewEntity.prevTickZ) * ticks;
++        double x = viewEntity.prevX + (viewEntity.x - viewEntity.prevX) * ticks;
++        double y = viewEntity.prevY + (viewEntity.y - viewEntity.prevY) * ticks + (double) viewEntity.getEyeHeight();
++        double z = viewEntity.prevZ + (viewEntity.z - viewEntity.prevZ) * ticks;
+ 
+         float pitch = viewEntity.pitch;
+         float yaw = viewEntity.yaw;
+diff --git a/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/PrimitiveRenderSectionManager.java b/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/PrimitiveRenderSectionManager.java
+index 3c46bf1..7e30682 100644
+--- a/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/PrimitiveRenderSectionManager.java
++++ b/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/PrimitiveRenderSectionManager.java
+@@ -88,7 +88,7 @@ public class PrimitiveRenderSectionManager extends RenderSectionManager {
+         //var block = this.world.getBlockState(new net.minecraft.util.math.BlockPos(camBlockPos.x(), camBlockPos.y(), camBlockPos.z())).getBlock();
+ 
+         //? if >=1.7 {
+-        //boolean opaque = block.isOpaqueCube();
++        //boolean opaque = block.isOpaque();
+         //?} else
+         boolean opaque = Block.IS_OPAQUE[block];
+ 
+diff --git a/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/compile/PrimitiveChunkBuildContext.java b/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/compile/PrimitiveChunkBuildContext.java
+index 724319e..9a07844 100644
+--- a/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/compile/PrimitiveChunkBuildContext.java
++++ b/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/compile/PrimitiveChunkBuildContext.java
+@@ -1,6 +1,6 @@
+ package org.taumc.celeritas.impl.render.terrain.compile;
+ 
+-import com.mojang.blaze3d.vertex.BufferBuilder;
++import net.minecraft.client.render.vertex.BufferBuilder;
+ import net.minecraft.world.World;
+ import org.embeddedt.embeddium.impl.common.util.MathUtil;
+ import org.embeddedt.embeddium.impl.model.quad.properties.ModelQuadFacing;
+diff --git a/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/compile/task/ChunkBuilderMeshingTask.java b/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/compile/task/ChunkBuilderMeshingTask.java
+index 2391ce4..0b62e91 100644
+--- a/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/compile/task/ChunkBuilderMeshingTask.java
++++ b/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/compile/task/ChunkBuilderMeshingTask.java
+@@ -140,8 +140,8 @@ public class ChunkBuilderMeshingTask extends ChunkBuilderTask<ChunkBuildOutput>
+                         buildContext.copyRawBuffer(IntBuffer.wrap(extTesselator.celeritas$getRawBuffer()), extTesselator.celeritas$getVertexCount(), buffers, buffers.getRenderPassConfiguration().getMaterialForRenderType(pass));
+                         extTesselator.celeritas$reset();
+                         //?} else {
+-                        /*tesselator.begin(GL11C.GL_QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.BLOCK);
+-                        renderBlocks.tessellate(blockState, blockPos, region, tesselator);
++                        /*tesselator.begin(GL11C.GL_QUADS, net.minecraft.client.render.vertex.DefaultVertexFormat.BLOCK);
++                        renderBlocks.render(blockState, blockPos, region, tesselator);
+                         tesselator.end();
+                         buildContext.copyRawBuffer(tesselator.getBuffer().asIntBuffer(), tesselator.getVertexCount(), buffers, buffers.getRenderPassConfiguration().getMaterialForRenderType(pass));
+                         tesselator.clear();
+@@ -150,7 +150,7 @@ public class ChunkBuilderMeshingTask extends ChunkBuilderTask<ChunkBuildOutput>
+                         //? if <1.7 {
+                         boolean opaque = Block.IS_OPAQUE[blockId];
+                         //?} else
+-                        //boolean opaque = block.isOpaqueCube();
++                        //boolean opaque = block.isOpaque();
+ 
+                         if (opaque) {
+                             //? if >=1.8 {
+diff --git a/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/matrix/PrimitiveChunkMatrixGetter.java b/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/matrix/PrimitiveChunkMatrixGetter.java
+index c777e75..4e1e9f8 100644
+--- a/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/matrix/PrimitiveChunkMatrixGetter.java
++++ b/ornithe/src/main/java/org/taumc/celeritas/impl/render/terrain/matrix/PrimitiveChunkMatrixGetter.java
+@@ -1,6 +1,6 @@
+ package org.taumc.celeritas.impl.render.terrain.matrix;
+ 
+-import com.mojang.blaze3d.platform.MemoryTracker;
++import net.minecraft.client.render.platform.MemoryTracker;
+ import org.embeddedt.embeddium.impl.render.chunk.ChunkRenderMatrices;
+ import org.joml.Matrix4f;
+ import org.lwjgl.opengl.GL11;
+diff --git a/ornithe/src/main/java/org/taumc/celeritas/mixin/core/ChunkCacheMixin.java b/ornithe/src/main/java/org/taumc/celeritas/mixin/core/ChunkCacheMixin.java
+index 007473d..273910f 100644
+--- a/ornithe/src/main/java/org/taumc/celeritas/mixin/core/ChunkCacheMixin.java
++++ b/ornithe/src/main/java/org/taumc/celeritas/mixin/core/ChunkCacheMixin.java
+@@ -23,15 +23,15 @@ public class ChunkCacheMixin {
+     //?} else
+     //private net.minecraft.server.world.ServerWorld world;
+ 
+-    @Inject(method = "generateChunk", at = @At(value = "INVOKE", target = "Lnet/minecraft/"
++    @Inject(method = "loadChunk", at = @At(value = "INVOKE", target = "Lnet/minecraft/"
+             //? if >=1.3
+             //+ "server/"
+-            + "world/chunk/ServerChunkCache;loadChunk(II)Lnet/minecraft/world/chunk/WorldChunk;"))
++            + "world/chunk/ServerChunkCache;loadChunkFromStorage(II)Lnet/minecraft/world/chunk/WorldChunk;"))
+     private void markLoaded(int x, int z, CallbackInfoReturnable<WorldChunk> cir, @Share("loaded") LocalBooleanRef didLoad) {
+         didLoad.set(true);
+     }
+ 
+-    @Inject(method = "generateChunk", at = @At("RETURN"))
++    @Inject(method = "loadChunk", at = @At("RETURN"))
+     private void sendLoadEventIfLoaded(int x, int z, CallbackInfoReturnable<WorldChunk> cir, @Share("loaded") LocalBooleanRef didLoad) {
+         if (didLoad.get()) {
+             ChunkTrackerHolder.get(this.world).onChunkStatusAdded(x, z, ChunkStatus.FLAG_ALL);
+diff --git a/ornithe/src/main/java/org/taumc/celeritas/mixin/core/FrustumCullerMixin.java b/ornithe/src/main/java/org/taumc/celeritas/mixin/core/FrustumCullerMixin.java
+index 820f4ac..66f41c1 100644
+--- a/ornithe/src/main/java/org/taumc/celeritas/mixin/core/FrustumCullerMixin.java
++++ b/ornithe/src/main/java/org/taumc/celeritas/mixin/core/FrustumCullerMixin.java
+@@ -22,7 +22,7 @@ public class FrustumCullerMixin implements ViewportProvider {
+     private FrustumData frustum;
+ 
+     @Shadow
+-    private double x, y, z;
++    private double offsetX, offsetY, offsetZ;
+ 
+     /**
+      * @author embeddedt
+@@ -36,7 +36,7 @@ public class FrustumCullerMixin implements ViewportProvider {
+         if (Double.isInfinite(minX) || Double.isInfinite(minY) || Double.isInfinite(minZ) || Double.isInfinite(maxX) || Double.isInfinite(maxY) || Double.isInfinite(maxZ)) {
+             return true;
+         }
+-        return ((IFrustumData)frustum).celeritas$getJomlFrustum().testAab((float) (minX - this.x), (float) (minY - this.y), (float) (minZ - this.z), (float) (maxX - this.x), (float) (maxY - this.y), (float) (maxZ - this.z));
++        return ((IFrustumData)frustum).celeritas$getJomlFrustum().testAab((float) (minX - this.offsetX), (float) (minY - this.offsetY), (float) (minZ - this.offsetZ), (float) (maxX - this.offsetX), (float) (maxY - this.offsetY), (float) (maxZ - this.offsetZ));
+     }
+ 
+     @Override
+@@ -49,6 +49,6 @@ public class FrustumCullerMixin implements ViewportProvider {
+                 .mul(modelMatrix)
+                 .translate(eyeOffset);
+         FrustumIntersection jomlFrustum = new FrustumIntersection(viewProjection, true);
+-        return new Viewport(jomlFrustum::testAab, new Vector3d(this.x, this.y, this.z).add(eyeOffset));
++        return new Viewport(jomlFrustum::testAab, new Vector3d(this.offsetX, this.offsetY, this.offsetZ).add(eyeOffset));
+     }
+ }
+diff --git a/ornithe/src/main/java/org/taumc/celeritas/mixin/core/GameRendererMixin.java b/ornithe/src/main/java/org/taumc/celeritas/mixin/core/GameRendererMixin.java
+index b1db50c..346afe4 100644
+--- a/ornithe/src/main/java/org/taumc/celeritas/mixin/core/GameRendererMixin.java
++++ b/ornithe/src/main/java/org/taumc/celeritas/mixin/core/GameRendererMixin.java
+@@ -26,7 +26,7 @@ public class GameRendererMixin {
+     @Shadow
+     private Minecraft minecraft;
+ 
+-    @Inject(method = "setupFog", at = @At("RETURN"))
++    @Inject(method = "setupClearColor", at = @At("RETURN"))
+     private void captureFogColor(float par1, CallbackInfo ci) {
+         GLStateManagerFogService.fogColorRed = this.fogRed;
+         GLStateManagerFogService.fogColorGreen = this.fogGreen;
+diff --git a/ornithe/src/main/java/org/taumc/celeritas/mixin/core/MultiplayerChunkCacheMixin.java b/ornithe/src/main/java/org/taumc/celeritas/mixin/core/MultiplayerChunkCacheMixin.java
+index 8c9938d..30618ed 100644
+--- a/ornithe/src/main/java/org/taumc/celeritas/mixin/core/MultiplayerChunkCacheMixin.java
++++ b/ornithe/src/main/java/org/taumc/celeritas/mixin/core/MultiplayerChunkCacheMixin.java
+@@ -19,7 +19,7 @@ public class MultiplayerChunkCacheMixin {
+     @Shadow
+     private World world;
+ 
+-    @Inject(method = "generateChunk", at = @At("RETURN"))
++    @Inject(method = "loadChunk", at = @At("RETURN"))
+     private void afterLoadChunkFromPacket(int x, int z, CallbackInfoReturnable<WorldChunk> cir) {
+         ChunkTrackerHolder.get(this.world).onChunkStatusAdded(x, z, ChunkStatus.FLAG_ALL);
+     }
+diff --git a/ornithe/src/main/java/org/taumc/celeritas/mixin/core/TessellatorAccessor.java b/ornithe/src/main/java/org/taumc/celeritas/mixin/core/TessellatorAccessor.java
+index 979a0af..260cd49 100644
+--- a/ornithe/src/main/java/org/taumc/celeritas/mixin/core/TessellatorAccessor.java
++++ b/ornithe/src/main/java/org/taumc/celeritas/mixin/core/TessellatorAccessor.java
+@@ -1,6 +1,6 @@
+ package org.taumc.celeritas.mixin.core;
+ 
+-import com.mojang.blaze3d.vertex.BufferBuilder;
++import net.minecraft.client.render.vertex.BufferBuilder;
+ import org.spongepowered.asm.mixin.Mixin;
+ 
+ @Mixin(BufferBuilder.class)
+diff --git a/ornithe/src/main/java/org/taumc/celeritas/mixin/core/TessellatorMixin.java b/ornithe/src/main/java/org/taumc/celeritas/mixin/core/TessellatorMixin.java
+index e2ca144..00a52c2 100644
+--- a/ornithe/src/main/java/org/taumc/celeritas/mixin/core/TessellatorMixin.java
++++ b/ornithe/src/main/java/org/taumc/celeritas/mixin/core/TessellatorMixin.java
+@@ -1,7 +1,7 @@
+ package org.taumc.celeritas.mixin.core;
+ 
+ //? if <1.8 {
+-import com.mojang.blaze3d.vertex.BufferBuilder;
++import net.minecraft.client.render.vertex.BufferBuilder;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+ import org.taumc.celeritas.impl.extensions.TessellatorExtension;
+diff --git a/ornithe/src/main/java/org/taumc/celeritas/mixin/core/WorldChunkAccessor.java b/ornithe/src/main/java/org/taumc/celeritas/mixin/core/WorldChunkAccessor.java
+index 0c0de55..76e0d16 100644
+--- a/ornithe/src/main/java/org/taumc/celeritas/mixin/core/WorldChunkAccessor.java
++++ b/ornithe/src/main/java/org/taumc/celeritas/mixin/core/WorldChunkAccessor.java
+@@ -6,6 +6,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
+ 
+ @Mixin(WorldChunk.class)
+ public interface WorldChunkAccessor {
+-    @Accessor
++    @Accessor("lastSaveHadEntities")
+     boolean getHasEntities();
+ }
+diff --git a/ornithe/src/main/java/org/taumc/celeritas/mixin/core/WorldRendererMixin.java b/ornithe/src/main/java/org/taumc/celeritas/mixin/core/WorldRendererMixin.java
+index 2d31c92..78e452f 100644
+--- a/ornithe/src/main/java/org/taumc/celeritas/mixin/core/WorldRendererMixin.java
++++ b/ornithe/src/main/java/org/taumc/celeritas/mixin/core/WorldRendererMixin.java
+@@ -1,7 +1,7 @@
+ package org.taumc.celeritas.mixin.core;
+ 
+ import com.llamalad7.mixinextras.sugar.Local;
+-import com.mojang.blaze3d.platform.Lighting;
++import net.minecraft.client.render.platform.Lighting;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.render.Culler;
+ import net.minecraft.client.render.entity.EntityRenderDispatcher;
+@@ -43,7 +43,7 @@ public abstract class WorldRendererMixin implements RenderGlobalExtension {
+ 
+     //? if >=1.8 {
+     /*@Shadow
+-    private int viewDistance;
++    private int lastViewDistance;
+ 
+     @Shadow
+     public abstract void reload();
+@@ -55,7 +55,7 @@ public abstract class WorldRendererMixin implements RenderGlobalExtension {
+     private EntityRenderDispatcher entityRenderDispatcher;
+ 
+     @Shadow
+-    private int globalEntityCount;
++    private int renderedEntityCount;
+     *///?}
+ 
+     private CeleritasWorldRenderer renderer;
+@@ -107,10 +107,10 @@ public abstract class WorldRendererMixin implements RenderGlobalExtension {
+ 
+         Lighting.turnOff();
+ 
+-        double d3 = viewEntity.prevTickX + (viewEntity.x - viewEntity.prevTickX) * ticks;
++        double d3 = viewEntity.prevX + (viewEntity.x - viewEntity.prevX) * ticks;
+         // Do not apply eye height here or weird offsets will happen
+-        double d4 = viewEntity.prevTickY + (viewEntity.y - viewEntity.prevTickY) * ticks;
+-        double d5 = viewEntity.prevTickZ + (viewEntity.z - viewEntity.prevTickZ) * ticks;
++        double d4 = viewEntity.prevY + (viewEntity.y - viewEntity.prevY) * ticks;
++        double d5 = viewEntity.prevZ + (viewEntity.z - viewEntity.prevZ) * ticks;
+ 
+         //? if >=1.0.0-beta.8 {
+         this.minecraft.gameRenderer.enableLightMap(/*? if <1.8 {*/ticks/*?}*/);
+@@ -139,7 +139,7 @@ public abstract class WorldRendererMixin implements RenderGlobalExtension {
+     @Overwrite
+     //? if >=1.8 {
+     /*public void setupRender(Entity camera, double tickDelta, Culler culler, int frame, boolean loadChunks) {
+-        if (this.minecraft.options.viewDistance != this.viewDistance) {
++        if (this.minecraft.options.viewDistance != this.lastViewDistance) {
+             this.reload();
+         }
+ 
+@@ -234,8 +234,8 @@ public abstract class WorldRendererMixin implements RenderGlobalExtension {
+                 }
+             }
+ 
+-            this.globalEntityCount++;
+-            this.entityRenderDispatcher.renderSecondPass(entity, tickDelta);
++            this.renderedEntityCount++;
++            this.entityRenderDispatcher.render(entity, tickDelta);
+         }
+     }
+     *///?}

@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "pvpclient-hud",
+	"version": "${version}",
+	"name": "PvPClient HUD",
+	"description": "In-game HUD elements (FPS counter).",
+	"authors": ["hazch"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"pvpclient:module": ["me.hazch.pvpclient.hud.HudModule"]
+	},
+	"mixins": ["pvpclient-hud.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": "1.8.9",
+		"java": ">=21",
+		"pvpclient-core": "*"
+	}
+}

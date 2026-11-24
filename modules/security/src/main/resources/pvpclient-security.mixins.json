@@ -1,0 +1,26 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "me.hazch.pvpclient.security.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"client.MinecraftMixin",
+		"client.ResourcePacksMixin",
+		"client.ServerListEntryWidgetMixin",
+		"client.SnooperMixin",
+		"entity.SyncedDataMixin",
+		"network.BlocksUpdateS2CPacketMixin",
+		"network.ClientPlayNetworkHandlerMixin",
+		"network.CommandSuggestionsS2CPacketMixin",
+		"network.ExplosionS2CPacketMixin",
+		"network.MapDataS2CPacketMixin",
+		"network.PacketByteBufMixin",
+		"network.RemoveEntitiesS2CPacketMixin",
+		"network.WorldChunksS2CPacketMixin",
+		"skin.SkinManagerMixin",
+		"text.TextSerializerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
