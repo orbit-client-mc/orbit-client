@@ -42,6 +42,25 @@ loom {
             // Mojang's patchy instantiates the JDK DNS provider reflectively for SRV lookups; on Java 9+
             // that needs this export. The PvPClient 1.8.9 version JSON must pass the same JVM argument.
             vmArg("--add-exports=jdk.naming.dns/com.sun.jndi.dns=ALL-UNNAMED")
+            // Garbage collector, chosen by measuring world changes on Hypixel (-Pgc=zgc|g1|default).
+            // Generational ZGC is the default: 30 s with two world changes paused 0.17 ms in total, against
+            // 218 ms for the tuned G1 below, at no extra CPU. Fixed heaps, so they never resize mid-game.
+            // The PvPClient launcher profile must pass the same arguments.
+            // A larger code cache keeps JIT churn (mixins, JFR) from forcing a code-unloading collection.
+            val common = listOf("-XX:+AlwaysPreTouch", "-XX:+DisableExplicitGC", "-XX:ReservedCodeCacheSize=512m")
+            val heap = listOf("-Xms2G", "-Xmx2G") + common
+            when (providers.gradleProperty("gc").getOrElse("zgc")) {
+                "g1" -> vmArgs(heap + listOf(
+                    "-XX:+UseG1GC",
+                    "-XX:MaxGCPauseMillis=15",
+                    // 4 MiB regions: chunk packets (up to ~2 MiB) stay out of the humongous path.
+                    "-XX:G1HeapRegionSize=4M",
+                    "-XX:+ParallelRefProcEnabled",
+                ))
+                "zgc" -> vmArgs(listOf("-Xms3G", "-Xmx3G") + common + listOf("-XX:+UseZGC", "-XX:+ZGenerational"))
+                "default" -> {}
+                else -> throw GradleException("Unknown -Pgc value; use zgc, g1 or default")
+            }
             // Dev only: apply every mixin at start-up so broken injections fail fast (see CoreBootstrap).
             vmArg("-Dpvpclient.mixinAudit=true")
             // Microsoft login (account button on the title screen); a public client ID, not a secret.
