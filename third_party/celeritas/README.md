@@ -7,7 +7,8 @@ published here as required.
 
 - Upstream: https://git.taumc.org/embeddedt/celeritas
 - Commit: `f4c050b44493b827b8ec5569f6c7d2927509a350` (2026-11-23, 2.6.0-dev)
-- Binary: `libs/celeritas-2.6.0-dev+pvpclient-mc1.8.9.jar`
+- Binary: `libs/maven/me/hazch/pvpclient/vendored/celeritas/2.6.0-dev+pvpclient-mc1.8.9/` (a Maven
+  layout, `me.hazch.pvpclient.vendored:celeritas`, so Loom can nest it; fastutil is nested separately)
 
 ## Our patch (`pvpclient-gen2.patch`)
 
@@ -32,6 +33,9 @@ git apply ../PvPClient/third_party/celeritas/pvpclient-gen2.patch
 ./gradlew -Pceleritas_target_versions=1.8.9 :ornithe:1.8.9:packageJar
 # -> build/libs/2.6.0-dev/celeritas-fabriclike-mc8.9-2.6.0-dev.jar
 ```
+
+Copy that jar over `celeritas-2.6.0-dev+pvpclient-mc1.8.9.jar` in the Maven folder above (bump the
+version in `gradle/libs.versions.toml` and the folder/pom names if the build changes).
 
 The build must report no `Cannot remap ...` warnings: those are mixin targets still using gen1 names
 and crash the game on start.

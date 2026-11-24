@@ -7,14 +7,25 @@ base.archivesName.set("pvpclient")
 
 val featureModules = subprojects.filter { it.parent?.path == ":modules" }
 
+repositories {
+    // Vendored builds of third-party mods (see third_party/); a Maven layout so Loom can nest them.
+    maven(uri("libs/maven")) {
+        name = "Vendored"
+        content { includeGroup("me.hazch.pvpclient.vendored") }
+    }
+}
+
 dependencies {
     // Replaces LWJGL 2 with LWJGL 3 at runtime (SDL3 window/input, modern natives).
     modImplementation(libs.legacy.lwjgl3)
 
     // Celeritas terrain renderer (LGPL-3.0, own mod jar), built for gen2 from third_party/celeritas.
     // Its fastutil dependency is not shaded and 1.8.9 does not ship it.
-    modImplementation(files("libs/celeritas-2.6.0-dev+pvpclient-mc1.8.9.jar"))
+    // Both ship inside the release jar (jar-in-jar) so the client is self-contained.
+    modImplementation(libs.celeritas)
+    include(libs.celeritas)
     implementation(libs.fastutil)
+    include(libs.fastutil)
 
     featureModules.forEach { module ->
         implementation(project(module.path, "namedElements"))

@@ -10,6 +10,7 @@ legacy-lwjgl3 = "1.4.11"
 gson = "2.13.1"
 # Same version Celeritas is compiled against (third_party/celeritas)
 fastutil = "8.5.15"
+celeritas = "2.6.0-dev+pvpclient-mc1.8.9"
 junit = "5.12.2"
 assertj = "3.27.3"
 
@@ -19,6 +20,7 @@ plugin-ploceus = { module = "net.ornithemc:ploceus", version.ref = "ploceus" }
 legacy-lwjgl3 = { module = "io.github.moehreag:legacy-lwjgl3", version.ref = "legacy-lwjgl3" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 fastutil = { module = "it.unimi.dsi:fastutil", version.ref = "fastutil" }
+celeritas = { module = "me.hazch.pvpclient.vendored:celeritas", version.ref = "celeritas" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
