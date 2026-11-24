@@ -4,6 +4,7 @@
 	"package": "me.hazch.pvpclient.network.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"RemoteClientPlayerEntityMixin",
 		"ServerAddressMixin",
 		"diag.ConnectionMixin",
 		"diag.GameGuiMixin",

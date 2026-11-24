@@ -3,6 +3,9 @@ package me.hazch.pvpclient.network.diag;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
+import me.hazch.pvpclient.core.config.ClientConfig;
+import me.hazch.pvpclient.network.NetworkOptions;
+import me.hazch.pvpclient.network.interpolation.InterpolationSteps;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
@@ -70,6 +73,7 @@ public final class NetOverlay {
 			"TPS servidor " + format(stats.tps(), "%.1f"),
 			"Cola " + format(queue.medianMillis(), "%.1f ms") + " (máx " + format(queue.maxMillis(), "%.0f") + ")",
 			"Paquetes " + format(perSecond, "%.0f/s"),
+			"Interpolación " + interpolation(stats),
 		};
 		TextRenderer text = minecraft.textRenderer;
 		widths = new int[lines.length];
@@ -77,6 +81,14 @@ public final class NetOverlay {
 			widths[i] = text.getWidth(lines[i]);
 		}
 		screenWidth = new Window(minecraft).getWidth();
+	}
+
+	private static String interpolation(NetStats stats) {
+		if (!ClientConfig.get(NetworkOptions.REDUCED_INTERPOLATION)) {
+			return InterpolationSteps.VANILLA + " ticks (vanilla)";
+		}
+		int steps = InterpolationSteps.forJitter(stats.jitterMillis());
+		return steps + (steps == 1 ? " tick" : " ticks") + " (adaptativa)";
 	}
 
 	private static String realPing() {

@@ -1,12 +1,20 @@
 package me.hazch.pvpclient.network;
 
+import java.util.List;
+
+import me.hazch.pvpclient.core.config.ClientConfig;
+import me.hazch.pvpclient.core.config.Option;
 import me.hazch.pvpclient.core.module.ClientModule;
 import me.hazch.pvpclient.network.diag.NetworkControls;
 import me.hazch.pvpclient.network.srv.JndiSrvLookup;
 import me.hazch.pvpclient.network.srv.ServerAddressResolver;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /** Networking fixes and upgrades for the 1.8.9 client: SRV resolution and connection diagnostics (F8). */
 public final class NetworkModule implements ClientModule {
+
+	private static final Logger LOGGER = LogManager.getLogger("PvPClient/Network");
 
 	private static final ServerAddressResolver ADDRESS_RESOLVER = new ServerAddressResolver(new JndiSrvLookup());
 
@@ -20,7 +28,13 @@ public final class NetworkModule implements ClientModule {
 	}
 
 	@Override
+	public List<Option<?>> options() {
+		return NetworkOptions.ALL;
+	}
+
+	@Override
 	public void initialize() {
 		NetworkControls.install();
+		LOGGER.info("Network active: reducedInterpolation={}", ClientConfig.get(NetworkOptions.REDUCED_INTERPOLATION));
 	}
 }
