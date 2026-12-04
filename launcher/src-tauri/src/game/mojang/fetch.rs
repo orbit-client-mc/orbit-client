@@ -1,5 +1,6 @@
-//! Downloads that are only kept once proven right: HTTPS from a fixed list of origins, no
-//! redirects, size and hash checked while writing to a temporary file that is then renamed.
+//! Downloads that are only kept once proven right: HTTPS from a fixed list of origins, redirects
+//! only to another of them, size and hash checked while writing to a temporary file that is then
+//! renamed.
 
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
@@ -23,6 +24,8 @@ const ORIGINS: &[&str] = &[
     "https://libraries.minecraft.net",
     ASSETS_URL,
 ];
+/// GitHub's release downloads take two: the address, then a signed one on its file server.
+const MAX_REDIRECTS: usize = 3;
 /// Generic on purpose: it must say nothing about the player.
 const USER_AGENT: &str = concat!("orbit-launcher/", env!("CARGO_PKG_VERSION"));
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
@@ -45,7 +48,12 @@ impl Endpoints {
         Self {
             manifest_url: MANIFEST_URL.to_owned(),
             assets_url: ASSETS_URL.to_owned(),
-            origins: ORIGINS.iter().map(|o| (*o).to_owned()).collect(),
+            // Orbit's own jar comes from the repository's releases.
+            origins: ORIGINS
+                .iter()
+                .chain(crate::game::release::ORIGINS)
+                .map(|o| (*o).to_owned())
+                .collect(),
         }
     }
 }
@@ -190,9 +198,21 @@ async fn read(
 
 impl Fetcher {
     pub fn new(origins: Vec<String>) -> Result<Self, InstallError> {
+        let allowed = origins.clone();
+        let policy = redirect::Policy::custom(move |attempt| {
+            let origin = attempt.url().origin().ascii_serialization();
+            // `previous` holds the first address too.
+            if attempt.previous().len() > MAX_REDIRECTS {
+                attempt.error("too many redirects")
+            } else if allowed.contains(&origin) {
+                attempt.follow()
+            } else {
+                attempt.error(format!("a redirect to {origin}, which is not trusted"))
+            }
+        });
         let client = Client::builder()
             .user_agent(USER_AGENT)
-            .redirect(redirect::Policy::none())
+            .redirect(policy)
             .connect_timeout(CONNECT_TIMEOUT)
             .read_timeout(STALL_TIMEOUT)
             .build()
@@ -217,7 +237,16 @@ impl Fetcher {
             .get(self.trusted(url)?)
             .send()
             .await
-            .map_err(|error| network(url, &error))
+            .map_err(|error| {
+                // Refused by the redirect policy: no attempt would go anywhere else.
+                if error.is_redirect() {
+                    InstallError::Untrusted {
+                        url: url.to_owned(),
+                    }
+                } else {
+                    network(url, &error)
+                }
+            })
     }
 
     async fn get(&self, url: &str) -> Result<reqwest::Response, InstallError> {

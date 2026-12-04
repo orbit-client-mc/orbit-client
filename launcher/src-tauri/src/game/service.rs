@@ -26,13 +26,14 @@ use super::fabric::profile::FabricEndpoints;
 use super::instance::Instance;
 use super::java::{self, JavaRuntime, JavaSearch};
 use super::jvm_args::{self, JvmSettings};
-use super::log::LogLine;
+use super::log::{LogLevel, LogLine};
 use super::modpack::record::RecordError;
 use super::mojang::command::{self as vanilla_command, FabricLaunch, VanillaInputs};
 use super::mojang::fetch::Endpoints;
 use super::mojang::install::Installer;
 use super::mojang::natives;
 use super::project::{self, ProjectJar};
+use super::release::{self, ReleaseSource};
 use super::sandbox::Isolation;
 use super::sources::{self, GameFiles, LocalLayout};
 use super::supervisor::{EventSink, GameStatus, Reservation, Supervisor, SupervisorConfig};
@@ -105,6 +106,9 @@ pub struct GameService {
     fabric: FabricPack,
     fabric_endpoints: FabricEndpoints,
     modrinth: Modrinth,
+    /// Where Orbit's own jar for the Orbit mode comes from; without it the mode has only the pinned
+    /// mods.
+    orbit_release: Option<ReleaseSource>,
     /// Present from the start of a vanilla launch until its process is spawned. Whoever takes it
     /// decides: `stop` cancels the launch, the launch goes ahead.
     cancel_install: Mutex<Option<oneshot::Sender<()>>>,
@@ -139,6 +143,7 @@ impl GameService {
             fabric: FabricPack::for_26_1_2(),
             fabric_endpoints: FabricEndpoints::production(),
             modrinth: Modrinth::new(ModrinthEndpoints::production()),
+            orbit_release: None,
             cancel_install: Mutex::new(None),
             installing_pack: Mutex::new(None),
         }
@@ -172,12 +177,56 @@ impl GameService {
         self
     }
 
+    /// Adds Orbit's own jar, from the repository's releases, to the Orbit mode.
+    pub fn with_orbit_release(mut self, source: ReleaseSource) -> Self {
+        self.orbit_release = Some(source);
+        self
+    }
+
     /// The mods the launcher itself puts in the target's folder.
     fn base_mods(&self, target: LaunchTarget) -> Vec<PackMod> {
+        self.base_mods_with(target, self.orbit_jar())
+    }
+
+    /// The same with `orbit` as Orbit's own jar.
+    fn base_mods_with(&self, target: LaunchTarget, orbit: Option<PackMod>) -> Vec<PackMod> {
         match target {
-            LaunchTarget::Orbit2612 => self.fabric.mods.clone(),
+            LaunchTarget::Orbit2612 => {
+                let mut mods = self.fabric.mods.clone();
+                mods.extend(orbit);
+                mods
+            }
             _ => Vec::new(),
         }
+    }
+
+    /// Orbit's jar as the last release kept lists it. Reads a small file.
+    fn orbit_jar(&self) -> Option<PackMod> {
+        let (source, vanilla) = (self.orbit_release.as_ref()?, self.vanilla.as_ref()?);
+        release::kept_jar(
+            &vanilla.data_dir,
+            &self.fabric.minecraft,
+            &source.download_prefix,
+        )
+    }
+
+    /// Reads the newest release before an Orbit launch. Without it the launch goes on with the jar
+    /// kept from before, and the log says so.
+    async fn newest_orbit_release(&self) -> Option<release::Newest> {
+        let source = self.orbit_release.as_ref()?;
+        let error = match release::newest(source, &self.fabric.minecraft).await {
+            Ok(newest) => return Some(newest),
+            Err(error) => error,
+        };
+        let text = match self.orbit_jar() {
+            Some(jar) => format!(
+                "could not check for a newer Orbit client ({error}); starting {}",
+                jar.version_id
+            ),
+            None => format!("could not get the Orbit client ({error}); starting without it"),
+        };
+        self.supervisor.note(LogLevel::Warn, text);
+        None
     }
 
     /// Whether `minecraft`'s Fabric is the one the launcher ships pinned. The others are asked
@@ -553,6 +602,13 @@ impl GameService {
             let java = tokio::task::spawn_blocking(move || this.require_java(major))
                 .await
                 .map_err(task_failed)??;
+            let newest = match &choice {
+                Downloaded::Fixed {
+                    target: LaunchTarget::Orbit2612,
+                    ..
+                } => self.newest_orbit_release().await,
+                _ => None,
+            };
             // Held from reading the mods folder until the game is up: no mod changes in between.
             let mut lock = vanilla.installer.lock().await?;
             // The loader and the base mods are downloaded with the version: one progress bar.
@@ -563,7 +619,12 @@ impl GameService {
                     Some(mode) => {
                         // Asked for first: without it, nothing in the folder is touched.
                         let fabric = self.fixed_loader(&lock, vanilla, &version).await?;
-                        let (dir, wanted) = (instance.dir().to_owned(), self.base_mods(*target));
+                        let orbit = match &newest {
+                            Some(newest) => newest.jar.clone(),
+                            None => self.orbit_jar(),
+                        };
+                        let dir = instance.dir().to_owned();
+                        let wanted = self.base_mods_with(*target, orbit);
                         let (id, minecraft, loader) =
                             (target.id(), version.clone(), self.fabric.loader.clone());
                         let (plan, returned) = tokio::task::spawn_blocking(move || {
@@ -613,6 +674,18 @@ impl GameService {
                 lock = tokio::task::spawn_blocking(move || plan.commit().map(|()| lock))
                     .await
                     .map_err(task_failed)??;
+            }
+            // Its jar is in place now: from here on it is what a launch without network plays.
+            if let Some(newest) = newest {
+                let data_dir = vanilla.data_dir.clone();
+                let kept =
+                    tokio::task::spawn_blocking(move || release::keep(&data_dir, &newest.manifest))
+                        .await
+                        .map_err(task_failed)?;
+                if let Err(error) = kept {
+                    let text = format!("could not keep the Orbit release for later: {error}");
+                    self.supervisor.note(LogLevel::Warn, text);
+                }
             }
             Ok::<_, GameError>((java, installed, loader, lock))
         };

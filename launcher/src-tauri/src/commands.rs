@@ -27,6 +27,7 @@ use crate::game::modpack::remove::PackRemoved;
 use crate::game::mojang::fetch::Endpoints as MojangEndpoints;
 use crate::game::mojang::install::InstallProgress;
 use crate::game::project;
+use crate::game::release::ReleaseSource;
 use crate::game::sandbox::Isolation;
 use crate::game::service::{FolderBusy, GameService, PackInstalled, PackSummary, Readiness};
 use crate::game::sources::LocalLayout;
@@ -194,7 +195,8 @@ impl GameState {
             LocalLayout::from_environment(project::project_root()),
             JavaSearch::from_environment(),
         )
-        .with_vanilla(data_dir, MojangEndpoints::mojang());
+        .with_vanilla(data_dir, MojangEndpoints::mojang())
+        .with_orbit_release(ReleaseSource::github());
         Ok(Arc::new(service))
     }
 

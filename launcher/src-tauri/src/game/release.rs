@@ -1,0 +1,338 @@
+//! Orbit's own jar for 26.1.2, from the newest GitHub release of the repository.
+//!
+//! The release workflow publishes `manifest.json` beside the files, with the size and SHA-512 of
+//! each. A launch reads it, and the jar becomes one more base mod of the Orbit mode: downloaded and
+//! checked like the others, and replaced when a newer release lists another. A manifest is kept
+//! once its jar is in place, so a launch without network plays the jar it already has.
+//!
+//! The manifest is trusted as far as its address: a file it lists must be one of this repository's
+//! release downloads, of the same version, and no larger than [`MAX_JAR_BYTES`].
+
+use std::fs;
+use std::io;
+use std::path::{Path, PathBuf};
+
+use serde::Deserialize;
+use thiserror::Error;
+
+use super::fabric::pack::PackMod;
+use super::mojang::fetch::Fetcher;
+use super::mojang::install::InstallError;
+
+/// The newest release's manifest: GitHub sends `latest` to it.
+pub const MANIFEST_URL: &str =
+    "https://github.com/orbit-client-mc/orbit-client/releases/latest/download/manifest.json";
+/// Every file the manifest may list starts with this, then `v<version>/<name>`.
+pub const DOWNLOAD_PREFIX: &str =
+    "https://github.com/orbit-client-mc/orbit-client/releases/download/";
+/// Where those downloads are served from: GitHub answers with a redirect to its file servers.
+pub const ORIGINS: &[&str] = &[
+    "https://github.com",
+    "https://release-assets.githubusercontent.com",
+    "https://objects.githubusercontent.com",
+];
+/// The manifest kept from the last launch that could read one, in the data folder.
+pub const KEPT_MANIFEST: &str = "orbit-release.json";
+/// The base-mod id of the jar, so a newer release replaces the file of an older one.
+pub const PROJECT_ID: &str = "orbit-client";
+/// The largest jar accepted. Today's is about half a MB.
+pub const MAX_JAR_BYTES: u64 = 64 * 1024 * 1024;
+const MAX_MANIFEST_BYTES: u64 = 64 * 1024;
+const SCHEMA: u32 = 1;
+const MAX_VERSION_CHARS: usize = 32;
+const SHA512_HEX_CHARS: usize = 128;
+
+/// Where the release is read from. Tests point it at a local server.
+#[derive(Debug, Clone)]
+pub struct ReleaseSource {
+    pub manifest_url: String,
+    pub download_prefix: String,
+    /// `scheme://host[:port]` of every server the manifest may come from, redirects included.
+    pub origins: Vec<String>,
+}
+
+impl ReleaseSource {
+    pub fn github() -> Self {
+        Self {
+            manifest_url: MANIFEST_URL.to_owned(),
+            download_prefix: DOWNLOAD_PREFIX.to_owned(),
+            origins: ORIGINS.iter().map(|origin| (*origin).to_owned()).collect(),
+        }
+    }
+}
+
+#[derive(Debug, Error, PartialEq, Eq)]
+pub enum ReleaseError {
+    #[error("the manifest is not valid JSON of the expected shape: {0}")]
+    Shape(String),
+    #[error("the manifest is of schema {0}, this launcher reads {SCHEMA}")]
+    Schema(u32),
+    #[error("the manifest's version is not a plain version number")]
+    Version,
+    #[error("the manifest lists {0}, which is not one of this repository's release files")]
+    Address(String),
+    #[error("the manifest gives {0} a size or hash that cannot be right")]
+    File(String),
+}
+
+#[derive(Deserialize)]
+struct Manifest {
+    schema: u32,
+    version: String,
+    files: Vec<Entry>,
+}
+
+#[derive(Deserialize)]
+struct Entry {
+    kind: String,
+    #[serde(default)]
+    minecraft: Option<String>,
+    name: String,
+    url: String,
+    size: u64,
+    sha512: String,
+}
+
+/// The jar the manifest lists for `minecraft`, as a base mod; `None` when it lists none.
+pub fn client_jar(
+    manifest: &[u8],
+    minecraft: &str,
+    download_prefix: &str,
+) -> Result<Option<PackMod>, ReleaseError> {
+    let manifest: Manifest =
+        serde_json::from_slice(manifest).map_err(|error| ReleaseError::Shape(error.to_string()))?;
+    if manifest.schema != SCHEMA {
+        return Err(ReleaseError::Schema(manifest.schema));
+    }
+    let version = manifest.version;
+    if !is_plain_version(&version) {
+        return Err(ReleaseError::Version);
+    }
+    let Some(entry) = manifest
+        .files
+        .into_iter()
+        .find(|entry| entry.kind == "client" && entry.minecraft.as_deref() == Some(minecraft))
+    else {
+        return Ok(None);
+    };
+    // The whole address is fixed by the version and the name: nothing else can be pointed at.
+    let expected = format!("{download_prefix}v{version}/{}", entry.name);
+    if entry.url != expected || !is_plain_name(&entry.name) {
+        return Err(ReleaseError::Address(entry.url));
+    }
+    let is_hash = entry.sha512.len() == SHA512_HEX_CHARS
+        && entry.sha512.bytes().all(|byte| byte.is_ascii_hexdigit());
+    if !is_hash || entry.size == 0 || entry.size > MAX_JAR_BYTES {
+        return Err(ReleaseError::File(entry.name));
+    }
+    Ok(Some(PackMod {
+        file: format!("orbit-client-{version}+mc{minecraft}.jar"),
+        project_id: PROJECT_ID.to_owned(),
+        version_id: version,
+        url: entry.url,
+        sha512: entry.sha512.to_ascii_lowercase(),
+        size: entry.size,
+        dependency: false,
+    }))
+}
+
+fn is_plain_version(version: &str) -> bool {
+    !version.is_empty()
+        && version.len() <= MAX_VERSION_CHARS
+        && version.starts_with(|c: char| c.is_ascii_digit())
+        && version
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || b".+-".contains(&byte))
+}
+
+fn is_plain_name(name: &str) -> bool {
+    !name.is_empty()
+        && !name.starts_with('.')
+        && name
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || b".+-_".contains(&byte))
+}
+
+/// What the last launch read, checked again: a file someone edited by hand counts for nothing.
+pub fn kept_jar(data_dir: &Path, minecraft: &str, download_prefix: &str) -> Option<PackMod> {
+    let bytes = fs::read(kept_path(data_dir)).ok()?;
+    client_jar(&bytes, minecraft, download_prefix)
+        .ok()
+        .flatten()
+}
+
+fn kept_path(data_dir: &Path) -> PathBuf {
+    data_dir.join(KEPT_MANIFEST)
+}
+
+/// Why the newest release could not be read. The launch goes on with what was kept.
+#[derive(Debug, Error)]
+pub enum RefreshError {
+    #[error("{0}")]
+    Fetch(#[from] InstallError),
+    #[error("{0}")]
+    Release(#[from] ReleaseError),
+}
+
+/// The newest release, read and checked but not kept yet.
+#[derive(Debug)]
+pub struct Newest {
+    pub manifest: Vec<u8>,
+    /// Its jar for the version asked about, if it has one.
+    pub jar: Option<PackMod>,
+}
+
+/// Reads the newest manifest. Nothing is kept: see [`keep`].
+pub async fn newest(source: &ReleaseSource, minecraft: &str) -> Result<Newest, RefreshError> {
+    let fetcher = Fetcher::new(source.origins.clone())?;
+    let manifest = fetcher
+        .bytes(&source.manifest_url, MAX_MANIFEST_BYTES)
+        .await?;
+    let jar = client_jar(&manifest, minecraft, &source.download_prefix)?;
+    Ok(Newest { manifest, jar })
+}
+
+/// Keeps `manifest` for the launches that cannot read a newer one. Call it only once its jar is in
+/// place, so what is kept always names a jar that is there. Blocking.
+pub fn keep(data_dir: &Path, manifest: &[u8]) -> io::Result<()> {
+    crate::atomic_file::replace(&kept_path(data_dir), manifest)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    const PREFIX: &str = "https://github.com/orbit-client-mc/orbit-client/releases/download/";
+    const HASH: &str = "AB0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcd";
+
+    fn manifest(version: &str, url: &str, size: u64, sha512: &str) -> Vec<u8> {
+        serde_json::to_vec(&json!({
+            "schema": 1,
+            "version": version,
+            "commit": "0123abc",
+            "files": [
+                {"kind": "installer", "name": "Orbit-client-setup.exe",
+                 "url": format!("{PREFIX}v{version}/Orbit-client-setup.exe"),
+                 "size": 10, "sha256": "x", "sha512": HASH},
+                {"kind": "client", "minecraft": "1.8.9", "name": "orbit-client-mc1.8.9.jar",
+                 "url": format!("{PREFIX}v{version}/orbit-client-mc1.8.9.jar"),
+                 "size": 20, "sha256": "x", "sha512": HASH},
+                {"kind": "client", "minecraft": "26.1.2", "name": "orbit-client-mc26.1.2.jar",
+                 "url": url, "size": size, "sha256": "x", "sha512": sha512},
+            ]
+        }))
+        .unwrap()
+    }
+
+    fn sound(version: &str) -> Vec<u8> {
+        let url = format!("{PREFIX}v{version}/orbit-client-mc26.1.2.jar");
+        manifest(version, &url, 553_064, HASH)
+    }
+
+    #[test]
+    fn the_jar_for_the_version_becomes_a_base_mod_named_after_the_release() {
+        let jar = client_jar(&sound("0.2.0"), "26.1.2", PREFIX)
+            .unwrap()
+            .unwrap();
+
+        assert_eq!(jar.file, "orbit-client-0.2.0+mc26.1.2.jar");
+        assert_eq!(jar.project_id, PROJECT_ID);
+        assert_eq!(jar.version_id, "0.2.0");
+        assert_eq!(jar.url, format!("{PREFIX}v0.2.0/orbit-client-mc26.1.2.jar"));
+        assert_eq!(jar.sha512, HASH.to_ascii_lowercase());
+        assert_eq!(jar.size, 553_064);
+    }
+
+    #[test]
+    fn a_version_the_manifest_has_no_jar_for_is_none() {
+        assert_eq!(client_jar(&sound("0.2.0"), "1.21.1", PREFIX), Ok(None));
+    }
+
+    #[test]
+    fn a_file_anywhere_but_this_releases_downloads_is_refused() {
+        for url in [
+            "https://evil.example/v0.2.0/orbit-client-mc26.1.2.jar".to_owned(),
+            format!("{PREFIX}v0.1.0/orbit-client-mc26.1.2.jar"),
+            format!("{PREFIX}v0.2.0/other.jar"),
+            format!("{PREFIX}v0.2.0/orbit-client-mc26.1.2.jar?x=1"),
+            "https://github.com/someone/else/releases/download/v0.2.0/orbit-client-mc26.1.2.jar"
+                .to_owned(),
+        ] {
+            let bytes = manifest("0.2.0", &url, 10, HASH);
+            assert!(
+                matches!(
+                    client_jar(&bytes, "26.1.2", PREFIX),
+                    Err(ReleaseError::Address(_))
+                ),
+                "{url}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_size_or_hash_that_cannot_be_right_is_refused() {
+        let url = format!("{PREFIX}v0.2.0/orbit-client-mc26.1.2.jar");
+        for (size, sha512) in [
+            (0, HASH),
+            (MAX_JAR_BYTES + 1, HASH),
+            (10, "abc"),
+            (10, &"z".repeat(SHA512_HEX_CHARS)),
+        ] {
+            let bytes = manifest("0.2.0", &url, size, sha512);
+            assert!(
+                matches!(
+                    client_jar(&bytes, "26.1.2", PREFIX),
+                    Err(ReleaseError::File(_))
+                ),
+                "{size} {sha512}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_version_that_could_reach_outside_the_mods_folder_is_refused() {
+        for version in [
+            "",
+            "../../x",
+            "1/2",
+            "v1",
+            "1 2",
+            &"1".repeat(MAX_VERSION_CHARS + 1),
+        ] {
+            let url = format!("{PREFIX}v{version}/orbit-client-mc26.1.2.jar");
+            let bytes = manifest(version, &url, 10, HASH);
+            assert_eq!(
+                client_jar(&bytes, "26.1.2", PREFIX),
+                Err(ReleaseError::Version),
+                "{version}"
+            );
+        }
+    }
+
+    #[test]
+    fn another_schema_or_shape_is_refused() {
+        let newer = serde_json::to_vec(&json!({"schema": 2, "version": "1.0.0", "files": []}));
+        assert_eq!(
+            client_jar(&newer.unwrap(), "26.1.2", PREFIX),
+            Err(ReleaseError::Schema(2))
+        );
+        assert!(matches!(
+            client_jar(b"<html>", "26.1.2", PREFIX),
+            Err(ReleaseError::Shape(_))
+        ));
+    }
+
+    #[test]
+    fn the_kept_manifest_counts_only_while_it_is_sound() {
+        let dir = tempfile::TempDir::new().unwrap();
+        assert_eq!(kept_jar(dir.path(), "26.1.2", PREFIX), None);
+
+        fs::write(dir.path().join(KEPT_MANIFEST), sound("0.3.0")).unwrap();
+        let kept = kept_jar(dir.path(), "26.1.2", PREFIX).unwrap();
+        assert_eq!(kept.version_id, "0.3.0");
+
+        fs::write(dir.path().join(KEPT_MANIFEST), b"{ edited").unwrap();
+        assert_eq!(kept_jar(dir.path(), "26.1.2", PREFIX), None);
+    }
+}

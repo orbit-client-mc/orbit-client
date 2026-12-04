@@ -217,6 +217,12 @@ impl Supervisor {
         self.shared.sink.progress(progress);
     }
 
+    /// A line of the launcher's own in the log the player sees, such as a warning while preparing.
+    pub fn note(&self, level: super::log::LogLevel, text: String) {
+        let line = self.shared.record(level, LogStream::Launcher, text);
+        self.shared.sink.logs(&[line]);
+    }
+
     /// Starts the process and returns; the rest happens on a background task.
     pub fn launch(
         &self,

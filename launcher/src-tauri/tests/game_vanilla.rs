@@ -17,6 +17,7 @@ use launcher_lib::game::java::JavaSearch;
 use launcher_lib::game::jvm_args::{GcPreset, JvmSettings};
 use launcher_lib::game::modpack::record::{self, PackRecord, RecordError};
 use launcher_lib::game::mojang::fetch::{Endpoints, sha1_hex, sha512_hex};
+use launcher_lib::game::release::ReleaseSource;
 use launcher_lib::game::service::GameService;
 use launcher_lib::game::sources::LocalLayout;
 use launcher_lib::game::supervisor::{EventSink, GameStatus};
@@ -28,6 +29,10 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 const TARGET: LaunchTarget = LaunchTarget::VANILLA_2612;
 const LOADER: &[u8] = b"the loader";
 const BASE_MOD: &[u8] = b"a base mod";
+/// Where the local server publishes the newest release's manifest.
+const RELEASED: &str = "/releases/latest/download/manifest.json";
+const ORBIT_A: &[u8] = b"orbit 0.2.0";
+const ORBIT_B: &[u8] = b"orbit 0.3.0";
 const TOKEN: &str = "eyJhbGciOiJIUzI1NiJ9.eyJ4Ijoie30.c2lnbmF0dXJl";
 const WAIT: Duration = Duration::from_secs(30);
 
@@ -72,8 +77,57 @@ impl World {
                 assets_url: format!("{}/objects", self.server.uri()),
                 origins: vec![self.server.uri()],
             },
-        );
+        )
+        .with_orbit_release(ReleaseSource {
+            manifest_url: format!("{}{RELEASED}", self.server.uri()),
+            download_prefix: format!("{}/releases/download/", self.server.uri()),
+            origins: vec![self.server.uri()],
+        });
         Arc::new(service)
+    }
+
+    /// A release manifest listing Orbit's 26.1.2 jar at `url`.
+    fn release_manifest(version: &str, jar: &[u8], url: &str) -> Vec<u8> {
+        serde_json::to_vec(&json!({
+            "schema": 1, "version": version, "commit": "abc",
+            "files": [{
+                "kind": "client", "minecraft": "26.1.2", "name": "orbit-client-mc26.1.2.jar",
+                "url": url, "size": jar.len(), "sha256": "x", "sha512": sha512_hex(jar),
+            }],
+        }))
+        .unwrap()
+    }
+
+    /// Publishes a release with `jar`; with `times`, its manifest is only served that many times
+    /// and wins over the ones published after it until then.
+    async fn publish(&self, version: &str, jar: &[u8], times: Option<u64>) {
+        let at = format!("/releases/download/v{version}/orbit-client-mc26.1.2.jar");
+        serve(&self.server, &at, jar.to_vec()).await;
+        let url = format!("{}{at}", self.server.uri());
+        let manifest = Mock::given(method("GET")).and(path(RELEASED)).respond_with(
+            ResponseTemplate::new(200).set_body_bytes(Self::release_manifest(version, jar, &url)),
+        );
+        match times {
+            Some(times) => manifest.up_to_n_times(times).with_priority(1),
+            None => manifest,
+        }
+        .mount(&self.server)
+        .await;
+    }
+
+    /// The file names in the Orbit mode's mods folder, sorted.
+    fn orbit_mods(&self) -> Vec<String> {
+        let mut names: Vec<String> =
+            std::fs::read_dir(self.data().join("instances/26.1.2-orbit/mods"))
+                .unwrap()
+                .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+                .collect();
+        names.sort();
+        names
+    }
+
+    fn orbit_mod(&self, name: &str) -> Vec<u8> {
+        std::fs::read(self.data().join("instances/26.1.2-orbit/mods").join(name)).unwrap()
     }
 }
 
@@ -498,6 +552,167 @@ async fn orbit_starts_fabric_with_the_base_mods_in_its_own_folder() {
     assert!(folder.join("instance.json").is_file());
     let readiness = service.readiness_for(LaunchTarget::Orbit2612).await;
     assert_eq!(readiness.installed, Some(true));
+}
+
+#[tokio::test]
+async fn orbit_plays_the_jar_of_the_newest_release() {
+    let world = world().await;
+    world.publish("0.2.0", ORBIT_A, None).await;
+    let recorder = Recorder::new();
+    let service = world.service(&recorder, "25.0.1");
+
+    run(&service, &recorder, LaunchTarget::Orbit2612).await;
+
+    assert_eq!(
+        world.orbit_mods(),
+        ["base-1.jar", "orbit-client-0.2.0+mc26.1.2.jar"]
+    );
+    assert_eq!(world.orbit_mod("orbit-client-0.2.0+mc26.1.2.jar"), ORBIT_A);
+    let readiness = service.readiness_for(LaunchTarget::Orbit2612).await;
+    assert_eq!(readiness.installed, Some(true));
+}
+
+#[tokio::test]
+async fn a_newer_release_replaces_the_jar_on_the_next_launch() {
+    let world = world().await;
+    world.publish("0.2.0", ORBIT_A, Some(1)).await;
+    world.publish("0.3.0", ORBIT_B, None).await;
+    let first = Recorder::new();
+    run(
+        &world.service(&first, "25.0.1"),
+        &first,
+        LaunchTarget::Orbit2612,
+    )
+    .await;
+
+    let second = Recorder::new();
+    run(
+        &world.service(&second, "25.0.1"),
+        &second,
+        LaunchTarget::Orbit2612,
+    )
+    .await;
+
+    assert_eq!(
+        world.orbit_mods(),
+        ["base-1.jar", "orbit-client-0.3.0+mc26.1.2.jar"]
+    );
+    assert_eq!(world.orbit_mod("orbit-client-0.3.0+mc26.1.2.jar"), ORBIT_B);
+}
+
+#[tokio::test]
+async fn without_the_newest_release_the_kept_jar_is_played_and_the_log_says_why() {
+    let world = world().await;
+    world.publish("0.2.0", ORBIT_A, Some(1)).await;
+    Mock::given(method("GET"))
+        .and(path(RELEASED))
+        .respond_with(ResponseTemplate::new(500))
+        .mount(&world.server)
+        .await;
+    let first = Recorder::new();
+    run(
+        &world.service(&first, "25.0.1"),
+        &first,
+        LaunchTarget::Orbit2612,
+    )
+    .await;
+
+    let second = Recorder::new();
+    let service = world.service(&second, "25.0.1");
+    run(&service, &second, LaunchTarget::Orbit2612).await;
+
+    assert_eq!(
+        world.orbit_mods(),
+        ["base-1.jar", "orbit-client-0.2.0+mc26.1.2.jar"]
+    );
+    let logs = service.logs();
+    assert!(
+        logs.iter().any(|line| line
+            .text
+            .contains("could not check for a newer Orbit client")
+            && line.text.contains("starting 0.2.0")),
+        "{logs:?}"
+    );
+}
+
+#[tokio::test]
+async fn a_release_whose_jar_never_arrived_does_not_replace_the_one_kept() {
+    let world = world().await;
+    world.publish("0.2.0", ORBIT_A, Some(1)).await;
+    // 0.3.0's manifest is out, its jar is not.
+    let missing = format!(
+        "{}/releases/download/v0.3.0/orbit-client-mc26.1.2.jar",
+        world.server.uri()
+    );
+    Mock::given(method("GET"))
+        .and(path(RELEASED))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .set_body_bytes(World::release_manifest("0.3.0", ORBIT_B, &missing)),
+        )
+        .up_to_n_times(1)
+        .with_priority(2)
+        .mount(&world.server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path(RELEASED))
+        .respond_with(ResponseTemplate::new(500))
+        .mount(&world.server)
+        .await;
+    let first = Recorder::new();
+    run(
+        &world.service(&first, "25.0.1"),
+        &first,
+        LaunchTarget::Orbit2612,
+    )
+    .await;
+    let second = Recorder::new();
+    let failed = world
+        .service(&second, "25.0.1")
+        .launch_target(LaunchTarget::Orbit2612, settings(), session)
+        .await;
+    assert!(failed.is_err(), "the jar could not be downloaded");
+
+    let third = Recorder::new();
+    let service = world.service(&third, "25.0.1");
+    run(&service, &third, LaunchTarget::Orbit2612).await;
+
+    assert_eq!(
+        world.orbit_mods(),
+        ["base-1.jar", "orbit-client-0.2.0+mc26.1.2.jar"]
+    );
+    let logs = service.logs();
+    assert!(
+        logs.iter().any(|line| line.text.contains("starting 0.2.0")),
+        "{logs:?}"
+    );
+}
+
+#[tokio::test]
+async fn a_release_listing_a_file_elsewhere_downloads_nothing_from_there() {
+    let world = world().await;
+    let elsewhere = MockServer::start().await;
+    serve(&elsewhere, "/orbit.jar", ORBIT_A.to_vec()).await;
+    let url = format!("{}/orbit.jar", elsewhere.uri());
+    serve(
+        &world.server,
+        RELEASED,
+        World::release_manifest("0.2.0", ORBIT_A, &url),
+    )
+    .await;
+    let recorder = Recorder::new();
+    let service = world.service(&recorder, "25.0.1");
+
+    run(&service, &recorder, LaunchTarget::Orbit2612).await;
+
+    assert_eq!(world.orbit_mods(), ["base-1.jar"]);
+    assert!(elsewhere.received_requests().await.unwrap().is_empty());
+    let logs = service.logs();
+    assert!(
+        logs.iter()
+            .any(|line| line.text.contains("starting without it")),
+        "{logs:?}"
+    );
 }
 
 #[tokio::test]

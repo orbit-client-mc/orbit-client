@@ -1,5 +1,6 @@
 //! The Fabric loader and the base mods of a version, pinned in the launcher: every file with its
-//! address, size and hash. Nothing is looked up when playing, and nothing updates by itself.
+//! address, size and hash. Nothing is looked up when playing, and nothing updates by itself; the
+//! one exception is Orbit's own jar, which follows the repository's releases (see `game::release`).
 //!
 //! `pack-26.1.2.json` comes from Fabric's profile JSON and Modrinth's version records. The loader
 //! jar has no published size or hash in the profile; its SHA-1 was checked against Maven's `.sha1`.
@@ -29,7 +30,7 @@ pub struct PackLibrary {
     pub size: u64,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PackMod {
     pub file: String,

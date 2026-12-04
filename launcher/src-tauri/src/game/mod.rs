@@ -17,6 +17,7 @@ pub mod log;
 pub mod modpack;
 pub mod mojang;
 pub mod project;
+pub mod release;
 pub mod sandbox;
 pub mod service;
 pub mod sources;
