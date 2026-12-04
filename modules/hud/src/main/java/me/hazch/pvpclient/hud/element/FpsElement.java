@@ -48,7 +48,7 @@ public final class FpsElement implements HudElement {
 
 	@Override
 	public String description() {
-		return "FPS actuales.";
+		return "Los FPS a los que va el juego ahora mismo.";
 	}
 
 	@Override

@@ -10,6 +10,7 @@ optimizaciones de rendimiento medidas en partida.
 | `src/`, `modules/` | El cliente para **Minecraft 1.8.9** (Fabric sobre Ornithe). Cada módulo es su propio mod y todos van dentro del jar raíz (jar-in-jar). |
 | `mods-modern/` | El cliente para **Minecraft 26.1.2** (Fabric), una build de Gradle aparte. Ver su [README](mods-modern/README.md). |
 | `launcher/` | El launcher de escritorio: Tauri 2 (Rust) con React, TypeScript y shadcn/ui. Ver su [README](launcher/README.md). |
+| `lang/` | Nombres y descripciones de los módulos por idioma. Se editan en GitHub y los clientes descargan los de `main`. Ver [`lang/1.8.9`](lang/1.8.9/README.md). |
 | `build-logic/` | Convenciones de Gradle compartidas por los módulos. |
 | `third_party/` | Código de terceros y nuestros parches sobre él. |
 | `tools/` | Herramientas sueltas (por ejemplo, la firma de insignias). |

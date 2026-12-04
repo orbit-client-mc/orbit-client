@@ -356,8 +356,10 @@ final class ModulesView {
 
 		UiFont description = ui.font(Face.REGULAR, 12);
 		int textWidth = width - 2 * padding;
-		List<String> lines = wrapped.computeIfAbsent(card.key(),
-			k -> TextWrap.wrap(card.description(), textWidth, DESCRIPTION_LINES, description::width));
+		// Keyed by the text, not the card: it changes with the game's language or when new texts are downloaded.
+		String text = card.description();
+		List<String> lines = wrapped.computeIfAbsent(text,
+			k -> TextWrap.wrap(text, textWidth, DESCRIPTION_LINES, description::width));
 		int lineTop = nameTop + name.lineHeight() + ui.px(3);
 		for (String line : lines) {
 			description.draw(ui.renderer(), line, x + padding, lineTop, Theme.MUTED_FOREGROUND);

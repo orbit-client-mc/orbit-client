@@ -81,3 +81,8 @@ loom {
         }
     }
 }
+
+tasks.test {
+    // CardTextFitTest measures the menu font with Java2D; no display needed.
+    systemProperty("java.awt.headless", "true")
+}

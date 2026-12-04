@@ -32,7 +32,8 @@ public final class WaypointsModule implements ClientModule {
 	@Override
 	public List<Feature> features() {
 		return List.of(Feature.toggle("waypoints", "Waypoints",
-				"Marca lugares del mundo, guardados por servidor y en perfiles.", FeatureCategory.HUD, WaypointOptions.ENABLED)
+				"Marca lugares del mundo; se guardan por servidor y en tus perfiles.",
+				FeatureCategory.HUD, WaypointOptions.ENABLED)
 			.withSettings(
 				Setting.of(WaypointOptions.SHOW_DISTANCE, "Distancia"),
 				Setting.of(WaypointOptions.BACKGROUND, "Fondo"),
