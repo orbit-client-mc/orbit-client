@@ -10,7 +10,9 @@ import me.hazch.pvpclient.core.config.Option;
  * One card of the module screen, declared by its module through {@link ClientModule#features()}: an on/off
  * {@link Toggle} backed by a stored option, or a {@link Key} the player presses. Either may carry
  * {@link Setting settings} and the {@link FeatureKey keys} it uses, opened from the card. Third-party modules list theirs the same way. Names and
- * descriptions are shown as written (keep them short: one line, two lines).
+ * descriptions are shown as written (keep them short: one line, two lines) unless a language file of the client has
+ * {@code feature.<module>.<id>.name} or {@code .description}; the built-in modules' texts live in the repository's
+ * {@code lang/1.8.9} files, and what is written here is only the fallback.
  */
 public sealed interface Feature permits Feature.Toggle, Feature.Key {
 

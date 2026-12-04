@@ -12,6 +12,10 @@ import me.hazch.pvpclient.core.config.Option;
 import me.hazch.pvpclient.core.hud.ClientHud;
 import me.hazch.pvpclient.core.hud.HudLayoutStore;
 import me.hazch.pvpclient.core.hud.HudRainbow;
+import me.hazch.pvpclient.core.lang.ClientLang;
+import me.hazch.pvpclient.core.lang.LangService;
+import me.hazch.pvpclient.core.lang.LangSource;
+import me.hazch.pvpclient.core.lang.PublishedLang;
 import me.hazch.pvpclient.core.module.ClientFeatures;
 import me.hazch.pvpclient.core.module.ClientModule;
 import me.hazch.pvpclient.core.module.ModuleRegistry;
@@ -20,7 +24,9 @@ import me.hazch.pvpclient.core.profile.ProfileStore;
 import me.hazch.pvpclient.core.startup.StartupTimes;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.menu.TitleScreen;
+import net.minecraft.client.options.GameOptions;
 import net.ornithemc.osl.entrypoints.api.ModInitializer;
 import net.ornithemc.osl.lifecycle.api.client.MinecraftClientEvents;
 import org.apache.logging.log4j.LogManager;
@@ -58,6 +64,7 @@ public final class CoreBootstrap implements ModInitializer {
 		Path profilesFile = FabricLoader.getInstance().getConfigDir().resolve(PROFILES_FILE);
 		ClientProfiles.install(ProfileStore.load(profilesFile, config, hud, LogManager.getLogger("PvPClient/Profiles")));
 		ClientConfig.install(config);
+		ClientLang.install(new LangService(CoreBootstrap::gameLanguage, languageSource()));
 
 		ModuleRegistry registry = new ModuleRegistry(discovered);
 		List<String> started = registry.initializeAllTimed(startup::module);
@@ -70,6 +77,21 @@ public final class CoreBootstrap implements ModInitializer {
 		if (Boolean.getBoolean(MIXIN_AUDIT_PROPERTY)) {
 			auditMixins();
 		}
+	}
+
+	/** In development the local lang/1.8.9 files are what is being edited, so the copy on GitHub is not fetched. */
+	private static LangSource languageSource() {
+		Logger logger = LogManager.getLogger("PvPClient/Lang");
+		return FabricLoader.getInstance().isDevelopmentEnvironment()
+			? PublishedLang.bundledOnly(logger)
+			: PublishedLang.create(FabricLoader.getInstance().getConfigDir(), logger);
+	}
+
+	/** The game's language code, such as {@code es_ES}; null before the options are loaded. */
+	private static String gameLanguage() {
+		Minecraft minecraft = Minecraft.getInstance();
+		GameOptions options = minecraft == null ? null : minecraft.options;
+		return options == null ? null : options.language;
 	}
 
 	/** One log line with where the time went, the first time the title screen shows. */

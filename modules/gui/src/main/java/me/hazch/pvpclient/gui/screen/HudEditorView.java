@@ -241,8 +241,8 @@ final class HudEditorView {
 		}
 		int edge = ui.px(EDGE);
 		int bottomLimit = height - ui.px(TOOLBAR_BOTTOM + TOOLBAR_HEIGHT) - ui.px(DIALOG_GAP);
-		SettingsSheet.Header header = new SettingsSheet.Header(element.element().name(),
-			element.element().description(), null, screen::closeDialog);
+		SettingsSheet.Header header = new SettingsSheet.Header(element.name(),
+			element.description(), null, screen::closeDialog);
 		List<SheetRow> rows = ElementSettings.rows(element);
 		dialogWidth = Math.min(ui.px(DIALOG_WIDTH), width - 2 * edge);
 		dialogHeight = Math.min(SettingsSheet.naturalHeight(ui, form, header, rows, dialogWidth), bottomLimit - edge);
@@ -325,7 +325,7 @@ final class HudEditorView {
 			}
 			int iconSize = ui.px(14);
 			ui.icon(Icon.PLUS, x + ui.px(12), top + (row - iconSize) / 2, iconSize, Theme.MUTED_FOREGROUND);
-			font.drawCentered(ui.renderer(), element.element().name(), x + ui.px(34), top, row, Theme.FOREGROUND);
+			font.drawCentered(ui.renderer(), element.name(), x + ui.px(34), top, row, Theme.FOREGROUND);
 			ui.onClick(x + inset, top, width - 2 * inset, row, () -> screen.add(element));
 			top += row;
 		}

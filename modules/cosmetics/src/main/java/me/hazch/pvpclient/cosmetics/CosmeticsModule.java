@@ -51,11 +51,11 @@ public final class CosmeticsModule implements ClientModule {
 
 	@Override
 	public List<Feature> features() {
-		return List.of(Feature.toggle("badges", "Iconos de apoyo",
-			"Icono junto a quien dona o colabora, en el nombre y el tab. La lista se descarga de internet.",
+		return List.of(Feature.toggle("badges", "Insignias de apoyo",
+			"Icono junto a quien dona o colabora, en el nombre y el tab. La lista viene de internet.",
 			FeatureCategory.VISUAL, CosmeticsOptions.BADGES),
 			Feature.toggle("cape", "Capa personalizada",
-				"Tu foto, GIF o enlace; solo tú la ves. Editor: botón en las opciones de skin, o con una tecla.",
+				"Imagen, GIF o enlace como capa, que solo ves tú. Se edita en las opciones de skin.",
 				FeatureCategory.VISUAL, CosmeticsOptions.CAPE)
 				.withSettings(
 					Setting.of(CosmeticsOptions.CAPE_ZOOM, "Zoom", "%"),

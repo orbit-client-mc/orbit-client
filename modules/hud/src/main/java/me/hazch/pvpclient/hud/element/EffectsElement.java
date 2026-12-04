@@ -72,7 +72,7 @@ public final class EffectsElement implements HudElement {
 
 	@Override
 	public String description() {
-		return "Efectos activos con nivel y tiempo restante.";
+		return "Efectos activos con su nivel y el tiempo que les queda.";
 	}
 
 	@Override

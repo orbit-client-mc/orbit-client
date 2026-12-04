@@ -36,7 +36,7 @@ public final class WindowModule implements ClientModule {
 		}
 		return List.of(
 			Feature.toggle("borderless", "Ventana sin bordes",
-				"Ventana sin marco que cubre el monitor. Con F11 en pantalla completa no cambia nada.",
+				"Ventana sin marco que ocupa todo el monitor. No cambia nada en pantalla completa (F11).",
 				FeatureCategory.VISUAL, WindowOptions.BORDERLESS));
 	}
 

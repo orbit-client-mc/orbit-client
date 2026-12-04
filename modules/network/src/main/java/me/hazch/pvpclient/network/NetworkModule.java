@@ -41,10 +41,11 @@ public final class NetworkModule implements ClientModule {
 	@Override
 	public List<Feature> features() {
 		return List.of(
-			Feature.toggle("reducedInterpolation", "Interpolación adaptativa",
-				"Rivales con 1–2 ticks de retraso en lugar de 3, según tu conexión.",
+			Feature.toggle("reducedInterpolation", "Rivales con menos retraso",
+				"Ves a los rivales 1–2 ticks por detrás en vez de 3, según tu conexión.",
 				FeatureCategory.NETWORK, NetworkOptions.REDUCED_INTERPOLATION).markedAsAdvantage(),
-			Feature.key("diagnosticsKey", "Tecla de diagnóstico", "Muestra u oculta el panel de diagnóstico de red.",
+			Feature.key("diagnosticsKey", "Tecla de diagnóstico de red",
+				"Muestra u oculta el panel de diagnóstico de red.",
 				FeatureCategory.NETWORK, NetworkControls::keyName)
 				.withKeys(new FeatureKey("Mostrar u ocultar", NetworkControls::binding)));
 	}
