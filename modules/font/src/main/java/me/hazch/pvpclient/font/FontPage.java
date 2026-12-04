@@ -28,6 +28,11 @@ final class FontPage {
 	private static final int CAP_UNITS = 6;
 	private static final int PERCENT = 100;
 	private static final float REFERENCE_SIZE = 100.0F;
+	/**
+	 * A capital H shorter than this share of the font size is no capital to size by: real fonts have about 0.7, and a
+	 * font squashed flat can still measure a hinted pixel or two on some systems.
+	 */
+	private static final double SMALLEST_CAP_SHARE = 0.1D;
 	private static final String DIGITS = "0123456789";
 	/**
 	 * The game advances in whole units. A glyph this little past one is narrowed to it, which keeps the gaps between
@@ -75,7 +80,7 @@ final class FontPage {
 		long capPixels = Math.round(CAP_UNITS * pixelsPerUnit * sizePercent / (double) PERCENT);
 		Font reference = font.deriveFont(REFERENCE_SIZE);
 		double capAtReference = reference.createGlyphVector(context, "H").getVisualBounds().getHeight();
-		if (capAtReference <= 0) {
+		if (capAtReference < REFERENCE_SIZE * SMALLEST_CAP_SHARE) {
 			throw new IllegalArgumentException("The font has no capital H to take its size from: " + font.getFontName());
 		}
 		Font sized = font.deriveFont((float) (REFERENCE_SIZE * capPixels / capAtReference));
