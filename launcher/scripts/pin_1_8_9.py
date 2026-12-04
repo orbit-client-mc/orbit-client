@@ -19,7 +19,6 @@ import urllib.error
 import urllib.request
 
 MINECRAFT = "1.8.9"
-LOADER = "0.20.1"
 CLASSPATH_LIST = os.path.join(".gradle", "loom-cache", "remapClasspath.txt")
 OUT = os.path.join("launcher", "src-tauri", "src", "game", "sources", "pack-1.8.9.json")
 # Tried in this order; the first whose checksum matches wins. The first two are already trusted
@@ -31,7 +30,7 @@ REPOSITORIES = [
     "https://maven.ornithemc.net/releases/",
 ]
 MODRINTH_BY_HASH = "https://api.modrinth.com/v2/version_file/"
-ORNITHE_PROFILE = f"https://meta.ornithemc.net/v3/versions/gen2/fabric-loader/{MINECRAFT}/{LOADER}/profile/json"
+ORNITHE_PROFILE = "https://meta.ornithemc.net/v3/versions/gen2/fabric-loader/{minecraft}/{loader}/profile/json"
 MOJANG_MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 INTERMEDIARY = ("net.ornithemc", "calamus-intermediary-gen2", MINECRAFT, "calamus-intermediary-gen2-1.8.9-v2.jar")
 USER_AGENT = "orbit-launcher-pinning"
@@ -64,19 +63,32 @@ def maven_path(group: str, artifact: str, version: str, file: str) -> str:
     return f"{group.replace('.', '/')}/{artifact}/{version}/{file}"
 
 
+def published_sha1(url: str) -> str | None:
+    """The `.sha1` a repository publishes, or None when it does not have the file. Any other
+    failure stops the script: a repository that did not answer must not move a file elsewhere."""
+    try:
+        text = get(url + ".sha1").decode()
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return None
+        sys.exit(f"{url}.sha1: HTTP {error.code}")
+    except (urllib.error.URLError, TimeoutError) as error:
+        sys.exit(f"{url}.sha1: {error}")
+    parts = text.split()
+    return parts[0].strip().lower() if parts else None
+
+
 def locate(path: str, sha1: str) -> str:
     for repository in REPOSITORIES:
-        try:
-            published = get(repository + path + ".sha1").decode().split()[0].strip().lower()
-        except (urllib.error.URLError, IndexError, TimeoutError):
-            continue
-        if published == sha1:
+        if published_sha1(repository + path) == sha1:
             return repository + path
     # Some mods are only on their author's own Maven; Modrinth, which the launcher already
     # trusts, often has the very same file.
     try:
         version = json.loads(get(f"{MODRINTH_BY_HASH}{sha1}?algorithm=sha1"))
-    except urllib.error.URLError:
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            sys.exit(f"Modrinth: HTTP {error.code}")
         version = {"files": []}
     for file in version["files"]:
         if file["hashes"]["sha1"] == sha1:
@@ -91,9 +103,21 @@ def pinned(group: str, artifact: str, version: str, file: str, data: bytes) -> d
 
 
 def main() -> None:
+    entries = [
+        entry.strip().replace("\\", "/")
+        for entry in open(CLASSPATH_LIST, encoding="utf-8").read().split(os.pathsep)
+        if entry.strip()
+    ]
+    loader_versions = [m.group(3) for m in map(GRADLE_PATH.search, entries)
+                       if m and m.group(1) == "net.fabricmc" and m.group(2) == "fabric-loader"]
+    if len(loader_versions) != 1:
+        sys.exit(f"expected one Fabric Loader in Loom's list, found {loader_versions}")
+    loader_version = loader_versions[0]
+
     libraries, loader, mods = [], [], []
     # ASM and Mixin start the loader; Loom keeps them off its list, Ornithe's launch profile has them.
-    for library in json.loads(get(ORNITHE_PROFILE))["libraries"]:
+    profile = ORNITHE_PROFILE.format(minecraft=MINECRAFT, loader=loader_version)
+    for library in json.loads(get(profile))["libraries"]:
         group, artifact, version = library["name"].split(":")
         if group == "org.ow2.asm" or artifact == "sponge-mixin":
             file = f"{artifact}-{version}.jar"
@@ -101,10 +125,7 @@ def main() -> None:
                           get(library["url"] + maven_path(group, artifact, version, file)))
             print(f"{'loader':8} {item['url']}")
             loader.append(item)
-    for entry in open(CLASSPATH_LIST, encoding="utf-8").read().split(os.pathsep):
-        entry = entry.strip().replace("\\", "/")
-        if not entry:
-            continue
+    for entry in entries:
         kind = role(entry.split("/"))
         if kind is None:
             continue
@@ -128,7 +149,7 @@ def main() -> None:
 
     pack = {
         "minecraft": MINECRAFT,
-        "loader": LOADER,
+        "loader": loader_version,
         "client": {"url": client["url"], "sha1": client["sha1"], "size": client["size"]},
         "assetIndex": {"id": index["id"], "url": index["url"], "sha1": index["sha1"], "size": index["size"]},
         "intermediary": intermediary,

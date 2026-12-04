@@ -128,6 +128,14 @@ fn hex(bytes: &[u8]) -> String {
 }
 
 /// Whether the file on disk has exactly this content. Blocking.
+/// Whether every file is there at its size. Cheap: nothing is hashed, so it only says what a launch
+/// would find, never that the content is right.
+pub fn all_have_their_size(downloads: &[Download]) -> bool {
+    downloads
+        .iter()
+        .all(|file| std::fs::metadata(&file.dest).is_ok_and(|meta| meta.len() == file.size))
+}
+
 pub fn file_matches(path: &Path, checksum: &Checksum, size: u64) -> bool {
     std::fs::metadata(path).is_ok_and(|meta| meta.is_file() && meta.len() == size)
         && has_checksum(path, checksum)

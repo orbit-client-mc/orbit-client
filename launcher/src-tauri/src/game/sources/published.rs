@@ -14,7 +14,7 @@ use serde::Deserialize;
 
 use super::GameFiles;
 use crate::game::fabric::pack::{PackLibrary, PackMod, library_downloads};
-use crate::game::mojang::fetch::{Checksum, Download};
+use crate::game::mojang::fetch::{Checksum, Download, all_have_their_size};
 use crate::game::mojang::install::{InstallError, safe_name};
 use crate::game::mojang::meta::AssetIndexRef;
 use crate::game::target::ORBIT_189_ID;
@@ -141,11 +141,9 @@ impl LegacyPack {
 
     /// Whether every jar is there at its size and the mappings are out. Cheap: nothing is hashed.
     pub fn is_in_place(&self, shared: &Path) -> bool {
-        self.downloads(shared).is_ok_and(|files| {
-            files
-                .iter()
-                .all(|file| fs::metadata(&file.dest).is_ok_and(|meta| meta.len() == file.size))
-        }) && Self::mappings(shared).is_file()
+        self.downloads(shared)
+            .is_ok_and(|files| all_have_their_size(&files))
+            && Self::mappings(shared).is_file()
     }
 }
 
@@ -209,6 +207,7 @@ mod tests {
             "https://maven.ornithemc.net",
             "https://piston-data.mojang.com",
             "https://piston-meta.mojang.com",
+            "https://repo1.maven.org",
         ];
         for origin in pack.origins() {
             assert!(known.contains(&origin.as_str()), "{origin}");

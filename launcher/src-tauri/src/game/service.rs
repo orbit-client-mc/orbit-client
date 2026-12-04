@@ -74,7 +74,8 @@ mod published;
 
 pub use pack_ops::{PackInstalled, PackSummary};
 
-use choice::{Downloaded, Loader, all_have_their_size, library_downloads};
+use super::mojang::fetch::all_have_their_size;
+use choice::{Downloaded, Loader, library_downloads};
 
 /// Lowers the flag when dropped, also if the work panics.
 struct Changing<'a>(&'a AtomicBool);
@@ -219,17 +220,21 @@ impl GameService {
         release::kept_jar(&vanilla.data_dir, minecraft, &source.download_prefix)
     }
 
-    /// Reads the newest release before an Orbit launch. Without it the launch goes on with the jar
-    /// kept from before, and the log says so; `without` ends the message when none was kept.
+    /// Reads the newest release's jar for `minecraft` before an Orbit launch. A release that lists
+    /// none for it counts as no newer jar. `Err` says why there is none, and the log says what the
+    /// launch does instead; `without` ends that line when no jar was kept either.
     async fn newest_orbit_release(
         &self,
         minecraft: &str,
         without: &str,
-    ) -> Option<release::Newest> {
-        let source = self.orbit_release.as_ref()?;
+    ) -> Result<release::Newest, String> {
+        let Some(source) = &self.orbit_release else {
+            return Err("the launcher has no release to read".to_owned());
+        };
         let error = match release::newest(source, minecraft).await {
-            Ok(newest) => return Some(newest),
-            Err(error) => error,
+            Ok(newest) if newest.jar.is_some() => return Ok(newest),
+            Ok(_) => format!("the newest release has no jar for Minecraft {minecraft}"),
+            Err(error) => error.to_string(),
         };
         let text = match self.orbit_jar(minecraft) {
             Some(jar) => format!(
@@ -239,7 +244,7 @@ impl GameService {
             None => format!("could not get the Orbit client ({error}){without}"),
         };
         self.supervisor.note(LogLevel::Warn, text);
-        None
+        Err(error)
     }
 
     /// Keeps `manifest` as what a launch of `minecraft` without network plays, once its jar is in
@@ -582,9 +587,21 @@ impl GameService {
             .await
             .map_err(task_failed)??;
         let session = fetch_session().await?;
+        let command = self.command_189(resolved, jvm_args, session).await?;
 
+        self.supervisor.launch(reservation, command)
+    }
+
+    /// Runs a launch that downloads first, which `stop` can cancel until the game is spawned.
+    /// Puts the 1.8.9 client's mods and mappings in the game folder and builds its command line.
+    async fn command_189(
+        self: &Arc<Self>,
+        resolved: Resolved,
+        jvm_args: Vec<String>,
+        session: MinecraftSession,
+    ) -> Result<LaunchCommand, GameError> {
         let this = Arc::clone(self);
-        let command = tokio::task::spawn_blocking(move || -> Result<_, GameError> {
+        tokio::task::spawn_blocking(move || {
             let prepared = this.instance.prepare(&resolved.jar, &resolved.files)?;
             command::build(LaunchInputs {
                 java: &resolved.java,
@@ -596,12 +613,9 @@ impl GameService {
             })
         })
         .await
-        .map_err(task_failed)??;
-
-        self.supervisor.launch(reservation, command)
+        .map_err(task_failed)?
     }
 
-    /// Runs a launch that downloads first, which `stop` can cancel until the game is spawned.
     async fn launch_cancellable<P>(
         self: &Arc<Self>,
         reservation: Reservation,
@@ -656,6 +670,7 @@ impl GameService {
                     let minecraft = &self.fabric.minecraft;
                     self.newest_orbit_release(minecraft, "; starting without it")
                         .await
+                        .ok()
                 }
                 _ => None,
             };

@@ -8,11 +8,12 @@ use std::sync::Arc;
 
 use tokio::sync::oneshot;
 
-use super::{GameService, Readiness, task_failed};
+use super::{GameService, Readiness, Resolved, task_failed};
 use crate::auth::{AuthError, MinecraftSession};
 use crate::game::GameError;
-use crate::game::command::{self, LaunchCommand, LaunchInputs};
+use crate::game::command::LaunchCommand;
 use crate::game::java;
+use crate::game::mojang::fetch::all_have_their_size;
 use crate::game::mojang::install::InstallLock;
 use crate::game::sources::published;
 use crate::game::target::LaunchTarget;
@@ -29,7 +30,7 @@ impl GameService {
             return false;
         };
         let orbit_there = published::orbit_download(&shared, &jar)
-            .is_ok_and(|file| std::fs::metadata(&file.dest).is_ok_and(|m| m.len() == file.size));
+            .is_ok_and(|file| all_have_their_size(std::slice::from_ref(&file)));
         let vanilla = self.vanilla().ok();
         orbit_there
             && vanilla.is_some_and(|v| v.installer.is_installed(&LaunchTarget::Orbit189.id()))
@@ -84,7 +85,7 @@ impl GameService {
         Fut: Future<Output = Result<MinecraftSession, AuthError>>,
     {
         let vanilla = self.vanilla()?;
-        let shared = vanilla.data_dir.join("shared");
+        let shared = self.shared_dir()?;
         let minecraft = self.legacy.minecraft.clone();
         let installing = async {
             // Java first: without it, the download would be for nothing.
@@ -92,18 +93,18 @@ impl GameService {
             let java = tokio::task::spawn_blocking(move || this.require_java(java::REQUIRED_MAJOR))
                 .await
                 .map_err(task_failed)??;
-            // A release without a jar for this version leaves the kept one in place.
-            let newest = self
-                .newest_orbit_release(&minecraft, "")
-                .await
-                .filter(|newest| newest.jar.is_some());
+            let newest = self.newest_orbit_release(&minecraft, "").await;
             let orbit = match &newest {
-                Some(newest) => newest.jar.clone(),
-                None => self.orbit_jar(&minecraft),
-            }
-            .ok_or_else(|| GameError::ClientUnavailable {
-                message: "no release could be read, and none was downloaded before".to_owned(),
-            })?;
+                Ok(newest) => newest.jar.clone(),
+                Err(_) => self.orbit_jar(&minecraft),
+            };
+            let (Some(orbit), newest) = (orbit, newest.as_ref().ok()) else {
+                let why = newest.err().unwrap_or_default();
+                return Err(GameError::ClientUnavailable {
+                    message: format!("{why}, and none was downloaded before"),
+                });
+            };
+            let newest = newest.map(|newest| newest.manifest.clone());
 
             let lock = vanilla.installer.lock().await?;
             let orbit_file = published::orbit_download(&shared, &orbit)?;
@@ -137,9 +138,9 @@ impl GameService {
             .map_err(task_failed)??;
             // Its jar is in place now: from here on it is what a launch without network plays.
             // The older jar goes only once the kept manifest no longer names it.
-            if let Some(newest) = newest
+            if let Some(manifest) = newest
                 && self
-                    .keep_release(vanilla.data_dir.clone(), minecraft.clone(), newest.manifest)
+                    .keep_release(vanilla.data_dir.clone(), minecraft.clone(), manifest)
                     .await
             {
                 self.remove_older_jars(shared.clone(), minecraft.clone(), orbit.file)
@@ -156,20 +157,12 @@ impl GameService {
         // Not interrupted by a cancel: it can be renewing the account's saved login.
         let session = fetch_session().await?;
 
-        let this = Arc::clone(self);
-        let command = tokio::task::spawn_blocking(move || -> Result<_, GameError> {
-            let prepared = this.instance.prepare(&orbit_path, &files)?;
-            command::build(LaunchInputs {
-                java: &java,
-                files: &files,
-                prepared: &prepared,
-                instance_dir: this.instance.dir(),
-                jvm_args,
-                session: &session,
-            })
-        })
-        .await
-        .map_err(task_failed)??;
+        let resolved = Resolved {
+            java,
+            jar: orbit_path,
+            files,
+        };
+        let command = self.command_189(resolved, jvm_args, session).await?;
         Ok((command, lock))
     }
 

@@ -112,6 +112,24 @@ impl World {
         .await;
     }
 
+    /// Publishes a release that lists only a 26.1.2 jar.
+    async fn publish_without_1_8_9(&self, version: &str) {
+        let manifest = serde_json::to_vec(&json!({
+            "schema": 1, "version": version, "commit": "abc",
+            "files": [{
+                "kind": "client", "minecraft": "26.1.2", "name": "orbit-client-mc26.1.2.jar",
+                "url": format!("{}/releases/download/v{version}/orbit-client-mc26.1.2.jar", self.server.uri()),
+                "size": 1, "sha256": "x", "sha512": "a".repeat(128),
+            }],
+        }))
+        .unwrap();
+        Mock::given(method("GET"))
+            .and(path(RELEASED))
+            .respond_with(ResponseTemplate::new(200).set_body_bytes(manifest))
+            .mount(&self.server)
+            .await;
+    }
+
     fn mods(&self) -> Vec<String> {
         let mut names: Vec<String> = std::fs::read_dir(self.mods_dir())
             .unwrap()
@@ -354,10 +372,10 @@ async fn with_no_release_and_none_kept_nothing_starts() {
         .await
         .unwrap_err();
 
-    assert!(
-        matches!(error, GameError::ClientUnavailable { .. }),
-        "{error:?}"
-    );
+    let GameError::ClientUnavailable { message } = &error else {
+        panic!("{error:?}");
+    };
+    assert!(message.contains("none was downloaded before"), "{message}");
     assert!(!matches!(service.status(), GameStatus::Running { .. }));
 }
 
@@ -403,5 +421,56 @@ async fn a_pinned_file_that_does_not_match_its_hash_stops_the_launch() {
             .mods_dir()
             .join("orbit-client-0.2.0+mc1.8.9.jar")
             .exists()
+    );
+}
+
+#[tokio::test]
+async fn a_release_without_a_1_8_9_jar_leaves_the_kept_one_playing() {
+    let world = world().await;
+    world.publish("0.2.0", ORBIT_A, Some(1)).await;
+    let first = Recorder::new();
+    run(&world.service(&first), &first).await;
+
+    world.publish_without_1_8_9("0.3.0").await;
+    let second = Recorder::new();
+    let service = world.service(&second);
+    run(&service, &second).await;
+
+    assert_eq!(
+        world.mods(),
+        ["core-1.jar", "orbit-client-0.2.0+mc1.8.9.jar"]
+    );
+    assert!(service.logs().iter().any(|line| {
+        line.text.contains("has no jar for Minecraft 1.8.9") && line.text.contains("starting 0.2.0")
+    }));
+    // Still kept: the next launch without network plays it too.
+    assert!(
+        world
+            .data()
+            .join("shared/orbit/orbit-client-0.2.0+mc1.8.9.jar")
+            .is_file()
+    );
+    let kept = std::fs::read_to_string(world.data().join("orbit-release-1.8.9.json")).unwrap();
+    assert!(kept.contains("\"0.2.0\""), "{kept}");
+}
+
+#[tokio::test]
+async fn with_no_release_for_1_8_9_and_none_kept_the_error_says_so() {
+    let world = world().await;
+    world.publish_without_1_8_9("0.3.0").await;
+    let recorder = Recorder::new();
+
+    let error = world
+        .service(&recorder)
+        .launch_target(LaunchTarget::Orbit189, settings(), session)
+        .await
+        .unwrap_err();
+
+    let GameError::ClientUnavailable { message } = &error else {
+        panic!("{error:?}");
+    };
+    assert!(
+        message.contains("has no jar for Minecraft 1.8.9"),
+        "{message}"
     );
 }

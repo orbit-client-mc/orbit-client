@@ -65,13 +65,7 @@ fn pack_java(record: &PackRecord) -> u32 {
 /// The libraries as files to have in `shared/`.
 pub(super) use crate::game::fabric::pack::library_downloads;
 
-fn has_its_size(download: &Download) -> bool {
-    std::fs::metadata(&download.dest).is_ok_and(|meta| meta.len() == download.size)
-}
-
-pub(super) fn all_have_their_size(downloads: &[Download]) -> bool {
-    downloads.iter().all(has_its_size)
-}
+pub(super) use crate::game::mojang::fetch::all_have_their_size;
 
 impl GameService {
     /// The installed modpack's record. It may set a damaged one aside.

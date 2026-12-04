@@ -36,6 +36,8 @@ pub const ORIGINS: &[&str] = &[
 /// `orbit-release-<minecraft>.json`. Each version keeps its own, because a launch of one puts in
 /// place only that version's jar.
 const KEPT_MANIFEST_PREFIX: &str = "orbit-release-";
+/// What launchers before one manifest per version kept, and the only version they kept it for.
+const OLD_KEPT_MANIFEST: (&str, &str) = ("orbit-release.json", "26.1.2");
 /// The base-mod id of the jar, so a newer release replaces the file of an older one.
 pub const PROJECT_ID: &str = "orbit-client";
 /// The largest jar accepted. Today's is about half a MB.
@@ -159,10 +161,29 @@ fn is_plain_name(name: &str) -> bool {
 /// What the last launch read, checked again for shape and address. It is a file of the player's own
 /// data folder, so it is trusted as far as that folder is: its hash is not checked against anything.
 pub fn kept_jar(data_dir: &Path, minecraft: &str, download_prefix: &str) -> Option<PackMod> {
+    move_old_manifest(data_dir);
     let bytes = fs::read(kept_path(data_dir, minecraft)).ok()?;
     client_jar(&bytes, minecraft, download_prefix)
         .ok()
         .flatten()
+}
+
+/// Gives the manifest an older launcher kept the name of the version it was kept for. Done at most
+/// once: afterwards there is no old file. A failure leaves it for the next read, which is no worse
+/// than not having it.
+fn move_old_manifest(data_dir: &Path) {
+    let (name, minecraft) = OLD_KEPT_MANIFEST;
+    let old = data_dir.join(name);
+    if !old.is_file() {
+        return;
+    }
+    let new = kept_path(data_dir, minecraft);
+    // Ignored on purpose, see above.
+    let _ = if new.exists() {
+        fs::remove_file(&old)
+    } else {
+        fs::rename(&old, &new)
+    };
 }
 
 /// `minecraft` is one of the launcher's own version constants, never input.
@@ -339,6 +360,19 @@ mod tests {
 
         fs::write(kept_path(dir.path(), "26.1.2"), b"{ edited").unwrap();
         assert_eq!(kept_jar(dir.path(), "26.1.2", PREFIX), None);
+    }
+
+    #[test]
+    fn the_manifest_an_older_launcher_kept_still_counts_for_26_1_2() {
+        let dir = tempfile::TempDir::new().unwrap();
+        fs::write(dir.path().join("orbit-release.json"), sound("0.1.0")).unwrap();
+
+        assert_eq!(kept_jar(dir.path(), "1.8.9", PREFIX), None);
+        assert_eq!(
+            kept_jar(dir.path(), "26.1.2", PREFIX).unwrap().version_id,
+            "0.1.0"
+        );
+        assert!(!dir.path().join("orbit-release.json").exists());
     }
 
     #[test]
