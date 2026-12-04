@@ -3,8 +3,8 @@ package me.hazch.pvpclient.cosmetics;
 import java.util.Map;
 
 /**
- * Where released clients get the list and which keys may sign it. With either one empty nothing is downloaded. How
- * to change the list is in {@code docs/plan-cosmetics.md}.
+ * Where released clients get the list and which keys may sign it. With either one empty nothing is downloaded. A new
+ * list is signed with {@code tools/BadgeSign.java}.
  *
  * <p>Released clients keep these for good and refuse redirects, so the address must not change.
  */

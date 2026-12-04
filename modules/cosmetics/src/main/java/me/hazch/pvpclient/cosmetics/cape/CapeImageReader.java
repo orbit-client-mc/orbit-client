@@ -31,7 +31,7 @@ import org.w3c.dom.NodeList;
  * Reads a PNG, JPG or GIF into a {@link CapeImage}. Any file at all may be put in the folder, or arrive from a link:
  * sizes are checked before anything is decoded, and the extras a file carries (comments, text) are never read, so a
  * small file cannot use up the memory or keep the reader busy for long. Slow for large files; call it off the render
- * thread. The limits are listed in {@code docs/plan-capas.md}.
+ * thread. The limits are the constants below.
  */
 public final class CapeImageReader {
 

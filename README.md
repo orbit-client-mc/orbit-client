@@ -13,7 +13,6 @@ optimizaciones de rendimiento medidas en partida.
 | `build-logic/` | Convenciones de Gradle compartidas por los módulos. |
 | `third_party/` | Código de terceros y nuestros parches sobre él. |
 | `tools/` | Herramientas sueltas (por ejemplo, la firma de insignias). |
-| `docs/` | Planes y notas de diseño. |
 
 ## Compilar
 
