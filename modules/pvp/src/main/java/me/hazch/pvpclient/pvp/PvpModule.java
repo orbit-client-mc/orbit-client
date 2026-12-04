@@ -42,23 +42,23 @@ public final class PvpModule implements ClientModule {
 	@Override
 	public List<Feature> features() {
 		return List.of(
-			Feature.toggle("removeHitDelay", "Quitar retraso de golpe",
-				"Sin la espera de 1.8 después de un golpe al aire.", FeatureCategory.PVP, PvpOptions.REMOVE_HIT_DELAY),
+			Feature.toggle("removeHitDelay", "Sin retraso de golpe",
+				"Quita la espera de 1.8 después de pegar al aire.", FeatureCategory.PVP, PvpOptions.REMOVE_HIT_DELAY),
 			Feature.toggle("rawInput", "Raw input",
-				"El ratón se mueve sin la aceleración ni la velocidad de puntero del sistema.", FeatureCategory.PVP,
+				"El ratón ignora la aceleración y la velocidad de puntero del sistema.", FeatureCategory.PVP,
 				PvpOptions.RAW_INPUT),
 			Feature.toggle("freshInput", "Menos input lag",
-				"Lee ratón y teclado justo antes de cada tick y de girar la cámara.", FeatureCategory.PVP,
+				"Lee el ratón y el teclado justo antes de cada tick y de mover la cámara.", FeatureCategory.PVP,
 				PvpOptions.FRESH_INPUT)
 				.withSettings(Setting.of(PvpOptions.FLUSH_FRAMES, "Sin frames en cola (menos FPS)")),
 			Feature.toggle("preciseSensitivity", "Sensibilidad precisa",
-				"Sensibilidad exacta en % y velocidad vertical aparte.", FeatureCategory.PVP,
+				"Sensibilidad exacta en porcentaje, con la velocidad vertical aparte.", FeatureCategory.PVP,
 				PvpOptions.PRECISE_SENSITIVITY)
 				.withSettings(
 					Setting.of(PvpOptions.SENSITIVITY, "Sensibilidad", "%"),
 					Setting.of(PvpOptions.VERTICAL_SENSITIVITY, "Eje vertical", "%")),
-			Feature.toggle("movementModes", "Sprint y agachado",
-				"Para cada tecla: normal, toggle con una pulsación o sprint siempre.",
+			Feature.toggle("movementModes", "Sprint y agacharse",
+				"Para cada tecla: mantener, alternar con una pulsación o sprint siempre.",
 				FeatureCategory.PVP, PvpOptions.MOVEMENT_MODES)
 				.withSettings(
 					Setting.of(PvpOptions.SPRINT_MODE, "Sprint", SprintMode::label),
@@ -67,7 +67,8 @@ public final class PvpModule implements ClientModule {
 					new FeatureKey("Tecla de sprint", () -> Minecraft.getInstance().options.sprintKey, true),
 					new FeatureKey("Tecla de agacharse", () -> Minecraft.getInstance().options.sneakKey, true)),
 			Feature.toggle("flySpeed", "Velocidad de vuelo",
-				"Vuela más rápido o más lento en creativo y espectador.", FeatureCategory.PVP, PvpOptions.FLY_SPEED)
+				"Vuela más rápido o más lento en creativo y en espectador.", FeatureCategory.PVP,
+				PvpOptions.FLY_SPEED)
 				.withSettings(Setting.of(PvpOptions.FLY_SPEED_PERCENT, "Velocidad", "%"))
 				.markedAsAdvantage());
 	}

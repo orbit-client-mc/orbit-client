@@ -32,8 +32,8 @@ public final class ChatModule implements ClientModule {
 	@Override
 	public List<Feature> features() {
 		return List.of(
-			Feature.toggle("chat", "Chat personalizado",
-				"Hora en los mensajes, repetidos agrupados, más historial y fondo ajustable.", FeatureCategory.HUD,
+			Feature.toggle("chat", "Chat mejorado",
+				"Hora en cada mensaje, repetidos agrupados, más historial y fondo ajustable.", FeatureCategory.HUD,
 				ChatOptions.ENABLED)
 				.withSettings(
 					Setting.of(ChatOptions.TIMESTAMPS, "Hora"),
@@ -41,11 +41,12 @@ public final class ChatModule implements ClientModule {
 					Setting.of(ChatOptions.HISTORY, "Historial", "mensajes"),
 					Setting.of(ChatOptions.BACKGROUND, "Opacidad del fondo", "%")),
 			Feature.toggle("chatCopy", "Copiar mensajes",
-				"Con el chat abierto, la tecla elegida y clic derecho copian el mensaje entero.", FeatureCategory.HUD,
+				"Con el chat abierto, mantén la tecla elegida y haz clic derecho en un mensaje para copiarlo.",
+				FeatureCategory.HUD,
 				ChatOptions.COPY)
 				.withSettings(Setting.of(ChatOptions.COPY_MODIFIER, "Tecla + clic derecho", CopyModifier::label)),
-			Feature.toggle("chatMention", "Sonido de mención",
-				"Suena cuando otro jugador escribe tu nombre en el chat.", FeatureCategory.HUD,
+			Feature.toggle("chatMention", "Aviso de mención",
+				"Suena un aviso cuando otro jugador escribe tu nombre en el chat.", FeatureCategory.HUD,
 				ChatOptions.MENTION)
 				.withSettings(
 					Setting.of(ChatOptions.MENTION_SOUND, "Sonido", MentionSound::label),

@@ -1,0 +1,27 @@
+# What both launcher jobs need before they build: pnpm, Node, the pinned Rust, its cache and the packages.
+name: Preparar el launcher
+description: pnpm, Node, Rust 1.92.0 con caché y dependencias del frontend.
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+      with:
+        package_json_file: launcher/package.json
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+        cache: pnpm
+        cache-dependency-path: launcher/pnpm-lock.yaml
+    # The same Rust as on the development machine, so a new compiler's lints cannot break a release.
+    - uses: dtolnay/rust-toolchain@master
+      with:
+        toolchain: 1.92.0
+        components: clippy, rustfmt
+    - uses: Swatinem/rust-cache@v2
+      with:
+        workspaces: launcher/src-tauri
+    - name: Dependencias del frontend
+      shell: bash
+      working-directory: launcher
+      run: pnpm install --frozen-lockfile

@@ -30,8 +30,8 @@ public final class ApolloModule implements ClientModule {
 
 	@Override
 	public List<Feature> features() {
-		return List.of(Feature.toggle("apollo", "Apollo",
-			"Waypoints de tu servidor. Actívalo por servidor en la lista (N); te verá como Lunar.",
+		return List.of(Feature.toggle("apollo", "Integración Apollo",
+			"Waypoints que envía tu servidor. Actívalo por servidor en la lista (N); te verá como Lunar.",
 			FeatureCategory.NETWORK, ApolloOptions.ENABLED));
 	}
 

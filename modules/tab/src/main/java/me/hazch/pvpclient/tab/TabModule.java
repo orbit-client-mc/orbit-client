@@ -28,7 +28,7 @@ public final class TabModule implements ClientModule {
 	@Override
 	public List<Feature> features() {
 		return List.of(
-			Feature.toggle("tabList", "Tab personalizado",
+			Feature.toggle("tabList", "Tab mejorado",
 				"Elige cómo se ve el ping, ocúltalo cuando es bajo y quita partes de la lista.", FeatureCategory.HUD,
 				TabOptions.ENABLED)
 				.withSettings(

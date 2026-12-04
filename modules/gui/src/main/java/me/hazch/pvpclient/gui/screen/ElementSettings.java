@@ -38,7 +38,7 @@ final class ElementSettings {
 			shared.addAll(HudRainbow.sharedSettings(sync.get()));
 			note = RainbowNote.of(sync.get(), namesFollowing(sync.get(), element));
 		}
-		return SheetRow.forElement(element.element().name(), size, shared, note, element.element().settings());
+		return SheetRow.forElement(element.name(), size, shared, note, element.element().settings());
 	}
 
 	/** Whose rainbow settings the element follows; empty while its rainbow is off or when it has none. */
@@ -56,7 +56,7 @@ final class ElementSettings {
 		return ClientHud.elements().stream()
 			.filter(other -> !other.key().equals(except.key()))
 			.filter(other -> rainbowSync(other.element().generalSettings()).filter(sync::equals).isPresent())
-			.map(other -> other.element().name())
+			.map(ModuleHudElement::name)
 			.toList();
 	}
 

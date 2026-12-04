@@ -1,5 +1,6 @@
-# A push to the release branch builds everything and publishes it as a GitHub release, tagged with the
-# version in gradle.properties. A version that already has a release stops it: raise the version first.
+# A push to the release branch builds everything and publishes it as a GitHub release. Its version is
+# the one in the files while that has no release yet; after that, the next patch number (0.1.1, then
+# 0.1.2...) is used, without committing anything. To start 0.2.0, raise the five files.
 name: Release
 
 on:
@@ -15,24 +16,37 @@ concurrency:
 
 jobs:
   new-version:
-    name: ¿Versión nueva?
+    name: Versión nueva
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.pick.outputs.version }}
     steps:
       - uses: actions/checkout@v4
-      - name: Comprobar que esta versión no tiene release
+      - id: pick
+        name: Elegir la versión
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          version=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')
-          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "::error::Ya hay una release v$version. Sube la versión (gradle.properties, mods-modern, launcher) y vuelve a mergear."
-            exit 1
+          base=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')
+          [[ "$base" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::mod_version=$base no es X.Y.Z"; exit 1; }
+          if ! gh release view "v$base" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            version=$base
+          else
+            line=${base%.*}
+            last=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName' \
+              | grep -E "^v${line//./\\.}\.[0-9]+$" | sed 's/.*\.//' | sort -n | tail -n1)
+            version="$line.$(( ${last:-0} + 1 ))"
           fi
+          echo "Versión: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
   build:
     needs: new-version
     uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ needs.new-version.outputs.version }}
+      release: true
 
   publish:
     name: Publicar

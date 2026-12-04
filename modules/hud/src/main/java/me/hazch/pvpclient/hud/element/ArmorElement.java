@@ -73,7 +73,7 @@ public final class ArmorElement implements HudElement {
 
 	@Override
 	public String description() {
-		return "Armadura y objeto en mano con su durabilidad.";
+		return "Tu armadura y el objeto en mano, con su durabilidad.";
 	}
 
 	@Override

@@ -55,7 +55,8 @@ public final class VisualModule implements ClientModule {
 					Setting.of(VisualOptions.OLD_BOW, "Arco"),
 					Setting.of(VisualOptions.OLD_SWING_WHILE_USING, "Swing al usar sobre un bloque"),
 					Setting.of(VisualOptions.OLD_ARMOR_DAMAGE, "Armadura roja al recibir daño")),
-			Feature.key("zoom", "Zoom", "Mantén la tecla para acercar; la rueda ajusta el zoom.", visual, Zoom::keyName)
+			Feature.key("zoom", "Zoom",
+				"Mantén la tecla para acercar; la rueda ajusta el aumento.", visual, Zoom::keyName)
 				.withSettings(
 					Setting.of(VisualOptions.ZOOM_FACTOR, "Aumento", "x"),
 					Setting.of(VisualOptions.ZOOM_SMOOTH, "Animación suave"),
@@ -64,7 +65,7 @@ public final class VisualModule implements ClientModule {
 					Setting.of(VisualOptions.ZOOM_CINEMATIC, "Cámara cinematográfica"))
 				.withKeys(new FeatureKey("Zoom", Zoom::binding)),
 			Feature.toggle("freelook", "Freelook",
-				"Mira a tu alrededor en 3ª persona sin girar al personaje.", visual,
+				"Mira alrededor en tercera persona sin girar a tu personaje.", visual,
 				VisualOptions.FREELOOK)
 				.markedAsAdvantage()
 				.withSettings(
@@ -81,38 +82,40 @@ public final class VisualModule implements ClientModule {
 					Setting.of(VisualOptions.GRADE_VIBRANCE, "Vibración", "%"),
 					Setting.of(VisualOptions.GRADE_TEMPERATURE, "Temperatura (frío a cálido)", "%"),
 					Setting.of(VisualOptions.GRADE_TINT, "Matiz (verde a magenta)", "%")),
-			Feature.toggle("motionBlur", "Motion blur", "Estela al mover la cámara; igual a cualquier FPS.", visual,
+			Feature.toggle("motionBlur", "Motion blur",
+				"Deja una estela al mover la cámara; se ve igual a cualquier FPS.", visual,
 				VisualOptions.MOTION_BLUR)
 				.withSettings(Setting.of(VisualOptions.MOTION_BLUR_STRENGTH, "Intensidad", "%")),
-			Feature.toggle("fxaa", "Antialiasing FXAA", "Suaviza los bordes dentados del mundo con un coste mínimo.",
+			Feature.toggle("fxaa", "Antialiasing (FXAA)", "Suaviza los bordes dentados del mundo con un coste mínimo.",
 				visual, VisualOptions.FXAA),
 			Feature.toggle("sharpen", "Nitidez (CAS)", "Recupera el detalle de las texturas sin halos en los bordes.",
 				visual, VisualOptions.SHARPEN)
 				.withSettings(Setting.of(VisualOptions.SHARPEN_STRENGTH, "Intensidad", "%")),
-			Feature.toggle("bloom", "Bloom suave", "Brillo suave alrededor de las zonas más claras.", visual,
+			Feature.toggle("bloom", "Bloom", "Un brillo suave alrededor de las zonas más claras.", visual,
 				VisualOptions.BLOOM)
 				.withSettings(
 					Setting.of(VisualOptions.BLOOM_INTENSITY, "Intensidad", "%"),
 					Setting.of(VisualOptions.BLOOM_THRESHOLD, "Umbral de brillo", "%")),
-			Feature.toggle("effectsWithPack", "Efectos propios con shader packs",
-				"Deja tus efectos de pantalla sobre un shader pack. Apagado, el pack decide la imagen y ganas FPS.", visual,
+			Feature.toggle("effectsWithPack", "Tus efectos con shader packs",
+				"Tus efectos de imagen siguen sobre el shader pack. Apagado, manda el pack y ganas FPS.", visual,
 				VisualOptions.EFFECTS_WITH_PACK),
 			Feature.toggle("shadowReuse", "Reutilizar sombras del shader",
-				"Dibuja las sombras del pack cada pocos fotogramas, no en todos: más FPS, y las sombras en movimiento van algo atrasadas.",
+				"Sombras del pack cada pocos frames: más FPS, pero las que se mueven van con retraso.",
 				visual, VisualOptions.SHADOW_REUSE)
 				.withSettings(Setting.of(VisualOptions.SHADOW_REUSE_FRAMES, "Fotogramas entre dibujados", "fotogramas")),
 			Feature.toggle("anisotropy", "Filtrado anisotrópico",
-				"Suelo nítido a distancia. Necesita mipmaps (Ajustes de vídeo).", visual, VisualOptions.ANISOTROPY)
+				"Suelo nítido a lo lejos. Necesita mipmaps (Ajustes de vídeo).", visual, VisualOptions.ANISOTROPY)
 				.withSettings(Setting.of(VisualOptions.ANISOTROPY_LEVEL, "Nivel", AnisotropyLevel::label)),
 			Feature.toggle("legibleLabels", "Texto legible a distancia",
-				"Nametags y hologramas crecen un poco con la distancia y su fuente se suaviza.", visual,
+				"Nametags y hologramas crecen un poco con la distancia y su letra se suaviza.", visual,
 				VisualOptions.LEGIBLE_LABELS)
 				.withSettings(
 					Setting.of(VisualOptions.LABEL_START, "Crecer desde", "bloques"),
 					Setting.of(VisualOptions.LABEL_MAX, "Aumento máximo", "%"),
 					Setting.of(VisualOptions.FONT_SMOOTH, "Suavizar la fuente")),
 			Feature.toggle("ssao", "Oclusión ambiental (SSAO)",
-				"Sombras suaves en esquinas y rincones. Cuesta FPS; la mano no se oscurece.", visual, VisualOptions.SSAO)
+				"Sombras suaves en esquinas y rincones. Cuesta FPS; la mano no se oscurece.",
+				visual, VisualOptions.SSAO)
 				.withSettings(
 					Setting.of(VisualOptions.SSAO_INTENSITY, "Intensidad", "%"),
 					Setting.of(VisualOptions.SSAO_RADIUS, "Alcance (décimas de bloque)", ""),
@@ -126,8 +129,9 @@ public final class VisualModule implements ClientModule {
 					Setting.of(VisualOptions.DOF_RADIUS, "Desenfoque máximo", "px"),
 					Setting.of(VisualOptions.DOF_SPEED, "Velocidad del enfoque", "%"),
 					Setting.of(VisualOptions.DOF_SAMPLES, "Calidad (muestras)", "")),
-			Feature.toggle("fog", "Niebla propia",
-				"Distancia de la niebla del mundo. Agua, lava y ceguera no cambian, salvo con 'Sin niebla'.", visual,
+			Feature.toggle("fog", "Niebla",
+				"Distancia de la niebla. Agua, lava y ceguera solo cambian con «Sin niebla».",
+				visual,
 				VisualOptions.FOG)
 				.withSettings(
 					Setting.of(VisualOptions.FOG_NONE, "[Ventaja] Sin niebla"),

@@ -10,6 +10,7 @@ optimizaciones de rendimiento medidas en partida.
 | `src/`, `modules/` | El cliente para **Minecraft 1.8.9** (Fabric sobre Ornithe). Cada módulo es su propio mod y todos van dentro del jar raíz (jar-in-jar). |
 | `mods-modern/` | El cliente para **Minecraft 26.1.2** (Fabric), una build de Gradle aparte. Ver su [README](mods-modern/README.md). |
 | `launcher/` | El launcher de escritorio: Tauri 2 (Rust) con React, TypeScript y shadcn/ui. Ver su [README](launcher/README.md). |
+| `lang/` | Nombres y descripciones de los módulos por idioma. Se editan en GitHub y los clientes descargan los de `main`. Ver [`lang/1.8.9`](lang/1.8.9/README.md). |
 | `build-logic/` | Convenciones de Gradle compartidas por los módulos. |
 | `third_party/` | Código de terceros y nuestros parches sobre él. |
 | `tools/` | Herramientas sueltas (por ejemplo, la firma de insignias). |
@@ -37,6 +38,16 @@ pnpm tauri build         # instalador NSIS
 `gradle.properties` trae `msa_client_id`, el ID público de la app de Azure con la que el cliente y el
 launcher inician sesión. No es un secreto, pero identifica a este proyecto: si publicas un fork, registra
 tu propia app de Azure y pon su ID.
+
+## Publicar una versión
+
+Haz push (o merge) a la rama `release`. GitHub Actions compila los dos jars y el instalador y los publica como
+release; el launcher instalado descarga el jar nuevo la próxima vez que se pulse Jugar.
+
+La versión sale sola: la de los archivos (`gradle.properties`) mientras no tenga release, y después el siguiente
+parche (0.1.2, 0.1.3…). Para empezar la 0.2.0, cambia la versión en `gradle.properties`,
+`mods-modern/gradle.properties`, `launcher/package.json`, `launcher/src-tauri/tauri.conf.json` y
+`launcher/src-tauri/Cargo.toml`.
 
 ## Licencia
 

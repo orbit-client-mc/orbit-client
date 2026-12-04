@@ -3,6 +3,17 @@ name: Build
 
 on:
   workflow_call:
+    inputs:
+      version:
+        description: The version to build as; empty builds the one in the files.
+        type: string
+        required: false
+        default: ""
+      release:
+        description: Builds the installer fully optimized, as it ships.
+        type: boolean
+        required: false
+        default: false
     outputs:
       version:
         description: The version every part agrees on.
@@ -36,11 +47,16 @@ jobs:
               exit 1
             fi
           done
-          echo "version=$client" >> "$GITHUB_OUTPUT"
+          chosen="${{ inputs.version }}"
+          echo "version=${chosen:-$client}" >> "$GITHUB_OUTPUT"
 
   jars:
     name: Jars del cliente
+    needs: version
     runs-on: ubuntu-latest
+    env:
+      # Overrides gradle.properties, so the jars carry the version being built.
+      VERSION_ARG: -Pmod_version=${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       # The 1.8.9 client compiles with Java 21; Gradle and the 26.1.2 client need 25, the default here.
@@ -52,7 +68,7 @@ jobs:
             25
       - uses: gradle/actions/setup-gradle@v4
       - name: Cliente 1.8.9
-        run: ./gradlew build --continue -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
+        run: ./gradlew build --continue $VERSION_ARG -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
       # The launcher downloads exactly these files for the published 1.8.9 client.
       - name: Dependencias fijadas del 1.8.9
         run: |
@@ -64,7 +80,7 @@ jobs:
       - name: Cliente 26.1.2
         if: ${{ !cancelled() }}
         working-directory: mods-modern
-        run: ./gradlew build --continue -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
+        run: ./gradlew build --continue $VERSION_ARG -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
       - name: Guardar los informes de pruebas
         if: failure()
         uses: actions/upload-artifact@v4
@@ -90,31 +106,16 @@ jobs:
           path: release-files/*.jar
           if-no-files-found: error
 
-  launcher:
-    name: Launcher
+  # Checks and installer run side by side: each one alone takes about as long as the other.
+  launcher-checks:
+    name: Launcher - pruebas
     runs-on: windows-latest
     defaults:
       run:
         working-directory: launcher
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          package_json_file: launcher/package.json
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: launcher/pnpm-lock.yaml
-      # The same Rust as on the development machine, so a new compiler's lints cannot break a release.
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: 1.92.0
-          components: clippy, rustfmt
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: launcher/src-tauri
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/launcher-setup
       - name: Tipos
         run: pnpm exec tsc --noEmit
       - name: Pruebas del frontend
@@ -128,6 +129,36 @@ jobs:
       - name: Pruebas del backend
         working-directory: launcher/src-tauri
         run: cargo test
+
+  launcher:
+    name: Launcher - instalador
+    needs: version
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: launcher
+    env:
+      # Only a release gets Cargo.toml's slow whole-program optimization; any other build just checks
+      # that the installer is still made, in a fraction of the time.
+      CARGO_PROFILE_RELEASE_LTO: ${{ inputs.release && 'true' || 'false' }}
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: ${{ inputs.release && '1' || '16' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/launcher-setup
+      # Only differs in a release that raised the patch number by itself; nothing is committed.
+      - name: Versión del launcher
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ "$(jq -r .version src-tauri/tauri.conf.json)" != "$VERSION" ]; then
+            for file in src-tauri/tauri.conf.json package.json; do
+              jq --arg v "$VERSION" '.version = $v' "$file" > "$file.new" && mv "$file.new" "$file"
+            done
+            sed -i "0,/^version = \".*\"/s//version = \"$VERSION\"/" src-tauri/Cargo.toml
+          fi
+          grep -m1 '^version' src-tauri/Cargo.toml
       - name: Instalador
         run: pnpm tauri build
       - name: Juntar el instalador
