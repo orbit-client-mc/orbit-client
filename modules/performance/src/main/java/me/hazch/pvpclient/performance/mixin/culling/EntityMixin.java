@@ -1,5 +1,6 @@
 package me.hazch.pvpclient.performance.mixin.culling;
 
+import me.hazch.pvpclient.performance.culling.CullQuery;
 import me.hazch.pvpclient.performance.culling.CullingState;
 import net.minecraft.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -35,5 +36,18 @@ abstract class EntityMixin implements CullingState {
 		pvpclient$hasCullResult = true;
 		pvpclient$culled = culled;
 		pvpclient$cullCheckedAt = checkedAt;
+	}
+
+	@Unique
+	private CullQuery pvpclient$cullQuery;
+
+	@Override
+	public CullQuery pvpclient$cullQuery() {
+		CullQuery query = pvpclient$cullQuery;
+		if (query == null) {
+			query = new CullQuery();
+			pvpclient$cullQuery = query;
+		}
+		return query;
 	}
 }

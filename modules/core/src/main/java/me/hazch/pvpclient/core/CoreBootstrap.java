@@ -1,19 +1,28 @@
 package me.hazch.pvpclient.core;
 
+import java.lang.management.ManagementFactory;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Stream;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
 import me.hazch.pvpclient.core.config.ConfigStore;
 import me.hazch.pvpclient.core.config.Option;
 import me.hazch.pvpclient.core.hud.ClientHud;
 import me.hazch.pvpclient.core.hud.HudLayoutStore;
+import me.hazch.pvpclient.core.hud.HudRainbow;
 import me.hazch.pvpclient.core.module.ClientFeatures;
 import me.hazch.pvpclient.core.module.ClientModule;
 import me.hazch.pvpclient.core.module.ModuleRegistry;
+import me.hazch.pvpclient.core.profile.ClientProfiles;
+import me.hazch.pvpclient.core.profile.ProfileStore;
+import me.hazch.pvpclient.core.startup.StartupTimes;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
+import net.minecraft.client.gui.screen.menu.TitleScreen;
 import net.ornithemc.osl.entrypoints.api.ModInitializer;
+import net.ornithemc.osl.lifecycle.api.client.MinecraftClientEvents;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.spongepowered.asm.mixin.MixinEnvironment;
@@ -25,29 +34,52 @@ public final class CoreBootstrap implements ModInitializer {
 	private static final String MIXIN_AUDIT_PROPERTY = "pvpclient.mixinAudit";
 	private static final String CONFIG_FILE = "pvpclient.json";
 	private static final String HUD_FILE = "pvpclient-hud.json";
+	private static final String PROFILES_FILE = "pvpclient-profiles.json";
 
 	@Override
 	public void init() {
+		long beganMillis = ManagementFactory.getRuntimeMXBean().getUptime();
+		long began = System.nanoTime();
+		StartupTimes startup = new StartupTimes();
 		List<ClientModule> discovered = FabricLoader.getInstance()
 			.getEntrypointContainers(ModuleRegistry.ENTRYPOINT, ClientModule.class)
 			.stream()
 			.map(EntrypointContainer::getEntrypoint)
 			.toList();
 
-		List<Option<?>> options = discovered.stream().flatMap(module -> module.options().stream()).toList();
+		// The shared rainbow settings belong to no module, since elements of several of them follow them.
+		List<Option<?>> options = Stream.concat(HudRainbow.sharedOptions().stream(),
+			discovered.stream().flatMap(module -> module.options().stream())).toList();
 		Path configFile = FabricLoader.getInstance().getConfigDir().resolve(CONFIG_FILE);
-		ClientConfig.install(ConfigStore.load(configFile, options, LogManager.getLogger("PvPClient/Config")));
+		ConfigStore config = ConfigStore.load(configFile, options, LogManager.getLogger("PvPClient/Config"));
+		Path hudFile = FabricLoader.getInstance().getConfigDir().resolve(HUD_FILE);
+		HudLayoutStore hud = HudLayoutStore.load(hudFile, LogManager.getLogger("PvPClient/HUD"));
+		// Before any module reads a setting: this finishes a profile switch the last run did not.
+		Path profilesFile = FabricLoader.getInstance().getConfigDir().resolve(PROFILES_FILE);
+		ClientProfiles.install(ProfileStore.load(profilesFile, config, hud, LogManager.getLogger("PvPClient/Profiles")));
+		ClientConfig.install(config);
 
 		ModuleRegistry registry = new ModuleRegistry(discovered);
-		List<String> started = registry.initializeAll();
+		List<String> started = registry.initializeAllTimed(startup::module);
 		ClientFeatures.install(registry.featuresOf(started));
-		Path hudFile = FabricLoader.getInstance().getConfigDir().resolve(HUD_FILE);
-		ClientHud.install(registry.hudElementsOf(started), HudLayoutStore.load(hudFile, LogManager.getLogger("PvPClient/HUD")));
+		ClientHud.install(registry.hudElementsOf(started), hud);
 		LOGGER.info("PvPClient started on Java {} with modules {}", Runtime.version(), started);
+		startup.clientLoaded(beganMillis, System.nanoTime() - began);
+		reportAtTitleScreen(startup);
 
 		if (Boolean.getBoolean(MIXIN_AUDIT_PROPERTY)) {
 			auditMixins();
 		}
+	}
+
+	/** One log line with where the time went, the first time the title screen shows. */
+	private static void reportAtTitleScreen(StartupTimes startup) {
+		AtomicBoolean isReported = new AtomicBoolean();
+		MinecraftClientEvents.TICK_END.register(minecraft -> {
+			if (minecraft.screen instanceof TitleScreen && isReported.compareAndSet(false, true)) {
+				LOGGER.info(startup.report(ManagementFactory.getRuntimeMXBean().getUptime()));
+			}
+		});
 	}
 
 	/**

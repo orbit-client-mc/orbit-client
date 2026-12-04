@@ -9,6 +9,7 @@ import me.hazch.pvpclient.core.config.ClientConfig;
 import me.hazch.pvpclient.core.config.Option;
 import me.hazch.pvpclient.core.hud.HudAnchor;
 import me.hazch.pvpclient.core.hud.HudElement;
+import me.hazch.pvpclient.core.hud.HudFrame;
 import me.hazch.pvpclient.core.hud.HudPlacement;
 import me.hazch.pvpclient.core.hud.HudTextStyle;
 import me.hazch.pvpclient.core.module.Setting;
@@ -35,7 +36,8 @@ public final class NetOverlay implements HudElement {
 	static final Option.Bool SHOW_QUEUE = Option.bool("network", "diagQueue", true);
 	static final Option.Bool SHOW_PACKETS = Option.bool("network", "diagPackets", true);
 	static final Option.Bool SHOW_INTERPOLATION = Option.bool("network", "diagInterpolation", true);
-	private static final HudTextStyle STYLE = HudTextStyle.of("network", "diag", 0xFFFFFF, false);
+	private static final HudFrame FRAME = HudFrame.of("network", "diag", false);
+	private static final HudTextStyle STYLE = HudTextStyle.of("network", "diag", 0xFFFFFF);
 
 	private static final long REFRESH_NANOS = TimeUnit.MILLISECONDS.toNanos(500);
 	private static final double NANOS_PER_SECOND = TimeUnit.SECONDS.toNanos(1);
@@ -49,6 +51,7 @@ public final class NetOverlay implements HudElement {
 	public static List<Option<?>> options() {
 		List<Option<?>> options = new ArrayList<>(List.of(SHOW_PING, SHOW_JITTER, SHOW_TPS, SHOW_QUEUE, SHOW_PACKETS,
 			SHOW_INTERPOLATION));
+		options.addAll(FRAME.options());
 		options.addAll(STYLE.options());
 		return List.copyOf(options);
 	}
@@ -74,16 +77,24 @@ public final class NetOverlay implements HudElement {
 	}
 
 	@Override
+	public HudFrame frame() {
+		return FRAME;
+	}
+
+	@Override
+	public List<Setting> generalSettings() {
+		return FRAME.settingsWith(STYLE);
+	}
+
+	@Override
 	public List<Setting> settings() {
-		List<Setting> settings = new ArrayList<>(List.of(
+		return List.of(
 			Setting.of(SHOW_PING, "Ping"),
 			Setting.of(SHOW_JITTER, "Jitter"),
 			Setting.of(SHOW_TPS, "TPS del servidor"),
 			Setting.of(SHOW_QUEUE, "Cola de paquetes"),
 			Setting.of(SHOW_PACKETS, "Paquetes por segundo"),
-			Setting.of(SHOW_INTERPOLATION, "Interpolación")));
-		settings.addAll(STYLE.settings());
-		return List.copyOf(settings);
+			Setting.of(SHOW_INTERPOLATION, "Interpolación"));
 	}
 
 	@Override
@@ -156,7 +167,7 @@ public final class NetOverlay implements HudElement {
 		return String.format(Locale.ROOT, "%.0f ms", millis);
 	}
 
-	private static String tabPing(Minecraft minecraft) {
+	static String tabPing(Minecraft minecraft) {
 		ClientPlayNetworkHandler handler = minecraft.getNetworkHandler();
 		if (handler == null || minecraft.player == null) {
 			return "-";

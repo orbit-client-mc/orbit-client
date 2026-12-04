@@ -17,6 +17,7 @@ final class CategoryNames {
 		return switch (category) {
 			case PERFORMANCE -> "Rendimiento";
 			case PVP -> "PvP";
+			case VISUAL -> "Visual";
 			case HUD -> "HUD";
 			case NETWORK -> "Red";
 			case OTHER -> "Otros";
@@ -27,6 +28,7 @@ final class CategoryNames {
 		return switch (category) {
 			case PERFORMANCE -> Icon.GAUGE;
 			case PVP -> Icon.SWORD;
+			case VISUAL -> Icon.EYE;
 			case HUD -> Icon.LAYOUT;
 			case NETWORK -> Icon.ACTIVITY;
 			case OTHER -> Icon.SLIDERS;

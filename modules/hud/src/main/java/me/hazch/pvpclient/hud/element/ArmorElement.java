@@ -1,20 +1,20 @@
 package me.hazch.pvpclient.hud.element;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
 import me.hazch.pvpclient.core.config.Option;
 import me.hazch.pvpclient.core.hud.HudAnchor;
 import me.hazch.pvpclient.core.hud.HudElement;
+import me.hazch.pvpclient.core.hud.HudFrame;
 import me.hazch.pvpclient.core.hud.HudPlacement;
 import me.hazch.pvpclient.core.hud.HudTextStyle;
 import me.hazch.pvpclient.core.module.Setting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.entity.ItemRenderer;
-import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -33,7 +33,9 @@ public final class ArmorElement implements HudElement {
 		Durability.REMAINING);
 	static final Option.Bool HELD_ITEM = Option.bool("hud", "armorHeldItem", true);
 	static final Option.Bool DURABILITY_COLORS = Option.bool("hud", "armorDurabilityColors", true);
-	private static final HudTextStyle STYLE = HudTextStyle.of("hud", "armor", 0xFFFFFF, false);
+	static final Option.Bool REVERSED = Option.bool("hud", "armorReversed", false);
+	private static final HudFrame FRAME = HudFrame.of("hud", "armor", false);
+	private static final HudTextStyle STYLE = HudTextStyle.of("hud", "armor", 0xFFFFFF);
 
 	private static final int ICON = 16;
 	private static final int ROW = 17;
@@ -53,8 +55,9 @@ public final class ArmorElement implements HudElement {
 	private int height;
 
 	public static List<Option<?>> options() {
-		List<Option<?>> options = new ArrayList<>(List.of(LAYOUT, DURABILITY, HELD_ITEM, DURABILITY_COLORS));
+		List<Option<?>> options = new ArrayList<>(FRAME.options());
 		options.addAll(STYLE.options());
+		options.addAll(List.of(LAYOUT, DURABILITY, HELD_ITEM, DURABILITY_COLORS, REVERSED));
 		return List.copyOf(options);
 	}
 
@@ -79,14 +82,23 @@ public final class ArmorElement implements HudElement {
 	}
 
 	@Override
+	public HudFrame frame() {
+		return FRAME;
+	}
+
+	@Override
+	public List<Setting> generalSettings() {
+		return FRAME.settingsWith(STYLE);
+	}
+
+	@Override
 	public List<Setting> settings() {
-		List<Setting> settings = new ArrayList<>();
-		settings.add(Setting.of(LAYOUT, "Disposición", layout -> layout == Layout.VERTICAL ? "Vertical" : "Horizontal"));
-		settings.add(Setting.of(DURABILITY, "Durabilidad", Durability::label));
-		settings.add(Setting.of(HELD_ITEM, "Objeto en mano"));
-		settings.add(Setting.of(DURABILITY_COLORS, "Color según desgaste"));
-		settings.addAll(STYLE.settings());
-		return List.copyOf(settings);
+		return List.of(
+			Setting.of(LAYOUT, "Disposición", layout -> layout == Layout.VERTICAL ? "Vertical" : "Horizontal"),
+			Setting.of(DURABILITY, "Durabilidad", Durability::label),
+			Setting.of(HELD_ITEM, "Objeto en mano"),
+			Setting.of(DURABILITY_COLORS, "Color según desgaste"),
+			Setting.of(REVERSED, "Invertir el orden"));
 	}
 
 	@Override
@@ -107,6 +119,9 @@ public final class ArmorElement implements HudElement {
 			int count = ClientConfig.get(HELD_ITEM) ? samples.size() : ARMOR_SLOTS;
 			samples.subList(0, count).forEach(this::addIfPresent);
 		}
+		if (ClientConfig.get(REVERSED)) {
+			Collections.reverse(items);
+		}
 		Durability durability = ClientConfig.get(DURABILITY);
 		TextRenderer text = minecraft.textRenderer;
 		int widest = 0;
@@ -118,13 +133,15 @@ public final class ArmorElement implements HudElement {
 			widest = Math.max(widest, slotWidth);
 			total += slotWidth + SLOT_GAP;
 		}
-		int padding = 2 * STYLE.padding();
-		if (ClientConfig.get(LAYOUT) == Layout.VERTICAL) {
-			width = widest + padding;
-			height = Math.max(ROW, items.size() * ROW) + padding;
+		if (items.isEmpty()) {
+			width = 0;
+			height = 0;
+		} else if (ClientConfig.get(LAYOUT) == Layout.VERTICAL) {
+			width = widest;
+			height = items.size() * ROW;
 		} else {
-			width = Math.max(ICON, total - SLOT_GAP) + padding;
-			height = ICON + padding;
+			width = total - SLOT_GAP;
+			height = ICON;
 		}
 	}
 
@@ -154,22 +171,20 @@ public final class ArmorElement implements HudElement {
 
 	@Override
 	public void render(Minecraft minecraft, boolean alignRight) {
-		STYLE.drawBackground(width, height);
 		boolean vertical = ClientConfig.get(LAYOUT) == Layout.VERTICAL;
 		boolean colors = ClientConfig.get(DURABILITY_COLORS);
 		TextRenderer text = minecraft.textRenderer;
 		ItemRenderer renderer = minecraft.getItemRenderer();
-		int padding = STYLE.padding();
-		int x = padding;
-		int y = padding;
+		int x = 0;
+		int y = 0;
 		for (int i = 0; i < items.size(); i++) {
 			ItemStack item = items.get(i);
 			String label = labels.get(i);
 			int labelWidth = label.isEmpty() ? 0 : TEXT_GAP + text.getWidth(label);
-			int iconX = vertical && alignRight ? width - padding - ICON - labelWidth : x;
-			drawItem(renderer, text, item, iconX, y);
+			int iconX = vertical && alignRight ? width - ICON - labelWidth : x;
+			GuiItems.draw(renderer, text, item, iconX, y);
 			if (!label.isEmpty()) {
-				int color = colors && item.isDamageable() ? Durability.color(item.getDamage(), item.getMaxDamage()) : STYLE.color();
+				int color = colors && item.isDamageable() ? Durability.color(item.getDamage(), item.getMaxDamage()) : HudTextStyle.STYLED;
 				STYLE.drawText(text, label, iconX + ICON + TEXT_GAP, y + TEXT_OFFSET_Y, color);
 			}
 			if (vertical) {
@@ -178,17 +193,5 @@ public final class ArmorElement implements HudElement {
 				x += ICON + labelWidth + SLOT_GAP;
 			}
 		}
-	}
-
-	private static void drawItem(ItemRenderer renderer, TextRenderer text, ItemStack item, int x, int y) {
-		GlStateManager.enableRescaleNormal();
-		GlStateManager.enableBlend();
-		GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-		Lighting.turnOnGui();
-		renderer.renderGuiItem(item, x, y);
-		renderer.renderGuiItemDecoration(text, item, x, y);
-		Lighting.turnOff();
-		GlStateManager.disableRescaleNormal();
-		GlStateManager.disableBlend();
 	}
 }

@@ -1,0 +1,17 @@
+{
+	"required": true,
+	"package": "me.hazch.pvpclient.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ArmorStandRenderStateMixin",
+		"ArmorStandRendererMixin",
+		"FontManagerMixin",
+		"FrameEndMixin",
+		"HudCostMixin",
+		"LivingEntityRendererMixin",
+		"NameTagFeatureRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

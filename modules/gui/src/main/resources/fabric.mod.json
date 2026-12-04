@@ -3,7 +3,7 @@
 	"id": "pvpclient-gui",
 	"version": "${version}",
 	"name": "PvPClient GUI",
-	"description": "The client's screens: the module screen (Right Shift). Bundles the Geist font (SIL OFL 1.1, see assets/pvpclient-gui/font/OFL.txt).",
+	"description": "The client's screens: the HUD editor (Right Shift) and the module screen. Bundles the Geist font (SIL OFL 1.1, see assets/pvpclient-gui/font/OFL.txt).",
 	"authors": ["hazch"],
 	"license": "All-Rights-Reserved",
 	"environment": "client",

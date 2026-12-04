@@ -65,6 +65,12 @@ loom {
             vmArg("-Dpvpclient.mixinAudit=true")
             // Microsoft login (account button on the title screen); a public client ID, not a secret.
             providers.gradleProperty("msa_client_id").orNull?.let { vmArg("-Dpvpclient.msaClientId=$it") }
+            // Shader pack to use, a folder or .zip in run/shaderpacks (-Pshaderpack=minimal). Off when unset.
+            providers.gradleProperty("shaderpack").orNull?.let { vmArg("-Dpvpclient.shaderpack=$it") }
+            // Logs how long the GPU spends on each stage of a pack's frame, every 5 s (-Pgputimers). Off when unset.
+            if (providers.gradleProperty("gputimers").isPresent) vmArg("-Dpvpclient.gputimers=true")
+            // A local badge list with its own key, for testing (-PbadgesDevDir=<folder>). Ignored outside development.
+            providers.gradleProperty("badgesDevDir").orNull?.let { vmArg("-Dpvpclient.badgesDevDir=${file(it).absolutePath}") }
         }
         remove(getByName("server"))
     }

@@ -1,0 +1,32 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Barra superior y lanzador</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1440px;height:900px;overflow:hidden;background:#0E0F12;color:#ECEDEF;font:500 15px/1.4 Manrope,sans-serif}
+.top{height:68px;display:flex;align-items:center;padding:0 32px;gap:32px;border-bottom:1px solid #1d1f25}
+.brand{font:800 20px Manrope;letter-spacing:.01em}
+.tabs{display:flex;gap:4px;margin:0 auto;background:#16181d;border-radius:12px;padding:4px}
+.tabs a{padding:9px 22px;border-radius:9px;color:#9a9ea8;font-weight:700}.tabs a.on{background:#262930;color:#fff}
+.me{display:flex;align-items:center;gap:10px;font-weight:700}.me i{width:34px;height:34px;border-radius:10px;background:#F5A524;display:block}
+.gear{width:36px;height:36px;border-radius:10px;background:#16181d;border:1px solid #23262d}
+.main{padding:24px 32px 0;height:716px;display:grid;grid-template-rows:440px 1fr;gap:20px}
+.hero{border-radius:22px;border:1px solid #23262d;background:linear-gradient(135deg,#2a1d0b 0%,#15161a 55%);padding:44px 48px;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.tag{position:absolute;left:48px;top:40px;background:#F5A52422;color:#F5A524;border-radius:999px;padding:5px 14px;font:700 13px Manrope;letter-spacing:.06em;text-transform:uppercase}
+.hero h1{font:800 54px/1.05 Manrope;max-width:760px}.hero p{color:#aab0bb;font-size:18px;margin-top:12px;max-width:620px}
+.dots{position:absolute;right:48px;bottom:44px;display:flex;gap:8px}.dots i{width:10px;height:10px;border-radius:50%;background:#34373f}.dots i:first-child{background:#F5A524;width:28px;border-radius:6px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.t{background:#15161a;border:1px solid #23262d;border-radius:16px;padding:18px 20px}.t b{display:block;font-size:16px}.t span{color:#8b909b;font-size:14px}
+.t i{display:block;width:34px;height:4px;border-radius:2px;background:#F5A524;margin-bottom:12px}
+.bar{position:absolute;left:0;right:0;bottom:0;height:116px;background:#121317;border-top:1px solid #1d1f25;display:flex;align-items:center;padding:0 32px;gap:16px}
+.sel{background:#16181d;border:1px solid #262930;border-radius:12px;height:60px;padding:0 20px;display:flex;flex-direction:column;justify-content:center;min-width:260px}
+.sel small{color:#8b909b;font-size:12px;font-weight:600}.sel b{font-size:16px}
+.chip{height:60px;border-radius:12px;background:#16181d;border:1px solid #262930;padding:0 20px;display:flex;align-items:center;gap:10px;font-weight:700}
+.chip i{width:9px;height:9px;border-radius:50%;background:#4ade80;display:block}
+.play{margin-left:auto;width:280px;height:72px;border-radius:14px;background:#F5A524;color:#1a1204;display:flex;align-items:center;justify-content:center;font:800 24px Manrope;letter-spacing:.06em}
+.cap{position:absolute;right:32px;bottom:124px;color:#6e737e;font-size:12px}
+</style></head><body>
+<div class="top"><div class="brand">PvPClient</div><div class="tabs"><a class="on">Inicio</a><a>Módulos</a><a>Servidores</a><a>Novedades</a><a>Ajustes</a></div><div class="me"><i></i>enzotest123</div><div class="gear"></div></div>
+<div class="main"><section class="hero"><span class="tag">Novedades · 0.1.0</span><h1>Interpolación adaptativa de otros jugadores</h1><p>Movimiento más suave en servidores que envían posiciones cada 2 ticks.</p><div class="dots"><i></i><i></i><i></i></div></section>
+<section class="tiles"><div class="t"><i></i><b>Pantalla de módulos</b><span>Ajustes por tarjeta y HUD movible.</span></div><div class="t"><i></i><b>Menos pausas de GC</b><span>Sin basura por bloque ni por textura.</span></div><div class="t"><i></i><b>ZGC generacional</b><span>Preset de memoria fija de 3 GB.</span></div></section></div>
+<div class="bar"><div class="sel"><small>Versión</small><b>PvPClient 0.1.0 · 1.8.9</b></div><div class="chip">3 GB · ZGC</div><div class="chip"><i></i>Listo · Java 21.0.5</div><a class="play">JUGAR</a></div>
+</body></html>

@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.net.URI;
 
 import me.hazch.pvpclient.auth.AuthModule;
+import me.hazch.pvpclient.auth.LaunchSession;
 import me.hazch.pvpclient.auth.account.AccountManager;
 import me.hazch.pvpclient.auth.account.AccountManager.State;
 import net.minecraft.client.gui.screen.Screen;
@@ -12,7 +13,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-/** Log in with a Microsoft account, see who you play as, or go back to the offline name. */
+/** Log in with a Microsoft account, see who you play as, or go back to how the game started. */
 public final class AccountScreen extends Screen {
 
 	private static final Logger LOGGER = LogManager.getLogger("PvPClient/Auth");
@@ -54,7 +55,7 @@ public final class AccountScreen extends Screen {
 		buttons.add(login = new ButtonWidget(LOGIN, x, y, BUTTON_WIDTH, 20, "Iniciar sesión con Microsoft"));
 		buttons.add(openBrowser = new ButtonWidget(OPEN_BROWSER, x, y, BUTTON_WIDTH / 2 - 2, 20, "Abrir navegador"));
 		buttons.add(copyCode = new ButtonWidget(COPY_CODE, x + BUTTON_WIDTH / 2 + 2, y, BUTTON_WIDTH / 2 - 2, 20, "Copiar código"));
-		buttons.add(logout = new ButtonWidget(LOGOUT, x, y + ROW, BUTTON_WIDTH, 20, "Cerrar sesión (offline)"));
+		buttons.add(logout = new ButtonWidget(LOGOUT, x, y + ROW, BUTTON_WIDTH, 20, "Cerrar sesión"));
 		buttons.add(new ButtonWidget(DONE, x, y + ROW * 3, BUTTON_WIDTH, 20, "Hecho"));
 		shownState = null;
 		updateButtons();
@@ -70,7 +71,8 @@ public final class AccountScreen extends Screen {
 		boolean waiting = state instanceof State.Waiting;
 		login.visible = !waiting;
 		login.active = !accounts().isBusy() && !(state instanceof State.NotConfigured);
-		login.message = state instanceof State.LoggedIn ? "Cambiar de cuenta" : "Iniciar sesión con Microsoft";
+		boolean hasAccount = state instanceof State.LoggedIn || isOnLaunchAccount(state);
+		login.message = hasAccount ? "Cambiar de cuenta" : "Iniciar sesión con Microsoft";
 		openBrowser.visible = waiting;
 		copyCode.visible = waiting;
 		logout.visible = state instanceof State.LoggedIn;
@@ -120,9 +122,16 @@ public final class AccountScreen extends Screen {
 			drawCenteredString(textRenderer, "Confirma en el navegador o entra en " + waiting.code().verificationUri(), center, top + 22, WHITE);
 			drawCenteredString(textRenderer, "Código: " + waiting.code().userCode(), center, top + 38, YELLOW);
 		} else {
-			drawCenteredString(textRenderer, describe(state), center, top + 30, colorOf(state));
+			boolean isOnLaunchAccount = isOnLaunchAccount(state);
+			drawCenteredString(textRenderer, isOnLaunchAccount ? "Cuenta con la que se abrió el juego" : describe(state),
+				center, top + 30, isOnLaunchAccount ? GREEN : colorOf(state));
 		}
 		super.render(mouseX, mouseY, tickDelta);
+	}
+
+	/** No login made here, and the game was started signed in: its session is the one in use. */
+	private boolean isOnLaunchAccount(State state) {
+		return state instanceof State.Offline && LaunchSession.hasAccount(minecraft.getSession().getAccessToken());
 	}
 
 	private static String describe(State state) {

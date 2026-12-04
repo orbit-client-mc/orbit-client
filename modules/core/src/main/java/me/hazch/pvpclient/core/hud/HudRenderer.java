@@ -31,6 +31,21 @@ public final class HudRenderer {
 		}
 	}
 
+	/** Width in GUI pixels at scale 1 of what is drawn for the element: its content and the frame around it. */
+	public static int width(HudElement element) {
+		return element.width() + 2 * inset(element);
+	}
+
+	/** Height in GUI pixels at scale 1 of what is drawn for the element: its content and the frame around it. */
+	public static int height(HudElement element) {
+		return element.height() + 2 * inset(element);
+	}
+
+	/** An element with nothing to show gets no box either. */
+	private static int inset(HudElement element) {
+		return element.width() > 0 && element.height() > 0 ? element.frame().inset() : 0;
+	}
+
 	/**
 	 * Updates the element and draws it at its place, returning where it was drawn (GUI pixels), or {@code null}
 	 * when it failed.
@@ -40,7 +55,7 @@ public final class HudRenderer {
 		HudElement hud = element.element();
 		try {
 			hud.update(minecraft, preview);
-			HudGeometry.Box box = HudGeometry.resolve(placement, hud.width(), hud.height(), screenWidth, screenHeight);
+			HudGeometry.Box box = HudGeometry.resolve(placement, width(hud), height(hud), screenWidth, screenHeight);
 			render(minecraft, hud, box.x(), box.y(), placement.scale(), placement.anchor().isRight());
 			return box;
 		} catch (RuntimeException e) {
@@ -59,7 +74,7 @@ public final class HudRenderer {
 		try {
 			hud.update(minecraft, true);
 			render(minecraft, hud, x, y, scale, alignRight);
-			return new HudGeometry.Box(x, y, hud.width() * scale, hud.height() * scale);
+			return new HudGeometry.Box(x, y, width(hud) * scale, height(hud) * scale);
 		} catch (RuntimeException e) {
 			LOGGER.warn(element.key(), "HUD element {} failed to draw", element.key(), e);
 			return null;
@@ -71,6 +86,12 @@ public final class HudRenderer {
 		try {
 			GlStateManager.translatef(x, y, 0.0F);
 			GlStateManager.scalef(scale, scale, 1.0F);
+			if (hud.width() > 0 && hud.height() > 0) {
+				int inset = hud.frame().inset();
+				hud.frame().draw(width(hud), height(hud));
+				GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+				GlStateManager.translatef(inset, inset, 0.0F);
+			}
 			hud.render(minecraft, alignRight);
 		} finally {
 			GlStateManager.popMatrix();

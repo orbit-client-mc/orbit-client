@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "pvpclient-scoreboard",
+	"version": "${version}",
+	"name": "PvPClient Scoreboard",
+	"description": "Movable and configurable sidebar.",
+	"authors": ["hazch"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"pvpclient:module": ["me.hazch.pvpclient.scoreboard.ScoreboardModule"]
+	},
+	"mixins": ["pvpclient-scoreboard.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": "1.8.9",
+		"java": ">=21",
+		"pvpclient-core": "*"
+	}
+}

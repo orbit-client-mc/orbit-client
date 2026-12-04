@@ -56,6 +56,20 @@ class ModuleRegistryTest {
 	}
 
 	@Test
+	void timesEveryModuleItInitializesEvenOneThatFails() {
+		List<String> timed = new ArrayList<>();
+		ModuleRegistry registry = new ModuleRegistry(List.of(new FakeModule("b", new ArrayList<>(), null),
+			new FakeModule("a", new ArrayList<>(), new IllegalStateException("boom"))));
+
+		registry.initializeAllTimed((id, nanos) -> {
+			assertThat(nanos).isNotNegative();
+			timed.add(id);
+		});
+
+		assertThat(timed).containsExactly("a", "b");
+	}
+
+	@Test
 	void exposesAnImmutableModuleList() {
 		ModuleRegistry registry = new ModuleRegistry(new ArrayList<>(List.of(new FakeModule("a", new ArrayList<>(), null))));
 
@@ -191,7 +205,23 @@ class ModuleRegistryTest {
 		assertThat(failures).extracting(f -> f.module().id()).containsExactlyInAnyOrder("net", "dup");
 	}
 
-	private record StubElement(String id, List<Setting> settings) implements HudElement {
+	@Test
+	void dropsAHudElementWhoseSharedLookUsesUndeclaredOptions() {
+		Option.Bool undeclared = Option.bool("net", "missing", true);
+		List<ModuleRegistry.Failure> failures = new ArrayList<>();
+		ModuleRegistry registry = new ModuleRegistry(List.of(new OptionModule("net", List.of(), List.of(),
+			List.of(new StubElement("ping", List.of(), List.of(Setting.of(undeclared, "Fondo")))))));
+
+		assertThat(registry.hudElementsOf(List.of("net"), failures::add)).isEmpty();
+		assertThat(failures).singleElement().satisfies(f -> assertThat(f.cause()).hasMessageContaining("net.missing"));
+	}
+
+	private record StubElement(String id, List<Setting> settings, List<Setting> generalSettings) implements HudElement {
+
+		StubElement(String id, List<Setting> settings) {
+			this(id, settings, List.of());
+		}
+
 		@Override
 		public String name() {
 			return id;

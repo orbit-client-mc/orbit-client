@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "pvpclient-brand",
+	"version": "${version}",
+	"name": "Orbit client Brand",
+	"description": "Window title and icon, and the Orbit client name on the loading and title screens.",
+	"authors": ["hazch"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"client-init": ["me.hazch.pvpclient.brand.BrandBootstrap"]
+	},
+	"mixins": ["pvpclient-brand.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": "1.8.9",
+		"java": ">=21",
+		"legacy-lwjgl3": ">=1.4.11 <1.5.0",
+		"osl-branding": "*"
+	}
+}

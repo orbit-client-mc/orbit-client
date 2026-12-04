@@ -7,6 +7,7 @@ import me.hazch.pvpclient.core.config.ClientConfig;
 import me.hazch.pvpclient.core.config.Option;
 import me.hazch.pvpclient.core.hud.HudAnchor;
 import me.hazch.pvpclient.core.hud.HudElement;
+import me.hazch.pvpclient.core.hud.HudFrame;
 import me.hazch.pvpclient.core.hud.HudPlacement;
 import me.hazch.pvpclient.core.hud.HudTextStyle;
 import me.hazch.pvpclient.core.module.Setting;
@@ -18,7 +19,9 @@ public final class FpsElement implements HudElement {
 
 	static final Option.Choice<FpsLabel.Format> FORMAT = Option.choice("hud", "fpsFormat", FpsLabel.Format.class,
 		FpsLabel.Format.SUFFIX);
-	private static final HudTextStyle STYLE = HudTextStyle.of("hud", "fps", 0xFFFFFF, false);
+	static final Option.Bool WARNING_COLORS = Option.bool("hud", "fpsWarningColors", false);
+	private static final HudFrame FRAME = HudFrame.of("hud", "fps", false);
+	private static final HudTextStyle STYLE = HudTextStyle.of("hud", "fps", 0xFFFFFF);
 	private static final int MARGIN = 4;
 
 	private final FpsLabel label = new FpsLabel();
@@ -26,8 +29,10 @@ public final class FpsElement implements HudElement {
 	private int width;
 
 	public static List<Option<?>> options() {
-		List<Option<?>> options = new ArrayList<>(STYLE.options());
+		List<Option<?>> options = new ArrayList<>(FRAME.options());
+		options.addAll(STYLE.options());
 		options.add(FORMAT);
+		options.add(WARNING_COLORS);
 		return List.copyOf(options);
 	}
 
@@ -52,15 +57,24 @@ public final class FpsElement implements HudElement {
 	}
 
 	@Override
+	public HudFrame frame() {
+		return FRAME;
+	}
+
+	@Override
+	public List<Setting> generalSettings() {
+		return FRAME.settingsWith(STYLE);
+	}
+
+	@Override
 	public List<Setting> settings() {
-		List<Setting> settings = new ArrayList<>();
-		settings.add(Setting.of(FORMAT, "Formato", format -> switch (format) {
-			case SUFFIX -> "144 FPS";
-			case PREFIX -> "FPS: 144";
-			case NUMBER -> "144";
-		}));
-		settings.addAll(STYLE.settings());
-		return List.copyOf(settings);
+		return List.of(
+			Setting.of(FORMAT, "Formato", format -> switch (format) {
+				case SUFFIX -> "144 FPS";
+				case PREFIX -> "FPS: 144";
+				case NUMBER -> "144";
+			}),
+			Setting.of(WARNING_COLORS, "Color de aviso si bajan"));
 	}
 
 	@Override
@@ -84,6 +98,10 @@ public final class FpsElement implements HudElement {
 
 	@Override
 	public void render(Minecraft minecraft, boolean alignRight) {
-		STYLE.draw(minecraft.textRenderer, lines, width, alignRight);
+		int color = HudTextStyle.STYLED;
+		if (ClientConfig.get(WARNING_COLORS)) {
+			color = Warnings.fps(Minecraft.getCurrentFps(), color);
+		}
+		STYLE.draw(minecraft.textRenderer, lines, width, alignRight, color);
 	}
 }

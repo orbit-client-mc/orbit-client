@@ -10,4 +10,7 @@ public interface CullingState {
 	long pvpclient$cullCheckedAt();
 
 	void pvpclient$setCullResult(boolean culled, long checkedAt);
+
+	/** The inputs of the last test, created on first use. */
+	CullQuery pvpclient$cullQuery();
 }

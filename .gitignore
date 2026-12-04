@@ -15,3 +15,7 @@ bin/
 
 # Logs written by tests that boot the logger
 logs/
+
+# Private keys (the badge signing key must never be committed)
+*.key
+*.pem

@@ -1,0 +1,48 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Manual con acetato</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Source+Serif+4:wght@400;600&family=Red+Hat+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1440px;height:900px;overflow:hidden;background:#d9d4c8;font:400 17px/1.5 'Source Serif 4',serif;color:#1c1a17}
+.book{position:absolute;left:0;top:0;width:1352px;height:900px;background:#E5602A}
+.leaf{position:absolute;left:44px;top:36px;width:1264px;height:828px;background:rgba(255,252,243,.9);box-shadow:5px 0 0 rgba(0,0,0,.28);padding:40px 56px 0 84px}
+.hole{position:absolute;left:22px;width:20px;height:20px;border-radius:50%;background:#E5602A;box-shadow:inset 0 2px 3px rgba(0,0,0,.35)}
+.rail{position:absolute;right:0;top:0;width:88px}
+.tab{position:absolute;right:0;width:88px;display:flex;align-items:center;padding-left:14px;color:#fff;font:800 13px 'Libre Franklin';letter-spacing:.12em;text-transform:uppercase;writing-mode:horizontal-tb}
+.tab.cur{width:112px;right:0}
+.kick{font:600 13px 'Red Hat Mono';letter-spacing:.14em;text-transform:uppercase;color:#6f6a60}
+h1{font:800 64px/1 'Libre Franklin';letter-spacing:-.01em;margin:8px 0 24px}
+.cols{display:grid;grid-template-columns:560px 1fr;gap:56px}
+.go{display:inline-flex;align-items:center;justify-content:space-between;width:400px;height:80px;background:#1c1a17;color:#fff;padding:0 28px;font:800 30px 'Libre Franklin';letter-spacing:.1em;box-shadow:5px 5px 0 rgba(229,96,42,.8)}
+.go span{font:400 13px 'Red Hat Mono';letter-spacing:.1em;opacity:.75}
+p.lead{max-width:520px;margin:24px 0 20px;color:#3c3830}
+dl{border-top:2px solid #1c1a17;max-width:520px}
+dl div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #b9b3a4;font-size:16px}
+dt{font:600 13px 'Red Hat Mono';letter-spacing:.1em;text-transform:uppercase;color:#6f6a60}dd{font:600 15px 'Red Hat Mono'}
+h2{font:800 15px 'Libre Franklin';letter-spacing:.14em;text-transform:uppercase;border-bottom:2px solid #1c1a17;padding-bottom:8px;margin-bottom:6px;display:flex;justify-content:space-between}
+h2 em{font:400 12px 'Red Hat Mono';font-style:normal;letter-spacing:.06em;color:#6f6a60}
+.s{display:grid;grid-template-columns:1fr 90px 90px;padding:11px 0;border-bottom:1px solid #b9b3a4;font:400 16px 'Libre Franklin'}
+.s b{font:600 15px 'Red Hat Mono'}.s span{text-align:right;font:400 15px 'Red Hat Mono'}
+.err{margin-top:24px;background:#fff;border-left:5px solid #C8321E;padding:10px 14px;font:400 14px 'Libre Franklin';max-width:440px;transform:rotate(-.6deg);box-shadow:2px 2px 0 rgba(0,0,0,.15)}
+.err b{color:#C8321E;font:600 12px 'Red Hat Mono';letter-spacing:.1em;text-transform:uppercase;display:block}
+</style></head><body><div class="book">
+<div class="hole" style="top:200px"></div><div class="hole" style="top:440px"></div><div class="hole" style="top:680px"></div>
+<div class="leaf"><div class="kick">PvPClient 0.1.0 · enzotest123 · cuenta Microsoft</div><h1>Jugar</h1>
+<div class="cols"><div>
+<a class="go">JUGAR<span>MC 1.8.9</span></a>
+<p class="lead">Todo está instalado y verificado. El cliente arranca con Java 21 y el preset de memoria elegido.</p>
+<dl><div><dt>Memoria</dt><dd>3 GB fijos</dd></div><div><dt>Recolector</dt><dd>ZGC generacional</dd></div><div><dt>Java</dt><dd>21.0.5</dd></div><div><dt>Módulos</dt><dd>9 de 9 activos</dd></div></dl>
+<div class="err"><b>Fe de erratas</b>La última sesión cerró con un aviso de memoria. Ver registro.</div>
+</div><div>
+<h2><span>Servidores</span><em>datos de ejemplo</em></h2>
+<div class="s"><b>Hub</b><span>412</span><span>24 ms</span></div><div class="s"><b>Kit</b><span>188</span><span>38 ms</span></div><div class="s"><b>UHC</b><span>96</span><span>41 ms</span></div><div class="s"><b>Meetup</b><span>54</span><span>67 ms</span></div>
+<h2 style="margin-top:36px"><span>Novedades</span><em>0.1.0</em></h2>
+<div class="s" style="grid-template-columns:1fr"><span style="text-align:left;font-family:'Source Serif 4'">Interpolación adaptativa de otros jugadores.</span></div>
+<div class="s" style="grid-template-columns:1fr"><span style="text-align:left;font-family:'Source Serif 4'">Pantalla de módulos con ajustes por tarjeta y HUD movible.</span></div>
+</div></div></div>
+<div class="rail">
+<div class="tab cur" style="top:36px;height:200px;background:#E5602A;left:auto;margin-left:-24px">Jugar</div>
+<div class="tab" style="top:250px;height:180px;background:#1AA39A">Módulos</div>
+<div class="tab" style="top:444px;height:130px;background:#2A3FA8">Servidores</div>
+<div class="tab" style="top:588px;height:90px;background:#6B3FA0">Novedades</div>
+<div class="tab" style="top:692px;height:120px;background:#8A4B2A">Ajustes</div></div>
+</div></body></html>

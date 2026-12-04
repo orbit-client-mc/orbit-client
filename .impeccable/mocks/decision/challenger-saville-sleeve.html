@@ -1,0 +1,47 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Funda Factory</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Spline+Sans+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1440px;height:900px;overflow:hidden;background:#0A0A0A;color:#F5F5F5;font:400 15px/1.35 Jost,sans-serif}
+.app{display:grid;grid-template-columns:208px 1fr;height:900px}
+.rail{border-right:1px solid #262626;padding:36px 0;display:flex;flex-direction:column}
+.brand{padding:0 28px 40px;font:500 14px Jost;letter-spacing:.32em;text-transform:uppercase}
+.nav a{display:block;padding:14px 28px;font:500 13px Jost;letter-spacing:.24em;text-transform:uppercase;color:#8A8A8A}
+.nav a.on{color:#F5F5F5;box-shadow:inset 3px 0 #F5F5F5}
+.acct{margin-top:auto;padding:0 28px;font:400 12px 'Spline Sans Mono';color:#8A8A8A}
+.acct b{display:block;color:#F5F5F5;font-weight:600}
+main{padding:36px 48px;position:relative}
+.head{display:flex;justify-content:space-between;align-items:flex-start}
+.fac{font:400 12px 'Spline Sans Mono';letter-spacing:.2em;color:#8A8A8A}
+.head h1{font:500 30px Jost;letter-spacing:.34em;text-transform:uppercase;margin-top:8px}
+.go{background:#F5F5F5;color:#0A0A0A;width:240px;height:64px;display:flex;align-items:center;justify-content:center;font:600 18px Jost;letter-spacing:.34em}
+.plot{margin-top:20px;border-top:1px solid #262626;padding-top:10px;position:relative}
+.plot svg{display:block;width:1176px;height:430px}
+.cap{display:flex;justify-content:space-between;font:400 11px 'Spline Sans Mono';color:#8A8A8A;letter-spacing:.12em;text-transform:uppercase}
+.blocks{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:22px}
+.b{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;border-top:1px solid #262626;padding-top:12px}
+.strip{display:flex;height:34px}.strip i{flex:1;display:block}
+.b b{display:block;font:600 14px Jost;letter-spacing:.2em;text-transform:uppercase}
+.b span{font:400 12px 'Spline Sans Mono';color:#8A8A8A}
+.meta{position:absolute;right:48px;top:112px;text-align:right;font:400 12px 'Spline Sans Mono';color:#8A8A8A;line-height:1.9}
+.meta b{color:#F5F5F5;font-weight:600}
+</style></head><body><div class="app">
+<aside class="rail"><div class="brand">PvPClient</div>
+<nav class="nav"><a class="on">Jugar</a><a>Módulos</a><a>Servidores</a><a>Novedades</a><a>Ajustes</a></nav>
+<div class="acct"><b>enzotest123</b>cuenta microsoft</div></aside>
+<main>
+<div class="head"><div><div class="fac">FAC 001 · MINECRAFT 1.8.9</div><h1>Última partida</h1></div><a class="go">JUGAR</a></div>
+<div class="meta">RAM <b>3 GB</b> · GC <b>ZGC gen</b><br>JAVA <b>21.0.5</b> · MÓDULOS <b>9/9</b><br>FOTOGRAMA MEDIO <b>3,1 ms</b></div>
+<div class="plot"><div class="cap"><span>Tiempo de fotograma por segundo de juego (datos de ejemplo)</span><span>0 — 40 ms</span></div>
+<svg viewBox="0 0 1176 430"><defs>
+<polygon id="a" points="0,60 120,60 200,56 280,62 340,48 380,20 420,4 460,26 500,12 540,40 580,50 640,56 720,60 840,58 960,61 1176,60 1176,90 0,90"/>
+<polygon id="b" points="0,60 100,61 180,59 260,52 320,36 360,10 400,0 440,22 480,6 520,30 560,52 620,58 700,60 820,57 940,60 1176,60 1176,90 0,90"/>
+</defs>
+<g fill="#0A0A0A" stroke="#F5F5F5" stroke-width="1.1">
+<use href="#a" y="0"/><use href="#b" y="16"/><use href="#a" y="32"/><use href="#b" y="48"/><use href="#a" y="64"/><use href="#b" y="80"/><use href="#a" y="96"/><use href="#b" y="112"/><use href="#a" y="128"/><use href="#b" y="144"/><use href="#a" y="160"/><use href="#b" y="176"/><use href="#a" y="192"/><use href="#b" y="208"/><use href="#a" y="224"/><use href="#b" y="240"/><use href="#a" y="256"/><use href="#b" y="272"/><use href="#a" y="288"/><use href="#b" y="304"/><use href="#a" y="320"/><use href="#b" y="336"/></g></svg></div>
+<div class="blocks">
+<div class="b"><div class="strip"><i style="background:#FF6A00"></i><i style="background:#F5F5F5"></i><i style="background:#00A6A6"></i></div><div><b>Hub</b><span>412 jug · 24 ms</span></div></div>
+<div class="b"><div class="strip"><i style="background:#00A6A6"></i><i style="background:#FF6A00"></i><i style="background:#8A8A8A"></i></div><div><b>Kit</b><span>188 jug · 38 ms</span></div></div>
+<div class="b"><div class="strip"><i style="background:#F5F5F5"></i><i style="background:#8A8A8A"></i><i style="background:#FF6A00"></i></div><div><b>UHC</b><span>96 jug · 41 ms</span></div></div>
+<div class="b"><div class="strip"><i style="background:#8A8A8A"></i><i style="background:#00A6A6"></i><i style="background:#F5F5F5"></i></div><div><b>Meetup</b><span>54 jug · 67 ms</span></div></div>
+</div></main></div></body></html>

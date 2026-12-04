@@ -9,6 +9,9 @@ import me.hazch.pvpclient.performance.text.GlyphBatch;
 import me.hazch.pvpclient.performance.text.GlyphQuads;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.render.vertex.VertexFormat;
 import net.minecraft.resource.Identifier;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,12 +24,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Batched text (see {@link GlyphBatch}) and no string copy per colour code. The batch is drawn before every
- * colour change and before the underline/strikethrough lines, so the draw order and colours stay vanilla.
+ * colour change and before the underline/strikethrough lines, so the draw order and colours stay vanilla; a
+ * captured label takes its lines along instead.
  */
 @Mixin(TextRenderer.class)
 abstract class TextRendererMixin {
 
 	private static final String DRAW_LAYER = "drawLayer(Ljava/lang/String;Z)V";
+	private static final String BUFFER_BUILDER = "Lnet/minecraft/client/render/vertex/BufferBuilder;";
+	private static final String VERTEX_FORMAT = "Lnet/minecraft/client/render/vertex/VertexFormat;";
 
 	@Shadow
 	private int[] characterWidths;
@@ -62,6 +68,8 @@ abstract class TextRendererMixin {
 	private float pvpclient$green = 1.0F;
 	@Unique
 	private float pvpclient$blue = 1.0F;
+	@Unique
+	private float pvpclient$alpha = 1.0F;
 
 	@Shadow
 	private Identifier getFontPage(int page) {
@@ -76,12 +84,21 @@ abstract class TextRendererMixin {
 		}
 	}
 
+	/** A colour change or the end of a layer: unneeded while deferred, as each vertex carries its colour. */
 	@Inject(method = DRAW_LAYER, at = {
 		@At(value = "INVOKE", target = "Lnet/minecraft/client/render/platform/GlStateManager;color4f(FFFF)V"),
-		@At(value = "INVOKE", target = "Lnet/minecraft/client/render/vertex/Tesselator;getInstance()Lnet/minecraft/client/render/vertex/Tesselator;"),
 		@At("RETURN")
 	})
 	private void pvpclient$flushBatch(String text, boolean shadow, CallbackInfo ci) {
+		if (pvpclient$batching) {
+			GlyphBatch.INSTANCE.flushUnlessDeferred();
+		}
+	}
+
+	/** Underline and strikethrough use the shared tesselator right after the glyphs: those go first, deferred or not. */
+	@Inject(method = DRAW_LAYER, at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/render/vertex/Tesselator;getInstance()Lnet/minecraft/client/render/vertex/Tesselator;"))
+	private void pvpclient$flushBeforeLines(String text, boolean shadow, CallbackInfo ci) {
 		if (pvpclient$batching) {
 			GlyphBatch.INSTANCE.flush();
 		}
@@ -91,7 +108,8 @@ abstract class TextRendererMixin {
 	private void pvpclient$batchBasicGlyph(int index, boolean italic, CallbackInfoReturnable<Float> cir) {
 		if (pvpclient$batching) {
 			GlyphQuads.Glyph glyph = GlyphQuads.basic(pvpclient$glyph, index, characterWidths[index], italic, x, y);
-			GlyphBatch.INSTANCE.add(fontLocation, textureManager, glyph, pvpclient$red, pvpclient$green, pvpclient$blue);
+			GlyphBatch.INSTANCE.add(fontLocation, textureManager, glyph,
+				pvpclient$red, pvpclient$green, pvpclient$blue, pvpclient$alpha);
 			cir.setReturnValue(glyph.advance());
 		}
 	}
@@ -102,9 +120,55 @@ abstract class TextRendererMixin {
 			GlyphQuads.Glyph glyph = GlyphQuads.unicode(pvpclient$glyph, chr, glyphSizes[chr], italic, x, y);
 			if (!glyph.isEmpty()) {
 				GlyphBatch.INSTANCE.add(getFontPage(GlyphQuads.unicodePage(chr)), textureManager, glyph,
-					pvpclient$red, pvpclient$green, pvpclient$blue);
+					pvpclient$red, pvpclient$green, pvpclient$blue, pvpclient$alpha);
 			}
 			cir.setReturnValue(glyph.advance());
+		}
+	}
+
+	/**
+	 * While a label is captured, its underline and strikethrough lines go to the capture too (see
+	 * {@link GlyphBatch#addLineVertex}): vanilla draws each character's line with its own draw call, and Hypixel's
+	 * hologram separators are rows of struck-through spaces. The shared tesselator is then left untouched.
+	 */
+	@WrapOperation(method = DRAW_LAYER, at = @At(value = "INVOKE", target = BUFFER_BUILDER + "begin(I" + VERTEX_FORMAT + ")V"))
+	private void pvpclient$captureLineBegin(BufferBuilder builder, int mode, VertexFormat format, Operation<Void> original) {
+		if (!GlyphBatch.INSTANCE.isCapturing()) {
+			original.call(builder, mode, format);
+		}
+	}
+
+	@WrapOperation(method = DRAW_LAYER, at = @At(value = "INVOKE", target = BUFFER_BUILDER + "vertex(DDD)" + BUFFER_BUILDER))
+	private BufferBuilder pvpclient$captureLineVertex(BufferBuilder builder, double x, double y, double z, Operation<BufferBuilder> original) {
+		if (!GlyphBatch.INSTANCE.isCapturing()) {
+			return original.call(builder, x, y, z);
+		}
+		GlyphBatch.INSTANCE.addLineVertex((float) x, (float) y, pvpclient$red, pvpclient$green, pvpclient$blue);
+		return builder;
+	}
+
+	@WrapOperation(method = DRAW_LAYER, at = @At(value = "INVOKE", target = BUFFER_BUILDER + "nextVertex()V"))
+	private void pvpclient$captureLineNext(BufferBuilder builder, Operation<Void> original) {
+		if (!GlyphBatch.INSTANCE.isCapturing()) {
+			original.call(builder);
+		}
+	}
+
+	@WrapOperation(method = DRAW_LAYER, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/vertex/Tesselator;end()V"))
+	private void pvpclient$captureLineEnd(Tesselator tesselator, Operation<Void> original) {
+		if (!GlyphBatch.INSTANCE.isCapturing()) {
+			original.call(tesselator);
+		}
+	}
+
+	/** The texture is switched off around each line; nothing is drawn in between while a label is captured. */
+	@WrapOperation(method = DRAW_LAYER, at = {
+		@At(value = "INVOKE", target = "Lnet/minecraft/client/render/platform/GlStateManager;disableTexture()V"),
+		@At(value = "INVOKE", target = "Lnet/minecraft/client/render/platform/GlStateManager;enableTexture()V")
+	})
+	private void pvpclient$captureLineTexture(Operation<Void> original) {
+		if (!GlyphBatch.INSTANCE.isCapturing()) {
+			original.call();
 		}
 	}
 
@@ -117,6 +181,7 @@ abstract class TextRendererMixin {
 		pvpclient$red = red;
 		pvpclient$green = green;
 		pvpclient$blue = blue;
+		pvpclient$alpha = alpha;
 		original.call(red, green, blue, alpha);
 	}
 

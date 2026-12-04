@@ -2,8 +2,8 @@ package me.hazch.pvpclient.performance.profiler;
 
 import java.nio.file.Path;
 
+import me.hazch.pvpclient.core.module.FeatureKeys;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.KeyBinding;
 import net.minecraft.text.LiteralText;
 import net.ornithemc.osl.keybinds.api.KeybindEvents;
@@ -12,12 +12,12 @@ import net.ornithemc.osl.lifecycle.api.client.MinecraftClientEvents;
 import org.lwjgl.input.Keyboard;
 
 /**
- * Keys of the profiler, rebindable under Controls → "PvPClient": F7 shows the frame breakdown overlay, F6
+ * Keys of the profiler, rebindable under Controls → "Orbit client": F7 shows the frame breakdown overlay, F6
  * records 30 s with Java Flight Recorder into {@code profiles/}.
  */
 public final class ProfilerControls {
 
-	private static final String CATEGORY = "PvPClient";
+	private static final String CATEGORY = "Orbit client";
 	private static final String PROFILES_DIR = "profiles";
 
 	private static KeyBinding overlayKey;
@@ -36,11 +36,16 @@ public final class ProfilerControls {
 
 	/** "overlay / record" key bindings as they are now, for the module screen. */
 	public static String keyNames() {
-		return name(overlayKey) + " / " + name(recordKey);
+		return FeatureKeys.name(overlayKey) + " / " + FeatureKeys.name(recordKey);
 	}
 
-	private static String name(KeyBinding key) {
-		return key == null ? "-" : GameOptions.getKeyName(key.getKeyCode());
+	/** The bindings, for the module screen to change them; null until the game registers them. */
+	public static KeyBinding overlayBinding() {
+		return overlayKey;
+	}
+
+	public static KeyBinding recordBinding() {
+		return recordKey;
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -69,7 +74,7 @@ public final class ProfilerControls {
 
 	private static void chat(Minecraft minecraft, String message) {
 		if (minecraft.gui != null) {
-			minecraft.gui.getChat().addMessage(new LiteralText("[PvPClient] " + message));
+			minecraft.gui.getChat().addMessage(new LiteralText("[Orbit] " + message));
 		}
 	}
 }

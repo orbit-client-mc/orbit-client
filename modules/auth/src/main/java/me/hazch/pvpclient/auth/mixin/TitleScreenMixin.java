@@ -1,6 +1,7 @@
 package me.hazch.pvpclient.auth.mixin;
 
 import me.hazch.pvpclient.auth.AuthModule;
+import me.hazch.pvpclient.auth.LaunchSession;
 import me.hazch.pvpclient.auth.ui.AccountScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.menu.TitleScreen;
@@ -11,7 +12,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Account button in the top-right corner of the title screen; restores a saved login the first time. */
+/**
+ * Account button in the top-right corner of the title screen. The first time, a game started without an account
+ * restores the saved login.
+ */
 @Mixin(TitleScreen.class)
 abstract class TitleScreenMixin extends Screen {
 
@@ -31,7 +35,10 @@ abstract class TitleScreenMixin extends Screen {
 	private void pvpclient$addAccountButton(CallbackInfo ci) {
 		if (!pvpclient$resumed) {
 			pvpclient$resumed = true;
-			AuthModule.accounts().resume();
+			// The account a launcher starts the game with is the newer choice; a saved login must not replace it.
+			if (!LaunchSession.hasAccount(minecraft.getSession().getAccessToken())) {
+				AuthModule.accounts().resume();
+			}
 		}
 		buttons.add(pvpclient$accountButton = new ButtonWidget(PVPCLIENT$ACCOUNT_BUTTON, width - PVPCLIENT$WIDTH - 4, 4,
 			PVPCLIENT$WIDTH, 20, pvpclient$label()));

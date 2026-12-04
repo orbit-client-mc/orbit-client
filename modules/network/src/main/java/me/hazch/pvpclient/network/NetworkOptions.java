@@ -5,6 +5,7 @@ import java.util.stream.Stream;
 
 import me.hazch.pvpclient.core.config.Option;
 import me.hazch.pvpclient.network.diag.NetOverlay;
+import me.hazch.pvpclient.network.diag.PingElement;
 
 /** Options of the network module, stored under {@code "network"} in {@code pvpclient.json}. */
 public final class NetworkOptions {
@@ -16,7 +17,9 @@ public final class NetworkOptions {
 	 */
 	public static final Option.Bool REDUCED_INTERPOLATION = Option.bool("network", "reducedInterpolation", false);
 
-	public static final List<Option<?>> ALL = Stream.concat(Stream.of(REDUCED_INTERPOLATION), NetOverlay.options().stream())
+	public static final List<Option<?>> ALL = Stream.of(List.<Option<?>>of(REDUCED_INTERPOLATION), NetOverlay.options(),
+		PingElement.options())
+		.<Option<?>>flatMap(List::stream)
 		.toList();
 
 	private NetworkOptions() {

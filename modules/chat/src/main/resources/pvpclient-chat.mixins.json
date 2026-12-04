@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "me.hazch.pvpclient.chat.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"ChatGuiMixin",
+		"ChatMessageMixin",
+		"ChatScreenMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

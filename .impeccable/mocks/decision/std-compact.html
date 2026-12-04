@@ -1,0 +1,27 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Compacto</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1040px;height:640px;overflow:hidden;background:#0D0D12;color:#EEEEF3;font:500 14px/1.4 Figtree,sans-serif}
+.app{display:grid;grid-template-columns:72px 1fr;height:640px}
+.rail{background:#09090D;border-right:1px solid #1b1b24;padding:16px 0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.rail i{width:40px;height:40px;border-radius:11px;background:#16161e;display:block}.rail i.on{background:#8B7CF6}.rail i.me{margin-top:auto;background:#2a2a36}
+main{position:relative;padding:24px 32px;display:flex;flex-direction:column;align-items:center}
+.top{position:absolute;left:32px;right:32px;top:22px;display:flex;justify-content:space-between;align-items:center;color:#8e8ea0;font-size:13px}
+.top b{color:#EEEEF3}
+.who{margin-top:56px;text-align:center}.av{width:112px;height:112px;border-radius:28px;background:linear-gradient(135deg,#8B7CF6,#4b3fb5);margin:0 auto 14px}
+.who h1{font:800 30px Figtree}.who p{color:#8e8ea0;margin-top:2px}
+.sel{margin-top:22px;width:420px;height:52px;border-radius:12px;background:#15151d;border:1px solid #24242f;padding:0 18px;display:flex;align-items:center;justify-content:space-between}
+.sel span{color:#8e8ea0}
+.play{margin-top:16px;width:420px;height:74px;border-radius:16px;background:#8B7CF6;color:#fff;display:flex;align-items:center;justify-content:center;font:800 26px Figtree;letter-spacing:.06em}
+.chips{display:flex;gap:10px;margin-top:20px}.chip{background:#15151d;border:1px solid #24242f;border-radius:999px;padding:7px 16px;color:#b6b6c6;font-size:13px}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:8px}
+.foot{position:absolute;left:32px;right:32px;bottom:20px;display:flex;justify-content:space-between;color:#7a7a8c;font-size:13px}
+</style></head><body><div class="app">
+<aside class="rail"><i class="on"></i><i></i><i></i><i></i><i class="me"></i></aside>
+<main><div class="top"><span><b>PvPClient</b> 0.1.0</span><span>Servidores · Hub 24 ms (ejemplo)</span></div>
+<div class="who"><div class="av"></div><h1>enzotest123</h1><p>Cuenta Microsoft</p></div>
+<div class="sel"><b>PvPClient 0.1.0 · Minecraft 1.8.9</b><span>Cambiar</span></div>
+<a class="play">JUGAR</a>
+<div class="chips"><span class="chip">3 GB · ZGC</span><span class="chip">Java 21.0.5</span><span class="chip">9 módulos</span><span class="chip"><i></i>Listo</span></div>
+<div class="foot"><span>Novedades: interpolación adaptativa</span><span>Ajustes · Registros</span></div></main></div></body></html>

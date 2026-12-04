@@ -17,7 +17,7 @@ import org.apache.logging.log4j.Logger;
 
 /**
  * Measures the real round trip to the current server every {@value #INTERVAL_SECONDS} s with {@link StatusPing},
- * only while the diagnostics overlay is visible (so no extra connections otherwise). Shows the median of the
+ * only while the diagnostics overlay or the ping element is visible (so no extra connections otherwise). Shows the median of the
  * last {@value #KEEP} samples. The game thread picks the target; one daemon thread does the pinging.
  */
 public final class PingSampler {

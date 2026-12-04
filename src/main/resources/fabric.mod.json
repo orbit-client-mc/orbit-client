@@ -2,9 +2,10 @@
 	"schemaVersion": 1,
 	"id": "pvpclient",
 	"version": "${version}",
-	"name": "PvPClient",
-	"description": "Modern 1.8.9 PvP client on Ornithe.",
+	"name": "Orbit client",
+	"description": "Modern 1.8.9 client on Ornithe.",
 	"authors": ["hazch"],
+	"icon": "assets/pvpclient/icon.png",
 	"license": "All-Rights-Reserved",
 	"environment": "client",
 	"depends": {
@@ -15,10 +16,19 @@
 		"celeritas": "*",
 		"pvpclient-core": "*",
 		"pvpclient-auth": "*",
+		"pvpclient-brand": "*",
+		"pvpclient-chat": "*",
+		"pvpclient-font": "*",
 		"pvpclient-hud": "*",
 		"pvpclient-network": "*",
 		"pvpclient-performance": "*",
 		"pvpclient-pvp": "*",
-		"pvpclient-security": "*"
+		"pvpclient-scoreboard": "*",
+		"pvpclient-security": "*",
+		"pvpclient-tab": "*",
+		"pvpclient-visual": "*",
+		"pvpclient-window": "*",
+		"pvpclient-waypoints": "*",
+		"pvpclient-apollo": "*"
 	}
 }

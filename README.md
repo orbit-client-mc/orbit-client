@@ -1,0 +1,52 @@
+# Orbit client
+
+Cliente de Minecraft para PvP, con su propio launcher. Funciones modulares, interfaz y HUD propios, y
+optimizaciones de rendimiento medidas en partida.
+
+## Qué hay aquí
+
+| Carpeta | Qué es |
+|---|---|
+| `src/`, `modules/` | El cliente para **Minecraft 1.8.9** (Fabric sobre Ornithe). Cada módulo es su propio mod y todos van dentro del jar raíz (jar-in-jar). |
+| `mods-modern/` | El cliente para **Minecraft 26.1.2** (Fabric), una build de Gradle aparte. Ver su [README](mods-modern/README.md). |
+| `launcher/` | El launcher de escritorio: Tauri 2 (Rust) con React, TypeScript y shadcn/ui. Ver su [README](launcher/README.md). |
+| `build-logic/` | Convenciones de Gradle compartidas por los módulos. |
+| `third_party/` | Código de terceros y nuestros parches sobre él. |
+| `tools/` | Herramientas sueltas (por ejemplo, la firma de insignias). |
+| `docs/` | Planes y notas de diseño. |
+
+## Compilar
+
+Necesitas **Java 21** para el cliente 1.8.9 y **JDK 25 o más nuevo** para ejecutar Gradle.
+
+```powershell
+.\gradlew build          # jar del cliente 1.8.9 en build/libs/
+.\gradlew runClient      # cliente de desarrollo
+```
+
+El launcher necesita Rust estable, Node.js y pnpm:
+
+```powershell
+cd launcher
+pnpm install
+pnpm tauri dev           # launcher de desarrollo
+pnpm tauri build         # instalador NSIS
+```
+
+## Inicio de sesión de Microsoft
+
+`gradle.properties` trae `msa_client_id`, el ID público de la app de Azure con la que el cliente y el
+launcher inician sesión. No es un secreto, pero identifica a este proyecto: si publicas un fork, registra
+tu propia app de Azure y pon su ID.
+
+## Licencia
+
+El código de Orbit client está bajo la [licencia MIT](LICENSE). Lo que se incluye de terceros conserva su
+licencia:
+
+- **Celeritas** (renderizador de terreno), LGPL-3.0: va como jar aparte dentro del cliente; el parche que le
+  aplicamos y cómo reconstruirlo están en [`third_party/celeritas`](third_party/celeritas/README.md).
+- **Geist** y **Geist Mono** (fuentes), SIL Open Font License 1.1: ver
+  [`OFL.txt`](modules/gui/src/main/resources/assets/pvpclient-gui/font/OFL.txt).
+
+Orbit client no está afiliado a Mojang Studios ni a Microsoft. Minecraft es una marca de Mojang AB.

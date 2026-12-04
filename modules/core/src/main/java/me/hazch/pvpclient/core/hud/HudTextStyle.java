@@ -1,65 +1,93 @@
 package me.hazch.pvpclient.core.hud;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
 import me.hazch.pvpclient.core.config.Option;
 import me.hazch.pvpclient.core.module.Setting;
-import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.TextRenderer;
 
 /**
- * The configurable look of a text HUD element, drawn with the vanilla font: colour, shadow and an optional dark
- * background with its opacity. Its options live under {@code <section>.<prefix>…} in {@code pvpclient.json}; the
- * owning module lists {@link #options()} and shows {@link #settings()}.
+ * The configurable text of a HUD element, drawn with the vanilla font: colour, shadow and an optional rainbow
+ * ({@link HudRainbow}). Its options live under {@code <section>.<prefix>…} in {@code pvpclient.json}; the owning
+ * module lists {@link #options()} and shows {@link #settings()}. The box behind the text is the element's
+ * {@link HudFrame}.
  */
 public final class HudTextStyle {
 
 	public static final int LINE_HEIGHT = 10;
-	private static final int PADDING = 2;
-	private static final int PERCENT = 100;
-	private static final int ALPHA_MAX = 255;
+	/**
+	 * Passed where a colour goes: draw in the style's own colour, rainbow included. Elements with warnings pass it as
+	 * the colour to use while there is nothing to warn about.
+	 */
+	public static final int STYLED = -1;
 	private static final int OPAQUE = 0xFF000000;
+	private static final char FORMAT_CODE = '§';
+	/** ASCII and Latin-1, which holds the accented letters of Spanish. */
+	private static final int CACHED_LETTERS = 256;
+	/** One-letter strings, so that drawing letter by letter every frame makes no garbage. Render thread only. */
+	private static final String[] LETTERS = new String[CACHED_LETTERS];
 
 	private final Option.Rgb color;
 	private final Option.Bool shadow;
-	private final Option.Bool background;
-	private final Option.IntRange backgroundOpacity;
+	private final Option.Bool chroma;
+	private final HudRainbow rainbow;
 
-	private HudTextStyle(Option.Rgb color, Option.Bool shadow, Option.Bool background, Option.IntRange backgroundOpacity) {
+	private HudTextStyle(Option.Rgb color, Option.Bool shadow, Option.Bool chroma, HudRainbow rainbow) {
 		this.color = color;
 		this.shadow = shadow;
-		this.background = background;
-		this.backgroundOpacity = backgroundOpacity;
+		this.chroma = chroma;
+		this.rainbow = rainbow;
 	}
 
-	public static HudTextStyle of(String section, String prefix, int defaultColor, boolean defaultBackground) {
+	public static HudTextStyle of(String section, String prefix, int defaultColor) {
+		return of(section, prefix, defaultColor, true);
+	}
+
+	public static HudTextStyle of(String section, String prefix, int defaultColor, boolean defaultShadow) {
+		Objects.requireNonNull(prefix, "prefix");
 		return new HudTextStyle(
-			Option.rgb(section, prefix + "Color", defaultColor),
-			Option.bool(section, prefix + "Shadow", true),
-			Option.bool(section, prefix + "Background", defaultBackground),
-			Option.intRange(section, prefix + "BackgroundOpacity", 0, PERCENT, 40));
+			Option.rgb(section, HudFrame.key(prefix, "Color"), defaultColor),
+			Option.bool(section, HudFrame.key(prefix, "Shadow"), defaultShadow),
+			Option.bool(section, HudFrame.key(prefix, "Chroma"), false),
+			HudRainbow.of(section, prefix));
 	}
 
 	public List<Option<?>> options() {
-		return List.of(color, shadow, background, backgroundOpacity);
+		List<Option<?>> options = new ArrayList<>(List.of(color, shadow, chroma));
+		options.addAll(rainbow.options());
+		return List.copyOf(options);
 	}
 
 	public List<Setting> settings() {
-		return List.of(
+		List<Setting> settings = new ArrayList<>(List.of(
 			Setting.of(color, "Color del texto"),
 			Setting.of(shadow, "Sombra del texto"),
-			Setting.of(background, "Fondo"),
-			Setting.of(backgroundOpacity, "Opacidad del fondo", "%"));
+			Setting.of(chroma, "Arcoíris")));
+		settings.addAll(rainbow.settings(chroma));
+		return List.copyOf(settings);
 	}
 
+	public boolean isRainbow() {
+		return ClientConfig.get(chroma);
+	}
+
+	/** The colour of the style right now at the left of the first line. */
 	public int color() {
-		return ClientConfig.get(color);
+		return colorAt(0, 0);
 	}
 
-	/** Space around the text when the background is on. */
-	public int padding() {
-		return ClientConfig.get(background) ? PADDING : 0;
+	/** The colour of the style right now at a place of the element, for what is not drawn through here. */
+	public int colorAt(int x, int y) {
+		return ClientConfig.get(chroma)
+			? rainbow.look().color(System.currentTimeMillis(), x, y / LINE_HEIGHT)
+			: ClientConfig.get(color);
+	}
+
+	public boolean shadow() {
+		return ClientConfig.get(shadow);
 	}
 
 	public int width(TextRenderer text, List<String> lines) {
@@ -67,33 +95,60 @@ public final class HudTextStyle {
 		for (String line : lines) {
 			widest = Math.max(widest, text.getWidth(line));
 		}
-		return widest + 2 * padding();
+		return widest;
 	}
 
 	public int height(List<String> lines) {
-		return lines.size() * LINE_HEIGHT - 1 + 2 * padding();
+		return lines.size() * LINE_HEIGHT - 1;
 	}
 
-	/** Background (if on) over the whole box, then the lines, left or right aligned. */
+	/** The lines from (0, 0), left or right aligned within {@code width}. */
 	public void draw(TextRenderer text, List<String> lines, int width, boolean alignRight) {
-		drawBackground(width, height(lines));
-		int padding = padding();
-		int y = padding;
+		draw(text, lines, width, alignRight, STYLED);
+	}
+
+	/** The same in a colour of the element's own, such as a warning. */
+	public void draw(TextRenderer text, List<String> lines, int width, boolean alignRight, int rgb) {
+		int y = 0;
 		for (String line : lines) {
-			int x = alignRight ? width - padding - text.getWidth(line) : padding;
-			drawText(text, line, x, y, color());
+			int x = alignRight ? width - text.getWidth(line) : 0;
+			drawText(text, line, x, y, rgb);
 			y += LINE_HEIGHT;
 		}
 	}
 
-	public void drawBackground(int width, int height) {
-		if (ClientConfig.get(background)) {
-			int alpha = ClientConfig.get(backgroundOpacity) * ALPHA_MAX / PERCENT;
-			GuiElement.fill(0, 0, width, height, alpha << 24);
+	/** One piece of text at a place of the element, in {@code rgb} or, with {@link #STYLED}, in the style's own. */
+	public void drawText(TextRenderer text, String line, int x, int y, int rgb) {
+		if (rgb == STYLED && isRainbow()) {
+			RainbowLook look = rainbow.look();
+			// Text with colour codes keeps them, so it is drawn whole.
+			if (look.variesAlongALine() && line.indexOf(FORMAT_CODE) < 0) {
+				drawLetters(text, line, x, y, look);
+				return;
+			}
+		}
+		text.draw(line, (float) x, (float) y, OPAQUE | (rgb == STYLED ? colorAt(x, y) : rgb), shadow());
+	}
+
+	private void drawLetters(TextRenderer text, String line, int x, int y, RainbowLook look) {
+		long now = System.currentTimeMillis();
+		boolean isShadowed = shadow();
+		int row = y / LINE_HEIGHT;
+		int cursor = x;
+		for (int i = 0; i < line.length(); i++) {
+			String letter = letter(line.charAt(i));
+			text.draw(letter, (float) cursor, (float) y, OPAQUE | look.color(now, cursor, row), isShadowed);
+			cursor += text.getWidth(letter);
 		}
 	}
 
-	public void drawText(TextRenderer text, String line, int x, int y, int rgb) {
-		text.draw(line, (float) x, (float) y, OPAQUE | rgb, ClientConfig.get(shadow));
+	private static String letter(char character) {
+		if (character >= CACHED_LETTERS) {
+			return String.valueOf(character);
+		}
+		if (LETTERS[character] == null) {
+			LETTERS[character] = String.valueOf(character);
+		}
+		return LETTERS[character];
 	}
 }

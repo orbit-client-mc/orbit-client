@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "me.hazch.pvpclient.font.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"SimpleTextureMixin",
+		"TextRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -1,0 +1,45 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cuadrícula Crouwel</title>
+<link href="https://fonts.googleapis.com/css2?family=Tourney:wght@800&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1440px;height:900px;overflow:hidden;font:400 16px/1.3 'Hanken Grotesk',sans-serif;color:#0b1240}
+.app{display:grid;grid-template-columns:240px 1fr;height:900px}
+.rail{background:#1F3CFF;color:#fff}
+.brand{height:96px;padding:0 24px;display:flex;align-items:center;font:700 22px 'Hanken Grotesk';border-bottom:1px solid #ffffff55}
+.nav a{display:flex;align-items:center;height:48px;padding:0 24px;border-bottom:1px solid #ffffff33;font-weight:600}
+.nav a.on{background:#fff;color:#1F3CFF}
+.who{position:absolute;left:0;bottom:0;width:240px;height:96px;padding:0 24px;display:flex;align-items:center;gap:12px;color:#fff;border-top:1px solid #ffffff55}
+.who i{width:48px;height:48px;background:#FF4B1F;display:block}
+main{position:relative;padding:0 48px;background-color:#fff;background-image:linear-gradient(#1F3CFF1f 1px,transparent 1px),linear-gradient(90deg,#1F3CFF1f 1px,transparent 1px);background-size:48px 48px;background-position:-1px -1px}
+.top{height:96px;display:flex;align-items:center;justify-content:space-between;font:600 14px 'Hanken Grotesk';letter-spacing:.08em;text-transform:uppercase}
+.tg{display:flex;align-items:center;gap:12px}
+.tg i{width:48px;height:24px;background:#1F3CFF;display:block;position:relative}
+.tg i:after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;background:#fff}
+h1{font:800 288px/.8 Tourney,sans-serif;color:#1F3CFF;margin-top:24px;letter-spacing:-.01em}
+.sub{margin-top:24px;font:600 14px 'Hanken Grotesk';letter-spacing:.1em;text-transform:uppercase}
+.go{position:absolute;left:48px;top:432px;width:480px;height:144px;background:#1F3CFF;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 36px;font:800 76px Tourney;letter-spacing:.02em}
+.go b{color:#FF4B1F;font-size:84px}
+.facts{position:absolute;left:576px;top:432px;width:576px;display:grid;grid-template-columns:repeat(3,192px);grid-auto-rows:72px}
+.facts div{border:1px solid #1F3CFF;margin:0 -1px -1px 0;padding:12px 16px;background:#fff}
+.facts span{display:block;font:600 12px 'Hanken Grotesk';letter-spacing:.1em;text-transform:uppercase;color:#4a58b8}
+.facts b{font:700 22px 'Hanken Grotesk'}
+.tbl{position:absolute;left:48px;top:624px;width:1104px}
+.tbl .r{display:grid;grid-template-columns:480px 192px 192px 240px;height:48px;align-items:center;border-top:1px solid #1F3CFF;background:#fff}
+.tbl .r span{padding:0 16px}.tbl .hd{font:600 12px 'Hanken Grotesk';letter-spacing:.1em;text-transform:uppercase;color:#4a58b8}
+.tbl .r b{font-weight:700}.tbl .r:last-child{border-bottom:1px solid #1F3CFF}
+</style></head><body><div class="app">
+<aside class="rail"><div class="brand">PvPClient</div>
+<nav class="nav"><a class="on">Jugar</a><a>Módulos</a><a>Servidores</a><a>Novedades</a><a>Ajustes</a></nav>
+<div class="who"><i></i><div><b>enzotest123</b><br><small>Cuenta Microsoft</small></div></div></aside>
+<main>
+<div class="top"><span>Versión instalada · Minecraft 1.8.9 · Java 21</span><span class="tg">Cuadrícula <i></i></span></div>
+<h1>1.8.9</h1><div class="sub">PvPClient 0.1.0 · listo para jugar</div>
+<a class="go"><span>JUGAR</span><b>→</b></a>
+<div class="facts"><div><span>Memoria</span><b>3 GB</b></div><div><span>Recolector</span><b>ZGC gen</b></div><div><span>Módulos</span><b>9 / 9</b></div>
+<div><span>Java</span><b>21.0.5</b></div><div><span>Loader</span><b>Fabric 0.20.1</b></div><div><span>Arranque</span><b>5,4 s</b></div></div>
+<div class="tbl"><div class="r hd"><span>Servidor (datos de ejemplo)</span><span>Jugadores</span><span>Ping</span><span>Estado</span></div>
+<div class="r"><span><b>Hub</b></span><span>412</span><span>24 ms</span><span>En línea</span></div>
+<div class="r"><span><b>Kit</b></span><span>188</span><span>38 ms</span><span>En línea</span></div>
+<div class="r"><span><b>UHC</b></span><span>96</span><span>41 ms</span><span>En línea</span></div>
+<div class="r"><span><b>Meetup</b></span><span>54</span><span>67 ms</span><span>En línea</span></div></div>
+</main></div></body></html>

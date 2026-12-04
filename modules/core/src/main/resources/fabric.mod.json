@@ -14,6 +14,7 @@
 		"fabricloader": ">=0.20.0",
 		"minecraft": "1.8.9",
 		"java": ">=21",
-		"osl-entrypoints": ">=0.6.0"
+		"osl-entrypoints": ">=0.6.0",
+		"osl-lifecycle-events": "*"
 	}
 }

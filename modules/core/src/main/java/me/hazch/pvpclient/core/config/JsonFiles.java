@@ -44,11 +44,16 @@ public final class JsonFiles {
 	}
 
 	public static void writeAtomically(Path file, String content) throws IOException {
+		writeAtomically(file, content.getBytes(StandardCharsets.UTF_8));
+	}
+
+	/** The same for bytes that must reach the disk unchanged, such as signed files. */
+	public static void writeAtomically(Path file, byte[] content) throws IOException {
 		Path parent = file.toAbsolutePath().getParent();
 		Files.createDirectories(parent);
 		Path temp = Files.createTempFile(parent, file.getFileName().toString(), ".tmp");
 		try {
-			Files.writeString(temp, content, StandardCharsets.UTF_8);
+			Files.write(temp, content);
 			try {
 				Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
 			} catch (AtomicMoveNotSupportedException e) {
@@ -56,6 +61,23 @@ public final class JsonFiles {
 			}
 		} finally {
 			Files.deleteIfExists(temp);
+		}
+	}
+
+	/**
+	 * Copies {@code file} to {@code <name>.<reason>-<time>}, before it is rewritten without something it held.
+	 *
+	 * @return false when no copy could be made, so the file should not be rewritten
+	 */
+	public static boolean keepCopy(Path file, String reason, Logger logger) {
+		Path copy = file.resolveSibling(file.getFileName() + "." + reason + "-" + LocalDateTime.now().format(BACKUP_SUFFIX));
+		try {
+			Files.copy(file, copy, StandardCopyOption.REPLACE_EXISTING);
+			logger.warn("Kept a copy of {} as {}", file, copy.getFileName());
+			return true;
+		} catch (IOException e) {
+			logger.error("Could not copy {}", file, e);
+			return false;
 		}
 	}
 

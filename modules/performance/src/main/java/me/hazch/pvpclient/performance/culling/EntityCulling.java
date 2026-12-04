@@ -6,17 +6,19 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Box;
 
 /**
- * Skips drawing entities hidden behind opaque blocks. A hidden entity is re-tested every frame so it shows up
- * the moment it comes around a corner; a visible one is re-tested after a short delay, which at worst draws
- * something that just went behind a wall for a few frames longer. Render thread only.
+ * Skips drawing entities hidden behind opaque blocks. A hidden entity is re-tested every frame in which it or the
+ * eye moved, so it shows up the moment it comes around a corner; while neither moved the answer cannot change
+ * except by a block changing, so it is kept for a short while (a wall broken in front of a still entity shows it
+ * that much later). A visible one is re-tested after a short delay, which at worst draws something that just went
+ * behind a wall for a few frames longer. Render thread only.
  */
 public final class EntityCulling {
 
 	private static final long VISIBLE_RECHECK_NANOS = 50_000_000L;
+	private static final long STILL_HIDDEN_RECHECK_NANOS = 100_000_000L;
 	private static final WorldOpacity OPACITY = new WorldOpacity();
 
 	private EntityCulling() {
@@ -29,15 +31,41 @@ public final class EntityCulling {
 		}
 		CullingState state = (CullingState) entity;
 		long now = System.nanoTime();
-		if (state.pvpclient$hasCullResult() && !state.pvpclient$isCulled()
-			&& now - state.pvpclient$cullCheckedAt() < VISIBLE_RECHECK_NANOS) {
+		boolean known = state.pvpclient$hasCullResult();
+		boolean culled = state.pvpclient$isCulled();
+		long age = now - state.pvpclient$cullCheckedAt();
+		if (known && !culled && age < VISIBLE_RECHECK_NANOS) {
 			return false;
+		}
+		Box box = entity.getShape();
+		if (box == null || box.isInvalid() || box.getAverageSideLength() == 0.0) {
+			return false;
+		}
+		// Cover both the last and the current tick position: the drawn position is interpolated in between.
+		double moveX = entity.prevX - entity.x;
+		double moveY = entity.prevY - entity.y;
+		double moveZ = entity.prevZ - entity.z;
+		double eyeX = dispatcher.cameraX;
+		double eyeY = dispatcher.cameraY + dispatcher.camera.getEyeHeight();
+		double eyeZ = dispatcher.cameraZ;
+		double minX = box.minX + Math.min(0, moveX);
+		double minY = box.minY + Math.min(0, moveY);
+		double minZ = box.minZ + Math.min(0, moveZ);
+		double maxX = box.maxX + Math.max(0, moveX);
+		double maxY = box.maxY + Math.max(0, moveY);
+		double maxZ = box.maxZ + Math.max(0, moveZ);
+		CullQuery query = state.pvpclient$cullQuery();
+		if (known && culled && age < STILL_HIDDEN_RECHECK_NANOS
+			&& query.matches(eyeX, eyeY, eyeZ, minX, minY, minZ, maxX, maxY, maxZ)) {
+			return true;
 		}
 		Minecraft minecraft = Minecraft.getInstance();
 		minecraft.profiler.push("pvpclient_culling");
 		try {
-			boolean hidden = !isVisible(entity, dispatcher);
+			OPACITY.reset(dispatcher.world);
+			boolean hidden = !OcclusionCuller.isVisible(OPACITY, eyeX, eyeY, eyeZ, minX, minY, minZ, maxX, maxY, maxZ);
 			state.pvpclient$setCullResult(hidden, now);
+			query.set(eyeX, eyeY, eyeZ, minX, minY, minZ, maxX, maxY, maxZ);
 			return hidden;
 		} finally {
 			minecraft.profiler.pop();
@@ -66,30 +94,6 @@ public final class EntityCulling {
 		if (!entity.isInvisible() || entity instanceof PlayerEntity) {
 			return false;
 		}
-		ItemStack[] equipment = entity.getEquipment();
-		if (equipment != null) {
-			for (ItemStack stack : equipment) {
-				if (stack != null) {
-					return false;
-				}
-			}
-		}
-		return true;
-	}
-
-	private static boolean isVisible(Entity entity, EntityRenderDispatcher dispatcher) {
-		Box box = entity.getShape();
-		if (box == null || box.isInvalid() || box.getAverageSideLength() == 0.0) {
-			return true;
-		}
-		// Cover both the last and the current tick position: the drawn position is interpolated in between.
-		double moveX = entity.prevX - entity.x;
-		double moveY = entity.prevY - entity.y;
-		double moveZ = entity.prevZ - entity.z;
-		OPACITY.reset(dispatcher.world);
-		return OcclusionCuller.isVisible(OPACITY,
-			dispatcher.cameraX, dispatcher.cameraY + dispatcher.camera.getEyeHeight(), dispatcher.cameraZ,
-			box.minX + Math.min(0, moveX), box.minY + Math.min(0, moveY), box.minZ + Math.min(0, moveZ),
-			box.maxX + Math.max(0, moveX), box.maxY + Math.max(0, moveY), box.maxZ + Math.max(0, moveZ));
+		return !Holograms.isEquipped(entity);
 	}
 }

@@ -1,0 +1,23 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "me.hazch.pvpclient.visual.mixin.pack",
+	"compatibilityLevel": "JAVA_21",
+	"plugin": "me.hazch.pvpclient.visual.mixin.pack.PackMixinPlugin",
+	"client": [
+		"ArmorLayerStagesMixin",
+		"CeleritasWorldRendererMixin",
+		"ChunkBuilderMeshingTaskMixin",
+		"GameRendererStagesMixin",
+		"GameRendererWorldMixin",
+		"GlStateManagerLockMixin",
+		"GlStateManagerTextureMixin",
+		"LivingEntityRendererStagesMixin",
+		"PrimitiveRenderPassConfigurationBuilderMixin",
+		"ShaderChunkRendererMixin",
+		"WorldRendererStagesMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -1,0 +1,56 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Perfiles</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#09090B;--card:#0C0C0E;--muted:#18181B;--border:#27272A;--fg:#FAFAFA;--soft:#D4D4D8;--mfg:#A1A1AA;--primary:#60A5FA;--primary-fg:#09090B;--warn:#FBBF24;--warnb:#78350F;--off:#3F3F46}
+*{box-sizing:border-box;margin:0}
+html,body{width:1440px;height:900px;overflow:hidden;background:var(--bg);color:var(--fg);font:400 15px/1.4 Geist,sans-serif}
+.app{display:grid;grid-template-columns:288px 1fr;height:900px}
+.side{border-right:1px solid var(--border);padding:22px 16px;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 18px;font:600 18px Geist}
+.logo{width:36px;height:36px;border-radius:10px;background:#fff;position:relative}.logo:after{content:"";position:absolute;left:11px;top:17px;width:16px;height:3px;background:#09090B;transform:rotate(-45deg);border-radius:2px}
+.lab{font:500 12px 'Geist Mono';letter-spacing:.08em;text-transform:uppercase;color:var(--mfg);padding:4px 8px 6px}
+.p{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;border:1px solid transparent;color:var(--mfg)}
+.p i{width:36px;height:36px;border-radius:8px;background:var(--muted);border:1px solid var(--border);display:block}
+.p b{display:block;font-weight:500;color:var(--soft)}.p span{font-size:13px}
+.p.on{background:var(--muted);border-color:var(--border)}.p.on i{background:var(--primary);border-color:var(--primary)}.p.on b{color:var(--fg)}
+.add{margin-top:6px;border:1px dashed var(--border);border-radius:10px;padding:10px;color:var(--mfg);text-align:center;font-weight:500}
+.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:12px 8px 0;border-top:1px solid var(--border)}.me i{width:32px;height:32px;border-radius:50%;background:var(--off);display:block}.me small{display:block;color:var(--mfg);font-size:12px}
+.det{padding:26px 32px;overflow:hidden}
+.head{display:flex;align-items:center;gap:16px}
+.head .ic{width:56px;height:56px;border-radius:14px;background:var(--primary);display:block}
+.head h1{font:600 28px/1.15 Geist}.head p{color:var(--mfg);margin-top:2px;font-size:14px}
+.play{margin-left:auto;height:48px;padding:0 44px;border-radius:10px;background:var(--primary);color:var(--primary-fg);display:flex;align-items:center;font:600 16px Geist;letter-spacing:.04em}
+.bar{display:flex;align-items:center;gap:16px;margin:22px 0 20px}
+.seg{display:flex;gap:4px;background:var(--muted);border:1px solid var(--border);border-radius:10px;padding:4px}
+.seg a{padding:7px 16px;border-radius:7px;color:var(--mfg);font-weight:500;font-size:14px}.seg a.on{background:var(--bg);color:var(--fg)}.seg em{font-style:normal;color:var(--mfg);margin-left:6px}
+.srch{margin-left:auto;width:300px;height:42px;border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 14px;color:var(--mfg)}
+.kbd{font:500 12px 'Geist Mono';background:var(--muted);border:1px solid var(--border);border-radius:5px;padding:2px 7px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.c{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;height:188px;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.ico{width:40px;height:40px;border-radius:9px;background:var(--muted);border:1px solid var(--border);position:relative}.ico:after{content:"";position:absolute;left:11px;top:11px;width:16px;height:16px;border:2px solid var(--soft);border-radius:5px}
+.sw{width:46px;height:26px;border-radius:13px;background:var(--primary);position:relative}.sw:after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--primary-fg)}
+.c h3{font:600 17px Geist;margin:14px 0 4px}.c p{color:var(--mfg);font-size:14px;line-height:1.4}
+.tags{margin-top:auto;display:flex;gap:6px}.tag{background:var(--border);color:var(--soft);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500}
+.tag.w{background:transparent;color:var(--warn);border:1px solid var(--warnb)}
+</style></head><body><div class="app">
+<aside class="side"><div class="brand"><i class="logo"></i>PvPClient</div><div class="lab">Perfiles</div>
+<div class="p on"><i></i><div><b>Principal</b><span>1.8.9 · ZGC · 3 GB</span></div></div>
+<div class="p"><i></i><div><b>Práctica</b><span>1.8.9 · G1 · 2 GB</span></div></div>
+<div class="p"><i></i><div><b>Beta</b><span>0.2.0-beta · ZGC</span></div></div>
+<div class="add">+ Nuevo perfil</div>
+<div class="me"><i></i><div>enzotest123<small>Cuenta Microsoft</small></div></div></aside>
+<main class="det">
+<div class="head"><i class="ic"></i><div><h1>Principal</h1><p>PvPClient 0.1.0 · Minecraft 1.8.9 · Java 21.0.5</p></div><a class="play">JUGAR</a></div>
+<div class="bar"><div class="seg"><a>Resumen</a><a class="on">Módulos<em>32</em></a><a>Java</a><a>Registros</a></div><div class="srch"><span>Buscar…</span><span class="kbd">Ctrl K</span></div></div>
+<section class="grid">
+<div class="c"><div class="top"><i class="ico"></i><i class="sw"></i></div><h3>Interpolación adaptativa</h3><p>Rivales con 1–2 ticks de retraso en lugar de 3, según tu conexión.</p><div class="tags"><span class="tag">Red</span><span class="tag w">Ventaja</span></div></div>
+<div class="c"><div class="top"><i class="ico"></i><span class="kbd">F7 / F6</span></div><h3>Perfilador</h3><p>Tiempo de cada sección del frame. La segunda tecla graba 30 s.</p><div class="tags"><span class="tag">HUD</span></div></div>
+<div class="c"><div class="top"><i class="ico"></i><i class="sw"></i></div><h3>Culling de entidades</h3><p>No dibuja jugadores ni mobs tapados por bloques.</p><div class="tags"><span class="tag">Rendimiento</span></div></div>
+<div class="c"><div class="top"><i class="ico"></i><i class="sw"></i></div><h3>VSync adaptativo</h3><p>Sincroniza sólo cuando los FPS superan el monitor. Se aplica al cambiar el VSync o reiniciar.</p><div class="tags"><span class="tag">Rendimiento</span></div></div>
+<div class="c"><div class="top"><i class="ico"></i><i class="sw"></i></div><h3>Nubes en caché</h3><p>Las nubes se construyen una vez y se reutilizan.</p><div class="tags"><span class="tag">Rendimiento</span></div></div>
+<div class="c"><div class="top"><i class="ico"></i><i class="sw"></i></div><h3>Nametags por lotes</h3><p>Todos los nombres de jugadores en una pasada.</p><div class="tags"><span class="tag">Rendimiento</span></div></div>
+<div class="c"><div class="top"><i class="ico"></i><i class="sw"></i></div><h3>Quitar retraso de golpe</h3><p>Sin la espera de 1.8 después de un golpe al aire.</p><div class="tags"><span class="tag">PvP</span></div></div>
+<div class="c"><div class="top"><i class="ico"></i><i class="sw"></i></div><h3>Raw input</h3><p>El ratón se mueve sin la aceleración ni la velocidad de puntero del sistema.</p><div class="tags"><span class="tag">PvP</span></div></div>
+<div class="c"><div class="top"><i class="ico"></i><i class="sw"></i></div><h3>Texto por lotes</h3><p>El texto del HUD y del chat, de una vez a la GPU.</p><div class="tags"><span class="tag">Rendimiento</span></div></div>
+</section></main></div></body></html>

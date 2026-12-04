@@ -9,7 +9,7 @@ import me.hazch.pvpclient.core.config.Option;
 /**
  * One card of the module screen, declared by its module through {@link ClientModule#features()}: an on/off
  * {@link Toggle} backed by a stored option, or a {@link Key} the player presses. Either may carry
- * {@link Setting settings}, opened from the card. Third-party modules list theirs the same way. Names and
+ * {@link Setting settings} and the {@link FeatureKey keys} it uses, opened from the card. Third-party modules list theirs the same way. Names and
  * descriptions are shown as written (keep them short: one line, two lines).
  */
 public sealed interface Feature permits Feature.Toggle, Feature.Key {
@@ -32,41 +32,50 @@ public sealed interface Feature permits Feature.Toggle, Feature.Key {
 	/** Shown in the card's settings panel, in this order. */
 	List<Setting> settings();
 
+	/** The keys the player can change in the card's settings panel, after the settings. */
+	List<FeatureKey> keys();
+
 	static Toggle toggle(String id, String name, String description, FeatureCategory category, Option.Bool option) {
-		return new Toggle(id, name, description, category, option, false, List.of());
+		return new Toggle(id, name, description, category, option, false, List.of(), List.of());
 	}
 
 	static Key key(String id, String name, String description, FeatureCategory category, Supplier<String> keyLabel) {
-		return new Key(id, name, description, category, keyLabel, List.of());
+		return new Key(id, name, description, category, keyLabel, List.of(), List.of());
 	}
 
 	/** Switches a stored boolean option. */
 	record Toggle(String id, String name, String description, FeatureCategory category, Option.Bool option,
-			boolean advantage, List<Setting> settings) implements Feature {
+			boolean advantage, List<Setting> settings, List<FeatureKey> keys) implements Feature {
 
 		public Toggle {
 			FeatureChecks.common(id, name, description, category);
 			Objects.requireNonNull(option, "option");
 			settings = List.copyOf(settings);
+			keys = List.copyOf(keys);
 		}
 
 		public Toggle markedAsAdvantage() {
-			return new Toggle(id, name, description, category, option, true, settings);
+			return new Toggle(id, name, description, category, option, true, settings, keys);
 		}
 
 		public Toggle withSettings(Setting... more) {
-			return new Toggle(id, name, description, category, option, advantage, List.of(more));
+			return new Toggle(id, name, description, category, option, advantage, List.of(more), keys);
+		}
+
+		public Toggle withKeys(FeatureKey... more) {
+			return new Toggle(id, name, description, category, option, advantage, settings, List.of(more));
 		}
 	}
 
 	/** Something done with a key; {@code keyLabel} gives the current binding (it can be rebound). */
 	record Key(String id, String name, String description, FeatureCategory category, Supplier<String> keyLabel,
-			List<Setting> settings) implements Feature {
+			List<Setting> settings, List<FeatureKey> keys) implements Feature {
 
 		public Key {
 			FeatureChecks.common(id, name, description, category);
 			Objects.requireNonNull(keyLabel, "keyLabel");
 			settings = List.copyOf(settings);
+			keys = List.copyOf(keys);
 		}
 
 		@Override
@@ -75,7 +84,11 @@ public sealed interface Feature permits Feature.Toggle, Feature.Key {
 		}
 
 		public Key withSettings(Setting... more) {
-			return new Key(id, name, description, category, keyLabel, List.of(more));
+			return new Key(id, name, description, category, keyLabel, List.of(more), keys);
+		}
+
+		public Key withKeys(FeatureKey... more) {
+			return new Key(id, name, description, category, keyLabel, settings, List.of(more));
 		}
 	}
 }

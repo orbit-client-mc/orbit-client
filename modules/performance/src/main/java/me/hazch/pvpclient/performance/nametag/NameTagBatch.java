@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
+import me.hazch.pvpclient.core.render.LabelBadges;
+import me.hazch.pvpclient.core.render.LabelScaling;
 import me.hazch.pvpclient.performance.PerformanceOptions;
 import me.hazch.pvpclient.performance.text.GlyphBatch;
 import me.hazch.pvpclient.performance.text.GlyphQuads;
@@ -39,6 +41,8 @@ public final class NameTagBatch {
 	private static final float ALPHA_CUTOFF = 0.1F;
 	private static final String DEADMAU5 = "deadmau5";
 	private static final int DEADMAU5_OFFSET = -10;
+	/** The middle of the label's 8 px line: labels that grow with distance (see {@link LabelScaling}) grow around it. */
+	private static final float LINE_MIDDLE = 3.5F;
 
 	private final LabelVertices backgrounds = new LabelVertices();
 	/** Glyph vertices per font page; lists whose page is unused this frame are recycled. */
@@ -54,7 +58,21 @@ public final class NameTagBatch {
 	private float originX;
 	private float originY;
 	private float originZ;
-	private final GlyphBatch.Sink sink = this::addGlyph;
+	private float labelScale = 1.0F;
+	private float pivotY;
+	/** Underline and strikethrough quads, untextured, drawn over the glyphs in each text pass. */
+	private final LabelVertices lines = new LabelVertices();
+	private final GlyphBatch.Sink sink = new GlyphBatch.Sink() {
+		@Override
+		public void glyph(Identifier texture, GlyphQuads.Glyph glyph, float red, float green, float blue) {
+			addGlyph(texture, glyph, red, green, blue);
+		}
+
+		@Override
+		public void lineVertex(float x, float y, float red, float green, float blue) {
+			addLineVertex(x, y, red, green, blue);
+		}
+	};
 
 	private NameTagBatch() {
 	}
@@ -74,12 +92,11 @@ public final class NameTagBatch {
 	/**
 	 * Queues a label for the end of the pass.
 	 *
-	 * @return false when the vanilla path must draw it (outside the entity pass, batching off, or formatting the
-	 *         batch cannot reproduce)
+	 * @return false when the vanilla path must draw it (outside the entity pass, or batching off)
 	 */
 	public boolean add(Entity entity, String name, double dx, double dy, double dz, int distance,
 			EntityRenderDispatcher dispatcher, TextRenderer textRenderer) {
-		if (!open || GlyphBatch.INSTANCE.isCapturing() || !LabelText.canBatch(name)) {
+		if (!open || GlyphBatch.INSTANCE.isCapturing()) {
 			return false;
 		}
 		if (entity.squaredDistanceTo(dispatcher.camera) > (double) distance * distance) {
@@ -92,17 +109,24 @@ public final class NameTagBatch {
 		originY = (float) dy + entity.height + 0.5F;
 		originZ = (float) dz;
 		int offset = DEADMAU5.equals(name) ? DEADMAU5_OFFSET : 0;
-		int width = textRenderer.getWidth(name);
+		labelScale = LabelScaling.factor(Math.sqrt(entity.squaredDistanceTo(dispatcher.camera)));
+		pivotY = LINE_MIDDLE + offset;
+		Identifier badge = LabelBadges.forName(entity);
+		int room = badge == null ? 0 : LabelBadges.ROOM;
+		int width = textRenderer.getWidth(name) + room;
 		int half = width / 2;
 
 		addBackgroundVertex(-half - 1, -1 + offset);
 		addBackgroundVertex(-half - 1, 8 + offset);
 		addBackgroundVertex(half + 1, 8 + offset);
 		addBackgroundVertex(half + 1, -1 + offset);
+		if (badge != null) {
+			addBadge(badge, -half, offset);
+		}
 
 		GlyphBatch.INSTANCE.capture(sink);
 		try {
-			textRenderer.draw(name, -width / 2, offset, -1);
+			textRenderer.draw(name, -width / 2 + room, offset, -1);
 		} finally {
 			GlyphBatch.INSTANCE.endCapture();
 			GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -145,7 +169,28 @@ public final class NameTagBatch {
 		}
 	}
 
-	private void addBackgroundVertex(float x, float y) {
+	/** A player's icon is one more textured quad: it goes out in both text passes, like a glyph. */
+	private void addBadge(Identifier texture, int left, int top) {
+		LabelVertices out = page(texture);
+		addBadgeVertex(out, left, top, 0.0F, 0.0F);
+		addBadgeVertex(out, left, top + LabelBadges.SIZE, 0.0F, 1.0F);
+		addBadgeVertex(out, left + LabelBadges.SIZE, top + LabelBadges.SIZE, 1.0F, 1.0F);
+		addBadgeVertex(out, left + LabelBadges.SIZE, top, 1.0F, 0.0F);
+	}
+
+	private void addBadgeVertex(LabelVertices out, float textX, float textY, float u, float v) {
+		float x = textX * labelScale;
+		float y = (textY - pivotY) * labelScale + pivotY;
+		out.add(
+			originX + x * basis.xAxisX() + y * basis.yAxisX(),
+			originY + x * basis.xAxisY() + y * basis.yAxisY(),
+			originZ + x * basis.xAxisZ() + y * basis.yAxisZ(),
+			u, v, OPAQUE, OPAQUE, OPAQUE, OPAQUE, lightU, lightV);
+	}
+
+	private void addBackgroundVertex(float textX, float textY) {
+		float x = textX * labelScale;
+		float y = (textY - pivotY) * labelScale + pivotY;
 		backgrounds.add(
 			originX + x * basis.xAxisX() + y * basis.yAxisX(),
 			originY + x * basis.xAxisY() + y * basis.yAxisY(),
@@ -160,14 +205,25 @@ public final class NameTagBatch {
 		int b = Math.round(blue * 255.0F);
 		float[] v = glyph.vertices();
 		for (int i = 0; i < v.length; i += 4) {
-			float x = v[i];
-			float y = v[i + 1];
+			float x = v[i] * labelScale;
+			float y = (v[i + 1] - pivotY) * labelScale + pivotY;
 			out.add(
 				originX + x * basis.xAxisX() + y * basis.yAxisX(),
 				originY + x * basis.xAxisY() + y * basis.yAxisY(),
 				originZ + x * basis.xAxisZ() + y * basis.yAxisZ(),
 				v[i + 2], v[i + 3], r, g, b, OPAQUE, lightU, lightV);
 		}
+	}
+
+	/** Vanilla draws a line with the texture off in the text colour; it gets the label's light like the glyphs. */
+	private void addLineVertex(float textX, float textY, float red, float green, float blue) {
+		float x = textX * labelScale;
+		float y = (textY - pivotY) * labelScale + pivotY;
+		lines.add(
+			originX + x * basis.xAxisX() + y * basis.yAxisX(),
+			originY + x * basis.xAxisY() + y * basis.yAxisY(),
+			originZ + x * basis.xAxisZ() + y * basis.yAxisZ(),
+			0.0F, 0.0F, Math.round(red * 255.0F), Math.round(green * 255.0F), Math.round(blue * 255.0F), OPAQUE, lightU, lightV);
 	}
 
 	private LabelVertices page(Identifier texture) {
@@ -198,6 +254,13 @@ public final class NameTagBatch {
 			glyphs.setAlpha(alpha);
 			textures.bind(pages.get(p));
 			draw(glyphs);
+		}
+		if (!lines.isEmpty()) {
+			// Over every label's glyphs rather than each right after its own: only differs where labels overlap.
+			lines.setAlpha(alpha);
+			GlStateManager.disableTexture();
+			draw(lines);
+			GlStateManager.enableTexture();
 		}
 	}
 
@@ -233,6 +296,7 @@ public final class NameTagBatch {
 
 	private void clear() {
 		backgrounds.clear();
+		lines.clear();
 		for (LabelVertices glyphs : pageGlyphs) {
 			glyphs.clear();
 		}

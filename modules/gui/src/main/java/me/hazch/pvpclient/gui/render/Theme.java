@@ -18,9 +18,15 @@ public final class Theme {
 	public static final int MUTED_FOREGROUND = 0xFFA1A1AA;
 	public static final int ACCENT = 0xFFFAFAFA;
 	public static final int ACCENT_FOREGROUND = 0xFF09090B;
+	/** The moon of the Orbit client logo; only the logo uses it. */
+	public static final int BRAND_MOON = 0xFF818CF8;
 	public static final int WARNING = 0xFFFBBF24;
 	public static final int WARNING_BORDER = 0xFF78350F;
 	public static final int SHADOW = 0x66000000;
+	/** Hairline between the rows of a settings sheet. */
+	public static final int DIVIDER = 0xFF1C1C1F;
+	/** The chosen segment, over {@link #MUTED}. */
+	public static final int SEGMENT_ACTIVE = 0xFF2F2F33;
 	/** Centre and snap guides in the HUD editor. */
 	public static final int GUIDE = 0x2EFAFAFA;
 	public static final int GUIDE_ACTIVE = 0xCCFAFAFA;

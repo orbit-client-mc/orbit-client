@@ -1,0 +1,56 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Frame Data</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1440px;height:900px;overflow:hidden;background:#0F1217;color:#E8ECEF;font:400 15px/1.35 Archivo,sans-serif}
+.bar{height:64px;display:flex;align-items:center;padding:0 28px;border-bottom:1px solid #222a33;gap:36px}
+.brand{font:800 20px Archivo;letter-spacing:.02em}
+.tabs{display:flex;gap:6px;flex:1}
+.tabs a{padding:8px 16px;border-radius:6px;color:#9aa6b2;font-weight:600}
+.tabs a.on{background:#1b222b;color:#fff;box-shadow:inset 0 -2px #3DDC97}
+.chip{display:flex;gap:10px;align-items:center;background:#161c24;border:1px solid #222a33;border-radius:8px;padding:6px 12px}
+.chip i{width:26px;height:26px;border-radius:4px;background:#4C8DFF;display:block}
+.main{display:grid;grid-template-columns:1fr 420px;gap:24px;padding:24px 28px}
+.card{background:#141a21;border:1px solid #222a33;border-radius:10px;padding:20px 22px}
+h2{font:600 12px 'JetBrains Mono';letter-spacing:.12em;text-transform:uppercase;color:#7f8c99;margin-bottom:14px;display:flex;justify-content:space-between}
+.strip{display:flex;height:64px;border-radius:6px;overflow:hidden;gap:2px;font:600 13px 'JetBrains Mono';color:#0F1217}
+.strip div{display:flex;align-items:center;padding:0 12px}
+.s1{width:7.4%;background:#3DDC97}.s2{width:35.2%;background:#FF5A4F}.s3{width:57.4%;background:#4C8DFF}
+.ticks{display:flex;justify-content:space-between;font:400 11px 'JetBrains Mono';color:#7f8c99;margin:6px 0 16px}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;font-size:14px;color:#aeb8c2}
+.legend b{display:block;color:#E8ECEF;font:600 15px Archivo}.legend span{font:600 12px 'JetBrains Mono'}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th{font:600 11px 'JetBrains Mono';letter-spacing:.1em;text-transform:uppercase;color:#7f8c99;text-align:left;padding:8px 0;border-bottom:1px solid #222a33}
+td{padding:9px 0;border-bottom:1px solid #1b222b;font-size:15px}
+td.n,th.n{text-align:right;font-family:'JetBrains Mono'}
+.sw{display:inline-block;width:34px;height:18px;border-radius:9px;background:#3DDC97;position:relative;vertical-align:middle;margin-right:8px}
+.sw:after{content:"";position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#0F1217}
+.sw.off{background:#2a323c}.sw.off:after{right:auto;left:2px;background:#7f8c99}
+.play{display:block;width:100%;height:84px;border-radius:10px;background:#3DDC97;color:#0F1217;font:800 36px/84px Archivo;text-align:center;letter-spacing:.04em}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:18px;font-size:14px}
+.kv span{display:block;font:600 11px 'JetBrains Mono';letter-spacing:.1em;text-transform:uppercase;color:#7f8c99}
+.kv b{font:600 17px 'JetBrains Mono'}
+.srv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1b222b;font-size:15px}
+.srv b{font:600 14px 'JetBrains Mono'}
+.g{color:#3DDC97}.y{color:#F5C451}
+</style></head><body>
+<div class="bar"><div class="brand">PvPClient</div><div class="tabs"><a class="on">Jugar</a><a>Módulos</a><a>Servidores</a><a>Novedades</a><a>Ajustes</a></div><div class="chip"><i></i><span>enzotest123</span></div></div>
+<div class="main"><div>
+<div class="card"><h2><span>Secuencia de arranque · última salida</span><span>5,4 s total</span></h2>
+<div class="strip"><div class="s1"></div><div class="s2">JVM</div><div class="s3">MÓDULOS</div></div>
+<div class="ticks"><span>0 s</span><span>1 s</span><span>2 s</span><span>3 s</span><span>4 s</span><span>5 s</span></div>
+<div class="legend"><div><span style="color:#3DDC97">INICIO · 0,4 s</span><b>Verificar archivos</b>hashes contra el manifiesto</div><div><span style="color:#FF5A4F">ACTIVO · 1,9 s</span><b>Arrancar la JVM</b>ZGC generacional, 3 GB</div><div><span style="color:#4C8DFF">RECUPERACIÓN · 3,1 s</span><b>Cargar módulos</b>9 de 9 activos</div></div></div>
+<div class="card" style="margin-top:20px"><h2><span>Módulos</span><span>ordenado por coste de arranque ↓</span></h2>
+<table><tr><th>Módulo</th><th>Estado</th><th class="n">Arranque</th><th class="n">Tamaño</th></tr>
+<tr><td>performance</td><td><i class="sw"></i>Activo</td><td class="n">612 ms</td><td class="n">1,8 MB</td></tr>
+<tr><td>visual</td><td><i class="sw"></i>Activo</td><td class="n">540 ms</td><td class="n">2,4 MB</td></tr>
+<tr><td>gui</td><td><i class="sw"></i>Activo</td><td class="n">388 ms</td><td class="n">0,9 MB</td></tr>
+<tr><td>pvp</td><td><i class="sw"></i>Activo</td><td class="n">301 ms</td><td class="n">0,7 MB</td></tr>
+<tr><td>network</td><td><i class="sw"></i>Activo</td><td class="n">244 ms</td><td class="n">0,5 MB</td></tr>
+<tr><td>hud</td><td><i class="sw off"></i>Apagado</td><td class="n">0 ms</td><td class="n">0,6 MB</td></tr></table></div>
+</div><div>
+<div class="card"><a class="play">JUGAR</a>
+<div class="kv"><div><span>Versión</span><b>1.8.9 · 0.1.0</b></div><div><span>Memoria</span><b>3 GB</b></div><div><span>Recolector</span><b>ZGC gen</b></div><div><span>Java</span><b>21.0.5</b></div></div></div>
+<div class="card" style="margin-top:20px"><h2><span>Servidores · datos de ejemplo</span><span>ping</span></h2>
+<div class="srv"><span>Hub</span><b class="g">24 ms</b></div><div class="srv"><span>Kit</span><b class="g">38 ms</b></div><div class="srv"><span>UHC</span><b class="g">41 ms</b></div><div class="srv"><span>Meetup</span><b class="y">67 ms</b></div></div>
+</div></div></body></html>

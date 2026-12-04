@@ -16,7 +16,8 @@ import org.apache.logging.log4j.Logger;
 
 /**
  * Microsoft account login from the title screen, switching the session without a restart. The client ID
- * comes from {@code -Dpvpclient.msaClientId}; the refresh token is kept in {@code ~/.pvpclient/account.json}.
+ * comes with the jar ({@code -Dpvpclient.msaClientId} replaces it); the refresh token is kept in
+ * {@code ~/.pvpclient/account.json}.
  */
 public final class AuthModule implements ClientModule {
 
@@ -38,9 +39,9 @@ public final class AuthModule implements ClientModule {
 
 	@Override
 	public void initialize() {
-		String clientId = System.getProperty(CLIENT_ID_PROPERTY, "");
-		if (clientId.isBlank()) {
-			LOGGER.info("Auth active: Microsoft login off (no {})", CLIENT_ID_PROPERTY);
+		String clientId = MsaClientId.resolve(System.getProperty(CLIENT_ID_PROPERTY), MsaClientId.bundled());
+		if (clientId.isEmpty()) {
+			LOGGER.info("Auth active: Microsoft login off (no client ID in the jar and no {})", CLIENT_ID_PROPERTY);
 			return;
 		}
 		MsaClient client = new MsaClient(clientId, MsaEndpoints.PRODUCTION);

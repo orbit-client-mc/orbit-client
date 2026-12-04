@@ -1,0 +1,39 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Estándar</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1440px;height:900px;overflow:hidden;background:#0D0F14;color:#E6E8EE;font:400 15px/1.4 Inter,sans-serif}
+.app{display:grid;grid-template-columns:232px 1fr;height:900px}
+.rail{background:#0A0C10;border-right:1px solid #1d212a;padding:24px 14px;display:flex;flex-direction:column;gap:4px}
+.brand{font:700 18px Inter;padding:4px 12px 22px}
+.rail a{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:8px;color:#9aa1b0;font-weight:500}
+.rail a i{width:18px;height:18px;border-radius:5px;background:#2a2f3a;display:block}
+.rail a.on{background:#171A21;color:#fff}.rail a.on i{background:#5B8CFF}
+.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px 12px;background:#171A21;border-radius:10px}
+.me i{width:34px;height:34px;border-radius:8px;background:#5B8CFF;display:block}.me small{display:block;color:#8a91a1;font-size:12px}
+main{padding:28px 36px;display:grid;grid-template-rows:380px 1fr;gap:24px}
+.hero{border-radius:16px;border:1px solid #232834;background:linear-gradient(120deg,#1a2342 0%,#11141c 60%);padding:36px 40px;display:flex;flex-direction:column;justify-content:space-between}
+.tag{font:600 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:#8fb0ff}
+.hero h1{font:700 44px/1.1 Inter;max-width:640px;margin-top:10px}.hero p{color:#9aa1b0;max-width:560px;margin-top:10px}
+.act{display:flex;gap:14px;align-items:center}
+.play{background:#5B8CFF;color:#fff;border-radius:12px;padding:0 64px;height:64px;display:flex;align-items:center;font:700 22px Inter;letter-spacing:.04em}
+.sel{background:#171A21;border:1px solid #2a2f3a;border-radius:10px;height:64px;padding:0 20px;display:flex;flex-direction:column;justify-content:center;color:#9aa1b0;font-size:12px}
+.sel b{color:#E6E8EE;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr 360px;gap:20px}
+.c{background:#171A21;border:1px solid #232834;border-radius:14px;padding:18px}
+.c i{display:block;height:96px;border-radius:8px;background:#232834;margin-bottom:14px}.c b{display:block;margin-bottom:4px}.c span{color:#8a91a1;font-size:13px}
+.srv h3{font:600 14px Inter;margin-bottom:10px}
+.srv div{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid #232834;font-size:14px}.srv em{font-style:normal;color:#4ade80}
+</style></head><body><div class="app">
+<aside class="rail"><div class="brand">PvPClient</div>
+<a class="on"><i></i>Inicio</a><a><i></i>Módulos</a><a><i></i>Servidores</a><a><i></i>Novedades</a><a><i></i>Ajustes</a>
+<div class="me"><i></i><div>enzotest123<small>Microsoft</small></div></div></aside>
+<main>
+<section class="hero"><div><span class="tag">Novedades · 0.1.0</span><h1>Interpolación adaptativa de otros jugadores</h1><p>Movimiento más suave en servidores que envían posiciones cada 2 ticks.</p></div>
+<div class="act"><a class="play">JUGAR</a><div class="sel">Versión<b>PvPClient 0.1.0 · 1.8.9</b></div><div class="sel">Memoria<b>3 GB · ZGC</b></div></div></section>
+<section class="grid">
+<div class="c"><i></i><b>Módulo de GUI</b><span>Pantalla de módulos con ajustes por tarjeta y HUD movible.</span></div>
+<div class="c"><i></i><b>Rendimiento</b><span>Menos basura por bloque y por textura para evitar pausas de GC.</span></div>
+<div class="c"><i></i><b>ZGC generacional</b><span>Preset de memoria fija para el cliente de desarrollo.</span></div>
+<div class="c srv"><h3>Servidores · datos de ejemplo</h3><div>Hub<em>24 ms</em></div><div>Kit<em>38 ms</em></div><div>UHC<em>41 ms</em></div><div>Meetup<em>67 ms</em></div></div>
+</section></main></div></body></html>

@@ -8,14 +8,17 @@ import me.hazch.pvpclient.core.hud.ClientHud;
 import me.hazch.pvpclient.core.module.ClientFeatures;
 import me.hazch.pvpclient.core.module.Feature;
 import me.hazch.pvpclient.core.module.FeatureCategory;
+import me.hazch.pvpclient.core.profile.ClientProfiles;
+import me.hazch.pvpclient.core.profile.ProfileStore;
 import net.minecraft.client.gui.screen.Screen;
 import org.lwjgl.input.Mouse;
 
 /**
- * The module screen (Right Shift or "Módulos" in the pause menu): one card per {@link Feature} and per HUD element
+ * The module screen ("Módulos" in the HUD editor): one card per {@link Feature} and per HUD element
  * of every module, filtered by category tabs and a search box. Clicking a card switches it (saved at once), its
- * sliders button opens its settings, and "Editar HUD" opens the {@link HudEditorScreen}. Input and state here,
- * drawing in {@link ModulesView}.
+ * sliders button opens its settings, the profile button opens the {@link ProfilesPanel}, and "Editar HUD" opens the
+ * {@link HudEditorScreen}. Input and state here, drawing in {@link ModulesView}. While a key is being chosen in a
+ * card's settings, the next key or mouse button goes to it.
  */
 public final class ModulesScreen extends Screen {
 
@@ -28,12 +31,16 @@ public final class ModulesScreen extends Screen {
 	private final Screen parent;
 	private final int closeKey;
 	private final ModulesView view = new ModulesView();
+	private final TextInput typing = new TextInput();
 	private FeatureCategory category;
 	private String query = "";
 	private boolean searchFocused;
 	private float scroll;
 	private Card settingsCard;
 	private float settingsScroll;
+	/** The profiles sheet while it is open, or null. */
+	private ProfilesPanel profiles;
+	private float profilesScroll;
 
 	/**
 	 * @param parent   shown again on close (null returns to the game)
@@ -44,6 +51,19 @@ public final class ModulesScreen extends Screen {
 		this.closeKey = closeKey;
 	}
 
+	// Typing anywhere searches, so characters are wanted for as long as the screen is open.
+	@Override
+	public void init() {
+		typing.start();
+	}
+
+	@Override
+	public void removed() {
+		typing.stop();
+		// An element's size can be changed from its sheet.
+		ClientHud.save();
+	}
+
 	@Override
 	public void render(int mouseX, int mouseY, float tickDelta) {
 		int pixelX = Mouse.getX();
@@ -51,14 +71,20 @@ public final class ModulesScreen extends Screen {
 		view.paint(this, minecraft.width, minecraft.height, pixelX, pixelY, Mouse.isButtonDown(LEFT_BUTTON));
 		scroll = Math.max(0.0F, Math.min(scroll, view.maxScroll()));
 		settingsScroll = Math.max(0.0F, Math.min(settingsScroll, view.maxSettingsScroll()));
+		profilesScroll = Math.max(0.0F, Math.min(profilesScroll, view.maxProfilesScroll()));
 	}
 
 	@Override
 	public void handleMouse() {
+		if (view.isCapturingKey() && Mouse.getEventButtonState() && view.captureButton(Mouse.getEventButton())) {
+			return;
+		}
 		int wheel = Mouse.getEventDWheel();
 		if (wheel != 0) {
 			float step = Integer.signum(wheel) * view.scrollStep();
-			if (settingsCard != null) {
+			if (profiles != null) {
+				profilesScroll = Math.max(0.0F, Math.min(profilesScroll - step, view.maxProfilesScroll()));
+			} else if (settingsCard != null) {
 				settingsScroll = Math.max(0.0F, Math.min(settingsScroll - step, view.maxSettingsScroll()));
 			} else {
 				scroll = Math.max(0.0F, Math.min(scroll - step, view.maxScroll()));
@@ -74,6 +100,16 @@ public final class ModulesScreen extends Screen {
 
 	@Override
 	protected void keyPressed(char chr, int key) {
+		// Before anything else: Escape and the key that closes the screen are answers while choosing a key.
+		if (view.captureKey(chr, key)) {
+			return;
+		}
+		if (profiles != null) {
+			if (!profiles.keyPressed(chr, key, closeKey)) {
+				closeProfiles();
+			}
+			return;
+		}
 		if (settingsCard != null) {
 			if (key == KEY_ESCAPE || key == closeKey) {
 				closeSettings();
@@ -197,15 +233,51 @@ public final class ModulesScreen extends Screen {
 	}
 
 	void closeSettings() {
+		view.cancelCapture();
 		settingsCard = null;
+		ClientHud.save();
+	}
+
+	/** The profiles sheet while it is open, or null. */
+	ProfilesPanel profiles() {
+		return profiles;
+	}
+
+	float profilesScroll() {
+		return profilesScroll;
+	}
+
+	/** The name of the active profile, or null before the client has them. */
+	String activeProfile() {
+		return ClientProfiles.get().map(ProfileStore::active).orElse(null);
+	}
+
+	void openProfiles() {
+		ClientProfiles.get().ifPresent(store -> {
+			searchFocused = false;
+			profiles = new ProfilesPanel(store);
+			profilesScroll = 0.0F;
+		});
+	}
+
+	void closeProfiles() {
+		profiles = null;
 	}
 
 	void editHud() {
 		editHud(null);
 	}
 
-	/** Opens the HUD editor over the game, with {@code selectedKey} (or nothing) selected; it returns here. */
+	/**
+	 * Opens the HUD editor over the game, with {@code selectedKey} (or nothing) selected. When this screen was
+	 * opened from the editor it goes back to that one, so the two never pile up on each other.
+	 */
 	void editHud(String selectedKey) {
-		minecraft.openScreen(new HudEditorScreen(this, selectedKey));
+		if (parent instanceof HudEditorScreen editor) {
+			editor.focus(selectedKey);
+			minecraft.openScreen(editor);
+		} else {
+			minecraft.openScreen(new HudEditorScreen(this, selectedKey, closeKey));
+		}
 	}
 }

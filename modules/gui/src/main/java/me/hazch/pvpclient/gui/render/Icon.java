@@ -30,6 +30,12 @@ public enum Icon {
 		new Ellipse2D.Double(6, 10, 4, 4))),
 	CLOSE(List.of(line(18, 6, 6, 18), line(6, 6, 18, 18))),
 	PLUS(List.of(line(12, 5, 12, 19), line(5, 12, 19, 12))),
+	LAYERS(List.of(polyline(12, 3, 22, 8, 12, 13, 2, 8, 12, 3), polyline(2, 13, 12, 18, 22, 13))),
+	CHECK(List.of(polyline(4, 12.5, 9.5, 18, 20, 6.5))),
+	PENCIL(List.of(polyline(4, 20, 5, 15, 16, 4, 20, 8, 9, 19, 4, 20), line(13.5, 6.5, 17.5, 10.5))),
+	TRASH(List.of(line(3, 6, 21, 6), polyline(19, 6, 18, 21, 6, 21, 5, 6), polyline(8, 6, 8, 3, 16, 3, 16, 6),
+		line(10, 11, 10, 16), line(14, 11, 14, 16))),
+	EYE(List.of(eye(), new Ellipse2D.Double(9, 9, 6, 6))),
 	GUIDES(List.of(line(12, 2, 12, 22), line(2, 12, 22, 12), new RoundRectangle2D.Double(7, 7, 10, 10, 3, 3))),
 	RESET(List.of(new Arc2D.Double(3, 3, 18, 18, 150, 300, Arc2D.OPEN), polyline(3, 4, 3.8, 8.5, 8.3, 7.7)));
 
@@ -71,6 +77,16 @@ public enum Icon {
 
 	private static Shape line(double x1, double y1, double x2, double y2) {
 		return new Line2D.Double(x1, y1, x2, y2);
+	}
+
+	/** Almond outline of an eye, 2 to 22 across. */
+	private static Shape eye() {
+		Path2D.Double path = new Path2D.Double();
+		path.moveTo(2, 12);
+		path.quadTo(12, 1, 22, 12);
+		path.quadTo(12, 23, 2, 12);
+		path.closePath();
+		return path;
 	}
 
 	private static Shape polyline(double... points) {

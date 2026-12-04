@@ -1,0 +1,36 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Panel denso</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1440px;height:900px;overflow:hidden;background:#0C0E0D;color:#E9EEEA;font:400 14px/1.4 Onest,sans-serif}
+.app{display:grid;grid-template-columns:76px 1fr;height:900px}
+.rail{background:#090B0A;border-right:1px solid #1a1f1c;padding:18px 0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.rail i{width:44px;height:44px;border-radius:12px;background:#171c19;display:block}.rail i.on{background:#4ADE80}
+.rail i.me{margin-top:auto;background:#2b332e}
+main{padding:20px 24px;display:grid;grid-template-columns:1fr 1fr 360px;grid-template-rows:auto 1fr 200px;gap:16px}
+.c{background:#121614;border:1px solid #1f2622;border-radius:14px;padding:16px 18px}
+h3{font:500 11px 'Geist Mono';letter-spacing:.12em;text-transform:uppercase;color:#76837b;margin-bottom:10px;display:flex;justify-content:space-between}
+.play{grid-column:1/3;display:flex;align-items:center;gap:24px;padding:18px 22px}
+.btn{width:240px;height:76px;border-radius:14px;background:#4ADE80;color:#052e16;display:flex;align-items:center;justify-content:center;font:700 26px Onest;letter-spacing:.05em}
+.pipe{flex:1}.pipe b{font-weight:600}.pipe .bar{height:8px;border-radius:4px;background:#1d2420;margin:10px 0 6px;display:flex;gap:2px;overflow:hidden}
+.pipe .bar i{display:block;height:8px;background:#4ADE80}.pipe small{color:#76837b}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.k b{display:block;font:500 30px 'Geist Mono';margin-top:4px}.k span{color:#76837b;font-size:12px}
+.g{height:6px;border-radius:3px;background:#1d2420;margin-top:10px}.g i{display:block;height:6px;border-radius:3px;background:#4ADE80;width:38%}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 0;border-top:1px solid #1a201d;text-align:left}th{font:500 11px 'Geist Mono';letter-spacing:.08em;text-transform:uppercase;color:#76837b;border-top:0}
+td:last-child,th:last-child{text-align:right;font-family:'Geist Mono'}
+.sw{display:inline-block;width:32px;height:18px;border-radius:9px;background:#4ADE80;position:relative;vertical-align:middle}.sw:after{content:"";position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#052e16}.sw.off{background:#26302a}.sw.off:after{right:auto;left:2px;background:#76837b}
+.log{grid-column:1/3;font:400 12px/1.65 'Geist Mono';color:#8d9a92;overflow:hidden}.log b{color:#4ADE80;font-weight:500}.log em{font-style:normal;color:#f5c451}
+.srv{grid-row:2/4;grid-column:3}.sr{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #1a201d}.sr b{font:500 13px 'Geist Mono';color:#4ADE80}
+.news{grid-row:1;grid-column:3}
+</style></head><body><div class="app">
+<aside class="rail"><i class="on"></i><i></i><i></i><i></i><i></i><i class="me"></i></aside>
+<main>
+<section class="c play"><a class="btn">JUGAR</a><div class="pipe"><b>Listo para salir</b> · PvPClient 0.1.0 · 1.8.9<div class="bar"><i style="width:7%"></i><i style="width:35%"></i><i style="width:58%"></i></div><small>Última salida 5,4 s: verificar 0,4 · JVM 1,9 · módulos 3,1 (datos de ejemplo)</small></div></section>
+<section class="c news"><h3><span>Novedades</span><span>0.1.0</span></h3>Interpolación adaptativa de otros jugadores y pantalla de módulos con HUD movible.</section>
+<section class="kpi" style="grid-column:1/3"><div class="c k"><span>Memoria</span><b>3 GB</b><div class="g"><i></i></div></div><div class="c k"><span>Recolector</span><b>ZGC</b><div class="g"><i style="width:100%"></i></div></div><div class="c k"><span>Pausa total medida</span><b>0,17 ms</b><div class="g"><i style="width:4%"></i></div></div></section>
+<section class="c"><h3><span>Módulos</span><span>9 / 9</span></h3><table><tr><th>Módulo</th><th>Activo</th><th>Arranque</th></tr><tr><td>performance</td><td><i class="sw"></i></td><td>612 ms</td></tr><tr><td>visual</td><td><i class="sw"></i></td><td>540 ms</td></tr><tr><td>hud</td><td><i class="sw off"></i></td><td>0 ms</td></tr></table></section>
+<section class="c"><h3><span>Java</span><span>21.0.5</span></h3><table><tr><th>Ajuste</th><th></th><th>Valor</th></tr><tr><td>Heap</td><td></td><td>3 GB fijo</td></tr><tr><td>AlwaysPreTouch</td><td></td><td>activo</td></tr><tr><td>Code cache</td><td></td><td>512 MB</td></tr></table></section>
+<section class="c srv"><h3><span>Servidores · ejemplo</span><span>ping</span></h3><div class="sr">Hub<b>24 ms</b></div><div class="sr">Kit<b>38 ms</b></div><div class="sr">UHC<b>41 ms</b></div><div class="sr">Meetup<b>67 ms</b></div></section>
+<section class="c log"><h3><span>Registro</span><span>última sesión</span></h3>[12:04:11] <b>OK</b> manifiesto verificado (firma válida)<br>[12:04:12] <b>OK</b> JVM iniciada: ZGC generacional, 3 GB<br>[12:04:16] <b>OK</b> 9 módulos cargados<br>[12:09:40] <em>AVISO</em> pausa de 2 ms al cambiar de mundo</section>
+</main></div></body></html>

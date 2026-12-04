@@ -1,0 +1,16 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "me.hazch.pvpclient.cosmetics.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"CapeLayerMixin",
+		"EntityRendererBadgeMixin",
+		"OffsetLabelMixin",
+		"PlayerTabOverlayBadgeMixin",
+		"SkinCustomizationScreenMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

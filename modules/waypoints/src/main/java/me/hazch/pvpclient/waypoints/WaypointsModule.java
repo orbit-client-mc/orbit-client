@@ -1,0 +1,53 @@
+package me.hazch.pvpclient.waypoints;
+
+import java.nio.file.Path;
+import java.util.List;
+
+import me.hazch.pvpclient.core.config.Option;
+import me.hazch.pvpclient.core.module.ClientModule;
+import me.hazch.pvpclient.core.module.Feature;
+import me.hazch.pvpclient.core.module.FeatureCategory;
+import me.hazch.pvpclient.core.module.FeatureKey;
+import me.hazch.pvpclient.core.module.Setting;
+import net.fabricmc.loader.api.FabricLoader;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+/** The player's own waypoints, saved per server and split into profiles. */
+public final class WaypointsModule implements ClientModule {
+
+	private static final String FILE = "pvpclient-waypoints.json";
+	private static final Logger LOGGER = LogManager.getLogger("PvPClient/Waypoints");
+
+	@Override
+	public String id() {
+		return "waypoints";
+	}
+
+	@Override
+	public List<Option<?>> options() {
+		return WaypointOptions.ALL;
+	}
+
+	@Override
+	public List<Feature> features() {
+		return List.of(Feature.toggle("waypoints", "Waypoints",
+				"Marca lugares del mundo, guardados por servidor y en perfiles.", FeatureCategory.HUD, WaypointOptions.ENABLED)
+			.withSettings(
+				Setting.of(WaypointOptions.SHOW_DISTANCE, "Distancia"),
+				Setting.of(WaypointOptions.BACKGROUND, "Fondo"),
+				Setting.of(WaypointOptions.SIZE, "Tamaño", "%"))
+			.withKeys(
+				new FeatureKey("Añadir waypoint", WaypointControls::addBinding),
+				new FeatureKey("Lista y perfiles", WaypointControls::listBinding),
+				new FeatureKey("Siguiente perfil", WaypointControls::profileBinding)));
+	}
+
+	@Override
+	public void initialize() {
+		Path file = FabricLoader.getInstance().getConfigDir().resolve(FILE);
+		WaypointSession.install(WaypointStore.load(file, LOGGER));
+		WaypointControls.install();
+		LOGGER.info("Waypoints module active");
+	}
+}

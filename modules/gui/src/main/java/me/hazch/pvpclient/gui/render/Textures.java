@@ -17,6 +17,7 @@ public final class Textures {
 	private static int solid = -1;
 	private static final Map<Integer, Integer> CIRCLES = new HashMap<>();
 	private static final Map<Long, Integer> ICONS = new HashMap<>();
+	private static final Map<Long, Integer> MARKS = new HashMap<>();
 
 	private Textures() {
 	}
@@ -37,6 +38,11 @@ public final class Textures {
 	public static int icon(Icon icon, int size) {
 		long key = (long) icon.ordinal() << 32 | size;
 		return ICONS.computeIfAbsent(key, k -> upload(icon.pixels(size), size, size));
+	}
+
+	public static int orbitMark(OrbitMark part, int size) {
+		long key = (long) part.ordinal() << 32 | size;
+		return MARKS.computeIfAbsent(key, k -> upload(part.pixels(size), size, size));
 	}
 
 	/** Linear filtering, clamped edges. */

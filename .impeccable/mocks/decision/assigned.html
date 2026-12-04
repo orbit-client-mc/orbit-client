@@ -1,0 +1,67 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Abfahrt</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1440px;height:900px;overflow:hidden;background:#141414;color:#fff;font:400 16px/1.3 Barlow,sans-serif}
+.app{display:grid;grid-template-columns:272px 1fr;height:900px}
+.rail{background:#F7C600;color:#141414;padding:32px 0 28px;display:flex;flex-direction:column}
+.brand{font:800 40px/1 'Barlow Condensed';padding:0 28px 6px;text-transform:uppercase}
+.sub{font:600 13px Barlow;letter-spacing:.14em;text-transform:uppercase;padding:0 28px 34px;opacity:.75}
+.nav a{display:flex;justify-content:space-between;padding:15px 28px;font:600 22px 'Barlow Condensed';letter-spacing:.06em;text-transform:uppercase;border-top:2px solid #141414}
+.nav a:last-child{border-bottom:2px solid #141414}
+.nav a.on{background:#141414;color:#F7C600}
+.acct{margin-top:auto;padding:0 28px;display:flex;gap:12px;align-items:center}
+.av{width:44px;height:44px;background:#141414;color:#F7C600;font:800 26px/44px 'Barlow Condensed';text-align:center}
+.acct b{display:block;font:600 18px Barlow}.acct small{font-size:13px;opacity:.7}
+main{padding:34px 48px 0}
+.top{display:flex;justify-content:space-between;font:600 14px Barlow;letter-spacing:.16em;text-transform:uppercase;color:#F7C600}
+.top span:last-child{color:#9a9a9a}
+.board{display:grid;grid-template-columns:690px 1fr;gap:36px;margin-top:22px}
+.go{background:#F7C600;color:#141414;height:236px;padding:22px 30px;display:flex;flex-direction:column;justify-content:space-between}
+.go small{font:600 14px Barlow;letter-spacing:.16em;text-transform:uppercase}
+.go h1{font:800 168px/.82 'Barlow Condensed';display:flex;justify-content:space-between;align-items:flex-end}
+.go h1 i{font-style:normal;font-size:120px}
+.fl{display:inline-block;position:relative;width:.64em;height:1.1em;margin-right:.06em;background:#242424;color:#fff;text-align:center;border-radius:.07em;font:800 1em/1.1em 'Barlow Condensed'}
+.fl:after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#0a0a0a}
+.row{display:flex;align-items:center;padding:11px 0;border-bottom:1px solid #333}
+.row label{font:600 13px Barlow;letter-spacing:.14em;text-transform:uppercase;color:#a8a8a8;width:130px}
+.row .fl{font-size:30px}.row .t{font-size:14px;color:#a8a8a8;margin-left:auto}
+.h{font:600 14px Barlow;letter-spacing:.16em;text-transform:uppercase;color:#F7C600;margin:30px 0 4px;display:flex;justify-content:space-between}
+.h em{font-style:normal;color:#8c8c8c}
+.cols{display:grid;grid-template-columns:420px 1fr;gap:36px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:9px 0;border-bottom:1px solid #2c2c2c;text-align:left;font-size:17px}
+th{font:600 12px Barlow;letter-spacing:.14em;text-transform:uppercase;color:#8c8c8c}
+td:last-child,th:last-child{text-align:right}td .fl{font-size:22px}
+.st{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #2c2c2c;font-size:17px}
+.st .fl{font-size:22px}
+</style></head><body><div class="app">
+<aside class="rail"><div class="brand">PvPClient</div><div class="sub">Gleis 1.8.9</div>
+<nav class="nav"><a class="on">Jugar <span>→</span></a><a>Módulos</a><a>Servidores</a><a>Novedades</a><a>Ajustes</a></nav>
+<div class="acct"><div class="av">E</div><div><b>enzotest123</b><small>Cuenta Microsoft</small></div></div></aside>
+<main>
+<div class="top"><span>Próxima salida</span><span>Java 21.0.5 · Fabric Loader 0.20.1</span></div>
+<div class="board">
+<section class="go"><small>Sin cambios pendientes · listo para salir</small><h1><span>JUGAR</span><i>→</i></h1></section>
+<section>
+<div class="row"><label>Versión</label><span class="fl">1</span><span class="fl">.</span><span class="fl">8</span><span class="fl">.</span><span class="fl">9</span><span class="t">PvPClient 0.1.0</span></div>
+<div class="row"><label>Memoria</label><span class="fl">3</span><span class="fl">G</span><span class="fl">B</span><span class="t">reservada al inicio</span></div>
+<div class="row"><label>Recolector</label><span class="fl">Z</span><span class="fl">G</span><span class="fl">C</span><span class="t">pausa medida 0,17 ms</span></div>
+<div class="row"><label>Java</label><span class="fl">2</span><span class="fl">1</span><span class="t">Temurin · descargado</span></div>
+</section></div>
+<div class="h"><span>Salida anterior</span><em>Módulos 9/9 · auth — visual</em></div>
+<div class="cols">
+<section>
+<div class="st"><span>Verificar archivos</span><span><span class="fl">0</span><span class="fl">,</span><span class="fl">4</span> s</span></div>
+<div class="st"><span>Arrancar la JVM</span><span><span class="fl">1</span><span class="fl">,</span><span class="fl">9</span> s</span></div>
+<div class="st"><span>Cargar módulos</span><span><span class="fl">3</span><span class="fl">,</span><span class="fl">1</span> s</span></div>
+<div class="st"><span>Abrir ventana</span><span><span class="fl">0</span><span class="fl">,</span><span class="fl">6</span> s</span></div>
+</section>
+<section>
+<table><tr><th>Destino (datos de ejemplo)</th><th>Jugadores</th><th>Ping</th></tr>
+<tr><td>Hub</td><td>412</td><td><span class="fl">2</span><span class="fl">4</span></td></tr>
+<tr><td>Kit</td><td>188</td><td><span class="fl">3</span><span class="fl">8</span></td></tr>
+<tr><td>UHC</td><td>96</td><td><span class="fl">4</span><span class="fl">1</span></td></tr>
+<tr><td>Meetup</td><td>54</td><td><span class="fl">6</span><span class="fl">7</span></td></tr></table>
+</section></div>
+</main></div></body></html>

@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "pvpclient-visual",
+	"version": "${version}",
+	"name": "PvPClient Visual",
+	"description": "1.7 animations, smooth zoom, post-processing (motion blur, FXAA, sharpening, bloom) and anisotropic filtering.",
+	"authors": ["hazch"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"pvpclient:module": ["me.hazch.pvpclient.visual.VisualModule"]
+	},
+	"mixins": ["pvpclient-visual.mixins.json", "pvpclient-visual-pack.mixins.json", "pvpclient-visual-shadow.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": "1.8.9",
+		"java": ">=21",
+		"pvpclient-core": "*",
+		"celeritas": "*",
+		"legacy-lwjgl3": ">=1.4.11 <1.5.0"
+	}
+}

@@ -12,15 +12,20 @@ gson = "2.13.1"
 fastutil = "8.5.15"
 celeritas = "2.6.0-dev+pvpclient-mc1.8.9"
 junit = "5.12.2"
+# The version nested in Celeritas' own jar; unit tests of code that uses it need it on the test classpath (the mod jar is compileOnly)
+joml = "1.10.8"
 assertj = "3.27.3"
 
 [libraries]
 plugin-loom = { module = "net.fabricmc:fabric-loom", version.ref = "loom" }
 plugin-ploceus = { module = "net.ornithemc:ploceus", version.ref = "ploceus" }
 legacy-lwjgl3 = { module = "io.github.moehreag:legacy-lwjgl3", version.ref = "legacy-lwjgl3" }
+# The SDL3 bindings legacy-lwjgl3 ships (same version); only to compile against.
+lwjgl-sdl = { module = "org.lwjgl:lwjgl-sdl", version = "3.4.3" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 fastutil = { module = "it.unimi.dsi:fastutil", version.ref = "fastutil" }
 celeritas = { module = "me.hazch.pvpclient.vendored:celeritas", version.ref = "celeritas" }
+joml = { module = "org.joml:joml", version.ref = "joml" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }

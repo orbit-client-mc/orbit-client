@@ -3,13 +3,13 @@ package me.hazch.pvpclient.gui.screen;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 
 import me.hazch.pvpclient.core.hud.ClientHud;
 import me.hazch.pvpclient.core.hud.HudAnchor;
 import me.hazch.pvpclient.core.hud.HudGeometry;
 import me.hazch.pvpclient.core.hud.HudPlacement;
 import me.hazch.pvpclient.core.hud.ModuleHudElement;
-import me.hazch.pvpclient.core.module.Setting;
 import me.hazch.pvpclient.gui.render.Icon;
 import me.hazch.pvpclient.gui.render.Theme;
 import me.hazch.pvpclient.gui.render.UiFont;
@@ -21,12 +21,12 @@ import me.hazch.pvpclient.gui.render.UiFonts.Face;
  */
 final class HudEditorView {
 
-	private static final int DIALOG_WIDTH = 300;
-	private static final int DIALOG_HEADER = 62;
-	private static final int SCALE_ROW = 58;
-	private static final int DIALOG_FOOTER = 56;
-	private static final int DIALOG_PADDING = 16;
+	private static final int DIALOG_WIDTH = 380;
 	private static final int DIALOG_GAP = 12;
+	private static final int HANDLE = 8;
+	/** How near a corner, in design pixels, the pointer takes hold of it. */
+	private static final int HANDLE_REACH = 10;
+	private static final int OUTLINE_PAD = 3;
 	private static final int EDGE = 16;
 	private static final int TOOLBAR_BOTTOM = 24;
 	private static final int TOOLBAR_HEIGHT = 44;
@@ -39,6 +39,7 @@ final class HudEditorView {
 	private int dialogWidth;
 	private int dialogHeight;
 	private float maxDialogScroll;
+	private String sheetKey;
 
 	void paint(HudEditorScreen screen, int width, int height, int mouseX, int mouseY, boolean buttonDown) {
 		ui.drag(mouseX, buttonDown);
@@ -55,16 +56,27 @@ final class HudEditorView {
 		}
 
 		ModuleHudElement selected = screen.selected();
+		ModuleHudElement resized = screen.resized();
+		List<String> handled = dragged != null ? List.of()
+			: screen.resizable(mouseX, mouseY).stream().map(ModuleHudElement::key).toList();
 		for (Map.Entry<String, HudGeometry.Box> entry : screen.boxes().entrySet()) {
 			boolean isDragged = dragged != null && dragged.key().equals(entry.getKey());
 			boolean isSelected = selected != null && selected.key().equals(entry.getKey());
 			paintOutline(entry.getValue(), scale, isSelected, isDragged, mouseX, mouseY);
+			if (handled.contains(entry.getKey())) {
+				paintHandles(entry.getValue(), scale);
+			}
 		}
 		if (dragged != null && screen.boxes().containsKey(dragged.key())) {
-			paintReadout(dragged, screen.boxes().get(dragged.key()), scale, width, height);
+			HudPlacement placement = ClientHud.placement(dragged);
+			paintReadout(AnchorNames.of(placement.anchor()) + "  " + placement.x() + ", " + placement.y(),
+				screen.boxes().get(dragged.key()), scale, width, height);
 			paintHint(width, "Ctrl: sin imán · Shift: un solo eje · Flechas: 1 px");
+		} else if (resized != null && screen.boxes().containsKey(resized.key())) {
+			paintReadout(String.format(Locale.ROOT, "%.2f×", ClientHud.placement(resized).scale()),
+				screen.boxes().get(resized.key()), scale, width, height);
 		} else if (!screen.boxes().isEmpty() && !screen.dialogOpen()) {
-			paintHint(width, "Arrastra para mover · Rueda: escala · Clic derecho: ajustes");
+			paintHint(width, "Arrastra para mover · Esquinas o rueda: tamaño · Clic derecho: ajustes");
 		}
 		if (screen.boxes().isEmpty()) {
 			UiFont text = ui.font(Face.MEDIUM, 14);
@@ -74,7 +86,7 @@ final class HudEditorView {
 
 		dialogWidth = 0;
 		if (selected != null && screen.dialogOpen() && !screen.isDragging() && screen.boxes().containsKey(selected.key())) {
-			paintDialog(screen, selected, screen.boxes().get(selected.key()), width, height, mouseX, mouseY);
+			paintDialog(screen, selected, width, height, mouseX, mouseY);
 		}
 		paintToolbar(screen, width, height, mouseX, mouseY);
 		ui.end();
@@ -96,8 +108,30 @@ final class HudEditorView {
 		return ui.px(40);
 	}
 
+	/** The corner of an element's outline under a point in real pixels. */
+	Optional<HudResize.Corner> cornerAt(HudGeometry.Box box, int scale, int x, int y) {
+		int pad = ui.px(OUTLINE_PAD);
+		return HudResize.cornerAt(box.x() * scale - pad, box.y() * scale - pad, box.width() * scale + 2 * pad,
+			box.height() * scale + 2 * pad, x, y, ui.px(HANDLE_REACH));
+	}
+
+	private void paintHandles(HudGeometry.Box box, int scale) {
+		int pad = ui.px(OUTLINE_PAD);
+		int x = Math.round(box.x() * scale) - pad;
+		int y = Math.round(box.y() * scale) - pad;
+		int width = Math.round(box.width() * scale) + 2 * pad;
+		int height = Math.round(box.height() * scale) + 2 * pad;
+		int handle = ui.px(HANDLE);
+		for (HudResize.Corner corner : HudResize.Corner.values()) {
+			int handleX = (corner.isLeft() ? x : x + width) - handle / 2;
+			int handleY = (corner.isTop() ? y : y + height) - handle / 2;
+			ui.renderer().roundRect(handleX, handleY, handle, handle, ui.px(2), ui.border(), Theme.ACCENT_FOREGROUND,
+				Theme.ACCENT);
+		}
+	}
+
 	private void paintOutline(HudGeometry.Box box, int scale, boolean selected, boolean dragged, int mouseX, int mouseY) {
-		int pad = dragged ? 0 : ui.px(3);
+		int pad = dragged ? 0 : ui.px(OUTLINE_PAD);
 		int x = Math.round(box.x() * scale) - pad;
 		int y = Math.round(box.y() * scale) - pad;
 		int width = Math.round(box.width() * scale) + 2 * pad;
@@ -106,12 +140,6 @@ final class HudEditorView {
 			ui.outline(x, y, width, height, ui.border(), Theme.SNAP);
 		} else if (selected) {
 			ui.outline(x, y, width, height, ui.border() * 2, Theme.ACCENT);
-			int handle = ui.px(8);
-			for (int corner = 0; corner < 4; corner++) {
-				int hx = (corner % 2 == 0 ? x : x + width) - handle / 2;
-				int hy = (corner < 2 ? y : y + height) - handle / 2;
-				ui.renderer().roundRect(hx, hy, handle, handle, ui.px(2), ui.border(), Theme.ACCENT_FOREGROUND, Theme.ACCENT);
-			}
 		} else {
 			boolean hover = Ui.inside(mouseX, mouseY, x, y, width, height);
 			ui.outline(x, y, width, height, ui.border(), hover ? Theme.GUIDE_ACTIVE : Theme.OUTLINE);
@@ -181,10 +209,8 @@ final class HudEditorView {
 		}
 	}
 
-	/** Anchor and offset of the dragged element, under it (or above when there is no room). */
-	private void paintReadout(ModuleHudElement dragged, HudGeometry.Box box, int scale, int width, int height) {
-		HudPlacement placement = ClientHud.placement(dragged);
-		String text = AnchorNames.of(placement.anchor()) + "  " + placement.x() + ", " + placement.y();
+	/** What is changing (a position or a size), under its element, or above when there is no room. */
+	private void paintReadout(String text, HudGeometry.Box box, int scale, int width, int height) {
 		UiFont mono = ui.font(Face.MONO, 11);
 		int pillHeight = ui.px(20);
 		int pillWidth = mono.width(text) + ui.px(14);
@@ -206,98 +232,47 @@ final class HudEditorView {
 		font.drawCentered(ui.renderer(), hint, x + ui.px(10), y, pillHeight, Theme.MUTED_FOREGROUND);
 	}
 
-	private void paintDialog(HudEditorScreen screen, ModuleHudElement element, HudGeometry.Box box, int width, int height,
-			int mouseX, int mouseY) {
-		int scale = screen.guiScale();
-		int padding = ui.px(DIALOG_PADDING);
-		int gap = ui.px(DIALOG_GAP);
-		int edge = ui.px(EDGE);
-		int bottomLimit = height - ui.px(TOOLBAR_BOTTOM + TOOLBAR_HEIGHT) - gap;
-		List<Setting> settings = element.element().settings();
-		int content = ui.px(SCALE_ROW + SettingsForm.designHeight(settings)) + padding;
-		int chrome = ui.px(DIALOG_HEADER + DIALOG_FOOTER);
-		dialogWidth = Math.min(ui.px(DIALOG_WIDTH), width - 2 * edge);
-		dialogHeight = Math.min(content + chrome, bottomLimit - edge);
-
-		int boxLeft = Math.round(box.x() * scale);
-		int boxRight = Math.round((box.x() + box.width()) * scale);
-		if (boxRight + gap + dialogWidth <= width - edge) {
-			dialogX = boxRight + gap;
-		} else if (boxLeft - gap - dialogWidth >= edge) {
-			dialogX = boxLeft - gap - dialogWidth;
-		} else {
-			dialogX = (width - dialogWidth) / 2;
+	/** The element's settings, in a sheet on the side of the screen the element is not on. */
+	private void paintDialog(HudEditorScreen screen, ModuleHudElement element, int width, int height, int mouseX,
+			int mouseY) {
+		if (!element.key().equals(sheetKey)) {
+			sheetKey = element.key();
+			form.closePalette();
 		}
-		dialogY = Math.max(edge, Math.min(Math.round(box.y() * scale), bottomLimit - dialogHeight));
-		int x = dialogX;
-		int y = dialogY;
-		ui.surface(x, y, dialogWidth, dialogHeight, ui.px(10));
-		ui.onClick(x, y, dialogWidth, dialogHeight, () -> { });
+		int edge = ui.px(EDGE);
+		int bottomLimit = height - ui.px(TOOLBAR_BOTTOM + TOOLBAR_HEIGHT) - ui.px(DIALOG_GAP);
+		SettingsSheet.Header header = new SettingsSheet.Header(element.element().name(),
+			element.element().description(), null, screen::closeDialog);
+		List<SheetRow> rows = ElementSettings.rows(element);
+		dialogWidth = Math.min(ui.px(DIALOG_WIDTH), width - 2 * edge);
+		dialogHeight = Math.min(SettingsSheet.naturalHeight(ui, form, header, rows, dialogWidth), bottomLimit - edge);
+		dialogX = screen.dialogOnLeft() ? edge : width - edge - dialogWidth;
+		dialogY = edge;
 
-		int bodyTop = y + ui.px(DIALOG_HEADER);
-		int bodyHeight = dialogHeight - chrome;
-		maxDialogScroll = Math.max(0, content - bodyHeight);
-		int offset = Math.round(Math.min(screen.dialogScroll(), maxDialogScroll));
-		boolean mouseInBody = mouseY >= bodyTop && mouseY < bodyTop + bodyHeight;
-		int bodyMouseX = mouseInBody ? mouseX : -1;
-		int innerX = x + padding;
-		int innerWidth = dialogWidth - 2 * padding;
-
-		ui.renderer().clip(x, bodyTop, dialogWidth, bodyHeight);
-		int top = bodyTop - offset;
-		HudPlacement placement = ClientHud.placement(element);
-		int labelHeight = ui.px(22);
-		ui.font(Face.MEDIUM, 13).drawCentered(ui.renderer(), "Escala", innerX, top, labelHeight, Theme.FOREGROUND);
-		UiFont mono = ui.font(Face.MONO, 12);
-		String value = String.format(Locale.ROOT, "%.2f×", placement.scale());
-		mono.drawCentered(ui.renderer(), value, innerX + innerWidth - mono.width(value), top, labelHeight, Theme.MUTED_FOREGROUND);
-		float range = HudPlacement.MAX_SCALE - HudPlacement.MIN_SCALE;
-		ui.slider(innerX + ui.px(8), top + ui.px(26), innerWidth - ui.px(16), (placement.scale() - HudPlacement.MIN_SCALE) / range,
-			fraction -> screen.rescale(element, (float) (HudPlacement.MIN_SCALE + fraction * range)));
-		int divider = top + ui.px(SCALE_ROW) - ui.px(8);
-		ui.renderer().rect(innerX, divider, innerWidth, ui.border(), Theme.BORDER);
-		form.paint(ui, element.key(), settings, innerX, top + ui.px(SCALE_ROW), innerWidth, bodyMouseX, mouseY);
-		ui.renderer().unclip();
-
-		int footerTop = y + dialogHeight - ui.px(DIALOG_FOOTER);
-		ui.onClick(x, y, dialogWidth, bodyTop - y, () -> { });
-		ui.onClick(x, footerTop, dialogWidth, y + dialogHeight - footerTop, () -> { });
-
-		UiFont title = ui.font(Face.SEMIBOLD, 14);
-		title.draw(ui.renderer(), element.element().name(), innerX, y + ui.px(14), Theme.FOREGROUND);
-		ui.font(Face.REGULAR, 12).draw(ui.renderer(), "Ajustes del elemento", innerX,
-			y + ui.px(14) + title.lineHeight() + ui.px(2), Theme.MUTED_FOREGROUND);
-		int close = ui.px(28);
-		ui.iconButton(Icon.CLOSE, x + dialogWidth - ui.px(10) - close, y + ui.px(10), close, mouseX, mouseY,
-			screen::closeDialog);
-
-		ui.renderer().rect(x + ui.border(), footerTop, dialogWidth - 2 * ui.border(), ui.border(), Theme.BORDER);
-		int buttonHeight = ui.px(32);
-		int buttonY = footerTop + (ui.px(DIALOG_FOOTER) - buttonHeight) / 2;
-		int left = innerX;
-		left += ui.button("Centrar", null, left, buttonY, buttonHeight, false, true, false, mouseX, mouseY,
-			() -> screen.center(element)) + ui.px(6);
-		left += ui.button("Ocultar", null, left, buttonY, buttonHeight, false, false, false, mouseX, mouseY,
-			() -> screen.hide(element)) + ui.px(6);
-		int resetWidth = ui.buttonWidth("Restablecer", null, false);
-		ui.button("Restablecer", null, x + dialogWidth - padding - resetWidth, buttonY, buttonHeight, false, false, false,
-			mouseX, mouseY, () -> {
-				SettingsForm.reset(settings);
-				ClientHud.setPlacement(element, element.element().defaultPlacement().withVisible(true));
-			});
+		List<SettingsSheet.Action> leading = List.of(new SettingsSheet.Action("Restablecer", null, false, () -> {
+			ElementSettings.resetLook(element);
+			ClientHud.setPlacement(element, element.element().defaultPlacement().withVisible(true));
+		}));
+		List<SettingsSheet.Action> trailing = List.of(
+			new SettingsSheet.Action("Centrar", null, false, () -> screen.center(element)),
+			new SettingsSheet.Action("Ocultar", null, false, () -> screen.hide(element)));
+		maxDialogScroll = SettingsSheet.paint(ui, form, element.key(), header, rows, leading, trailing,
+			new SettingsSheet.Bounds(dialogX, dialogY, dialogWidth, dialogHeight), screen.dialogScroll(), mouseX, mouseY);
 	}
 
 	private void paintToolbar(HudEditorScreen screen, int width, int height, int mouseX, int mouseY) {
 		int inset = ui.px(6);
 		int buttonHeight = ui.px(32);
 		int gap = ui.px(4);
+		String modules = "Módulos";
 		String snap = "Imán a guías";
 		String add = "Añadir elemento";
 		String reset = "Restablecer";
 		String done = "Hecho";
 		int dividerSpace = ui.px(9);
-		int total = 2 * inset + ui.buttonWidth(snap, Icon.GUIDES, false) + ui.buttonWidth(add, Icon.PLUS, false)
-			+ ui.buttonWidth(reset, Icon.RESET, false) + ui.buttonWidth(done, null, true) + 3 * gap + dividerSpace;
+		int total = 2 * inset + ui.buttonWidth(modules, Icon.SLIDERS, false) + ui.buttonWidth(snap, Icon.GUIDES, false)
+			+ ui.buttonWidth(add, Icon.PLUS, false) + ui.buttonWidth(reset, Icon.RESET, false)
+			+ ui.buttonWidth(done, null, true) + 3 * gap + 2 * dividerSpace;
 		int toolbarHeight = buttonHeight + 2 * inset;
 		int x = (width - total) / 2;
 		int y = height - ui.px(TOOLBAR_BOTTOM) - toolbarHeight;
@@ -306,6 +281,10 @@ final class HudEditorView {
 
 		int left = x + inset;
 		int top = y + inset;
+		left += ui.button(modules, Icon.SLIDERS, left, top, buttonHeight, false, true, false, mouseX, mouseY,
+			screen::openModules);
+		ui.renderer().rect(left + ui.px(4), top + ui.px(6), ui.border(), buttonHeight - ui.px(12), Theme.BORDER);
+		left += dividerSpace;
 		left += ui.button(snap, Icon.GUIDES, left, top, buttonHeight, false, false, screen.snapping(), mouseX, mouseY,
 			screen::toggleSnapping) + gap;
 		int addX = left;

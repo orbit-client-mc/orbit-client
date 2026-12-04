@@ -1,0 +1,16 @@
+{
+	"required": false,
+	"minVersion": "0.8",
+	"package": "me.hazch.pvpclient.visual.mixin.shadow",
+	"compatibilityLevel": "JAVA_21",
+	"plugin": "me.hazch.pvpclient.visual.mixin.pack.PackMixinPlugin",
+	"client": [
+		"DefaultChunkRendererShadowMixin",
+		"EntityRendererShadowMixin",
+		"GameRendererShadowMixin",
+		"RenderSectionManagerShadowMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "pvpclient-cosmetics",
+	"version": "${version}",
+	"name": "PvPClient Cosmetics",
+	"description": "Custom cape, and icons beside the names of donors and contributors.",
+	"authors": ["hazch"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"pvpclient:module": ["me.hazch.pvpclient.cosmetics.CosmeticsModule"]
+	},
+	"mixins": ["pvpclient-cosmetics.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": "1.8.9",
+		"java": ">=21",
+		"pvpclient-core": "*",
+		"pvpclient-gui": "*",
+		"osl-lifecycle-events": "*"
+	}
+}

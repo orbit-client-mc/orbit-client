@@ -4,15 +4,26 @@ import java.util.List;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
 import me.hazch.pvpclient.core.config.Option;
+import me.hazch.pvpclient.core.hud.HudElement;
 import me.hazch.pvpclient.core.module.ClientModule;
 import me.hazch.pvpclient.core.module.Feature;
 import me.hazch.pvpclient.core.module.FeatureCategory;
+import me.hazch.pvpclient.core.module.FeatureKey;
+import me.hazch.pvpclient.core.module.Setting;
+import me.hazch.pvpclient.pvp.input.RawInput;
+import me.hazch.pvpclient.pvp.movement.MovementStatusElement;
+import me.hazch.pvpclient.pvp.movement.SneakMode;
+import me.hazch.pvpclient.pvp.movement.SprintMode;
+import me.hazch.pvpclient.pvp.movement.ToggleMovement;
+import net.minecraft.client.Minecraft;
+import net.ornithemc.osl.lifecycle.api.client.MinecraftClientEvents;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 /**
  * Vanilla bugs that hurt PvP: mouse delay (MC-67665), held-item re-equip dips and movement keys lost after
- * closing a screen (visual/input only), plus the optional hit delay removal ({@link PvpOptions}).
+ * closing a screen (visual/input only), plus the optional hit delay removal, raw input, fresher input, precise
+ * sensitivity and creative/spectator flight speed ({@link PvpOptions}).
  */
 public final class PvpModule implements ClientModule {
 
@@ -30,13 +41,49 @@ public final class PvpModule implements ClientModule {
 
 	@Override
 	public List<Feature> features() {
-		return List.of(Feature.toggle("removeHitDelay", "Quitar retraso de golpe",
-			"Sin la espera de 1.8 después de un golpe al aire.", FeatureCategory.PVP, PvpOptions.REMOVE_HIT_DELAY));
+		return List.of(
+			Feature.toggle("removeHitDelay", "Quitar retraso de golpe",
+				"Sin la espera de 1.8 después de un golpe al aire.", FeatureCategory.PVP, PvpOptions.REMOVE_HIT_DELAY),
+			Feature.toggle("rawInput", "Raw input",
+				"El ratón se mueve sin la aceleración ni la velocidad de puntero del sistema.", FeatureCategory.PVP,
+				PvpOptions.RAW_INPUT),
+			Feature.toggle("freshInput", "Menos input lag",
+				"Lee ratón y teclado justo antes de cada tick y de girar la cámara.", FeatureCategory.PVP,
+				PvpOptions.FRESH_INPUT)
+				.withSettings(Setting.of(PvpOptions.FLUSH_FRAMES, "Sin frames en cola (menos FPS)")),
+			Feature.toggle("preciseSensitivity", "Sensibilidad precisa",
+				"Sensibilidad exacta en % y velocidad vertical aparte.", FeatureCategory.PVP,
+				PvpOptions.PRECISE_SENSITIVITY)
+				.withSettings(
+					Setting.of(PvpOptions.SENSITIVITY, "Sensibilidad", "%"),
+					Setting.of(PvpOptions.VERTICAL_SENSITIVITY, "Eje vertical", "%")),
+			Feature.toggle("movementModes", "Sprint y agachado",
+				"Para cada tecla: normal, toggle con una pulsación o sprint siempre.",
+				FeatureCategory.PVP, PvpOptions.MOVEMENT_MODES)
+				.withSettings(
+					Setting.of(PvpOptions.SPRINT_MODE, "Sprint", SprintMode::label),
+					Setting.of(PvpOptions.SNEAK_MODE, "Agachado", SneakMode::label))
+				.withKeys(
+					new FeatureKey("Tecla de sprint", () -> Minecraft.getInstance().options.sprintKey, true),
+					new FeatureKey("Tecla de agacharse", () -> Minecraft.getInstance().options.sneakKey, true)),
+			Feature.toggle("flySpeed", "Velocidad de vuelo",
+				"Vuela más rápido o más lento en creativo y espectador.", FeatureCategory.PVP, PvpOptions.FLY_SPEED)
+				.withSettings(Setting.of(PvpOptions.FLY_SPEED_PERCENT, "Velocidad", "%"))
+				.markedAsAdvantage());
+	}
+
+	@Override
+	public List<HudElement> hudElements() {
+		return List.of(new MovementStatusElement());
 	}
 
 	@Override
 	public void initialize() {
-		LOGGER.info("PvP fixes active: mouse-delay, reequip, key-resync, removeHitDelay={}",
-			ClientConfig.get(PvpOptions.REMOVE_HIT_DELAY));
+		ToggleMovement.carryOverOldToggles();
+		MinecraftClientEvents.TICK_END.register(minecraft -> RawInput.tick());
+		MinecraftClientEvents.TICK_END.register(ToggleMovement::tickWorld);
+		LOGGER.info("PvP fixes active: mouse-delay, reequip, key-resync, removeHitDelay={}, rawInput={}, freshInput={}",
+			ClientConfig.get(PvpOptions.REMOVE_HIT_DELAY), ClientConfig.get(PvpOptions.RAW_INPUT),
+			ClientConfig.get(PvpOptions.FRESH_INPUT));
 	}
 }

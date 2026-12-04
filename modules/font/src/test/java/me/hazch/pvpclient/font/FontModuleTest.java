@@ -1,0 +1,33 @@
+package me.hazch.pvpclient.font;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.awt.Font;
+import java.awt.FontFormatException;
+import java.io.IOException;
+
+import me.hazch.pvpclient.core.module.Setting;
+import me.hazch.pvpclient.gui.render.UiFonts;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+class FontModuleTest {
+
+	@Test
+	void theModuleDeclaresOneCardWithItsOptions() {
+		assertThat(new FontModule().features()).singleElement().satisfies(feature -> {
+			assertThat(feature.id()).isEqualTo("customFont");
+			assertThat(feature.settings()).extracting(Setting::option)
+				.allSatisfy(option -> assertThat(FontOptions.ALL).contains(option));
+		});
+	}
+
+	@ParameterizedTest
+	@EnumSource(value = FontFace.class, names = "FILE", mode = EnumSource.Mode.EXCLUDE)
+	void everyBundledFaceCanBeLoaded(FontFace face) throws IOException, FontFormatException {
+		Font font = UiFonts.load(face.bundled());
+
+		assertThat(font.canDisplay('ñ')).isTrue();
+	}
+}

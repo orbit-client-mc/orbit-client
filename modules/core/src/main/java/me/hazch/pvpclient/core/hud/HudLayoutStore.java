@@ -60,19 +60,48 @@ public final class HudLayoutStore {
 				file, schema, SCHEMA);
 			return new HudLayoutStore(file, logger, Map.of(), true);
 		}
-		Map<String, HudPlacement> placements = new HashMap<>();
 		JsonElement elements = root.get(ELEMENTS_KEY);
-		if (elements != null && elements.isJsonObject()) {
-			for (Map.Entry<String, JsonElement> entry : elements.getAsJsonObject().entrySet()) {
-				Optional<HudPlacement> placement = decode(entry.getValue());
-				if (placement.isPresent()) {
-					placements.put(entry.getKey(), placement.get());
-				} else {
-					logger.warn("Invalid HUD placement for {} in {}; using its default", entry.getKey(), file);
-				}
+		Map<String, HudPlacement> placements = elements != null && elements.isJsonObject()
+			? decodeAll(elements.getAsJsonObject(), file, logger)
+			: Map.of();
+		return new HudLayoutStore(file, logger, placements, false);
+	}
+
+	private static Map<String, HudPlacement> decodeAll(JsonObject elements, Path file, Logger logger) {
+		Map<String, HudPlacement> placements = new HashMap<>();
+		for (Map.Entry<String, JsonElement> entry : elements.entrySet()) {
+			Optional<HudPlacement> placement = decode(entry.getValue());
+			if (placement.isPresent()) {
+				placements.put(entry.getKey(), placement.get());
+			} else {
+				logger.warn("Invalid HUD placement for {} in {}; using its default", entry.getKey(), file);
 			}
 		}
-		return new HudLayoutStore(file, logger, placements, false);
+		return placements;
+	}
+
+	/** True when the file was written by a newer schema, so no change here is kept. */
+	public boolean isReadOnly() {
+		return readOnly;
+	}
+
+	/** The changed placements by element key, as they are saved. The copy is the caller's. */
+	public JsonObject snapshot() {
+		JsonObject elements = new JsonObject();
+		placements.entrySet().stream()
+			.sorted(Map.Entry.comparingByKey())
+			.forEach(entry -> elements.add(entry.getKey(), encode(entry.getValue())));
+		return elements;
+	}
+
+	/**
+	 * Replaces the whole layout with a {@link #snapshot} and saves it; invalid entries are dropped.
+	 *
+	 * @return whether it reached the file; the new layout holds in memory either way
+	 */
+	public synchronized boolean replaceAll(JsonObject elements) {
+		placements = Map.copyOf(decodeAll(Objects.requireNonNull(elements, "elements"), file, logger));
+		return save();
 	}
 
 	/** The stored placement, or {@code defaults} when the player never changed it. */
@@ -94,21 +123,20 @@ public final class HudLayoutStore {
 		placements = Map.of();
 	}
 
-	public synchronized void save() {
+	/** @return whether the file was written */
+	public synchronized boolean save() {
 		if (readOnly) {
-			return;
+			return false;
 		}
 		JsonObject root = new JsonObject();
 		root.addProperty(SCHEMA_KEY, SCHEMA);
-		JsonObject elements = new JsonObject();
-		placements.entrySet().stream()
-			.sorted(Map.Entry.comparingByKey())
-			.forEach(entry -> elements.add(entry.getKey(), encode(entry.getValue())));
-		root.add(ELEMENTS_KEY, elements);
+		root.add(ELEMENTS_KEY, snapshot());
 		try {
 			JsonFiles.writeAtomically(file, GSON.toJson(root));
+			return true;
 		} catch (IOException e) {
 			logger.error("Could not save {}", file, e);
+			return false;
 		}
 	}
 

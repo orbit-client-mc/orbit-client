@@ -1,5 +1,6 @@
 package me.hazch.pvpclient.core.config;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -20,6 +21,12 @@ public final class ClientConfig {
 	public static <T> T get(Option<T> option) {
 		ConfigStore current = store;
 		return current == null ? option.defaultValue() : current.get(option);
+	}
+
+	/** The options forced for this run by {@code -Dpvpclient.opt.*}, as {@code path=value}; none before the store is installed. */
+	public static List<String> sessionOverrides() {
+		ConfigStore current = store;
+		return current == null ? List.of() : current.sessionOverrides();
 	}
 
 	public static <T> void set(Option<T> option, T value) {

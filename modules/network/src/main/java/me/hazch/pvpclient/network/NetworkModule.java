@@ -8,8 +8,10 @@ import me.hazch.pvpclient.core.hud.HudElement;
 import me.hazch.pvpclient.core.module.ClientModule;
 import me.hazch.pvpclient.core.module.Feature;
 import me.hazch.pvpclient.core.module.FeatureCategory;
+import me.hazch.pvpclient.core.module.FeatureKey;
 import me.hazch.pvpclient.network.diag.NetOverlay;
 import me.hazch.pvpclient.network.diag.NetworkControls;
+import me.hazch.pvpclient.network.diag.PingElement;
 import me.hazch.pvpclient.network.srv.JndiSrvLookup;
 import me.hazch.pvpclient.network.srv.ServerAddressResolver;
 import org.apache.logging.log4j.LogManager;
@@ -41,12 +43,15 @@ public final class NetworkModule implements ClientModule {
 		return List.of(
 			Feature.toggle("reducedInterpolation", "Interpolación adaptativa",
 				"Rivales con 1–2 ticks de retraso en lugar de 3, según tu conexión.",
-				FeatureCategory.NETWORK, NetworkOptions.REDUCED_INTERPOLATION).markedAsAdvantage());
+				FeatureCategory.NETWORK, NetworkOptions.REDUCED_INTERPOLATION).markedAsAdvantage(),
+			Feature.key("diagnosticsKey", "Tecla de diagnóstico", "Muestra u oculta el panel de diagnóstico de red.",
+				FeatureCategory.NETWORK, NetworkControls::keyName)
+				.withKeys(new FeatureKey("Mostrar u ocultar", NetworkControls::binding)));
 	}
 
 	@Override
 	public List<HudElement> hudElements() {
-		return List.of(new NetOverlay());
+		return List.of(new NetOverlay(), new PingElement());
 	}
 
 	@Override

@@ -4,10 +4,15 @@
 	"package": "me.hazch.pvpclient.pvp.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"GameRendererMixin",
+		"InventoryMenuScreenMixin",
 		"ItemInHandRendererMixin",
 		"KeyBindingAccessor",
+		"KeyboardInputMixin",
 		"LivingEntityMixin",
-		"MinecraftMixin"
+		"LocalClientPlayerEntityMixin",
+		"MinecraftMixin",
+		"PlayerEntityMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

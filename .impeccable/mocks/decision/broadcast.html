@@ -1,0 +1,49 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Transmisión final</title>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira+Semi+Condensed:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1440px;height:900px;overflow:hidden;background:#0C0F1A;color:#F2EFE8;font:400 16px/1.3 'Saira Semi Condensed',sans-serif}
+.app{display:grid;grid-template-columns:256px 1fr;height:900px}
+.rail{background:#121729;padding:28px 0;display:flex;flex-direction:column}
+.brand{font:800 34px 'Saira Condensed';letter-spacing:.04em;padding:0 28px 30px;text-transform:uppercase}
+.rail a{display:block;padding:15px 28px;font:600 22px 'Saira Condensed';letter-spacing:.1em;text-transform:uppercase;color:#9AA3C7;border-left:6px solid var(--h)}
+.rail a.on{background:#FF4F2B;color:#0C0F1A;clip-path:polygon(0 0,100% 0,calc(100% - 22px) 100%,0 100%)}
+.strap{margin-top:auto;display:flex;margin:auto 0 0 0}
+.strap i{width:10px;background:#1F5BFF;display:block}
+.strap div{background:#1b2140;padding:12px 18px;flex:1;font:800 22px 'Saira Condensed';letter-spacing:.04em}
+.strap small{display:block;font:400 12px 'Saira Semi Condensed';letter-spacing:.1em;color:#9AA3C7;text-transform:uppercase}
+main{padding:30px 40px}
+.top{display:flex;justify-content:space-between;font:600 14px 'Saira Semi Condensed';letter-spacing:.18em;text-transform:uppercase;color:#9AA3C7}
+.top b{color:#FF4F2B}
+.score{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
+.t{background:#151B31;height:240px;padding:20px 22px;clip-path:polygon(0 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%);display:flex;flex-direction:column;justify-content:space-between}
+.t.hot{background:#FF4F2B;color:#0C0F1A}
+.t span{font:600 14px 'Saira Semi Condensed';letter-spacing:.16em;text-transform:uppercase;opacity:.8}
+.t b{font:800 150px/.8 'Saira Condensed';letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.t b small{font-size:44px;letter-spacing:.02em;margin-left:6px}
+.play{margin-top:16px;height:132px;background:#F2EFE8;color:#0C0F1A;clip-path:polygon(0 0,100% 0,calc(100% - 40px) 100%,0 100%);display:flex;align-items:center;justify-content:space-between;padding:0 64px 0 36px}
+.play h1{font:800 112px/1 'Saira Condensed';letter-spacing:.03em}
+.play p{font:600 18px 'Saira Semi Condensed';letter-spacing:.1em;text-transform:uppercase;text-align:right;line-height:1.6}
+.res{margin-top:22px}
+.res h2{font:600 14px 'Saira Semi Condensed';letter-spacing:.18em;text-transform:uppercase;color:#9AA3C7;margin-bottom:8px;display:flex;justify-content:space-between}
+.r{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;align-items:center;height:48px;padding:0 20px;margin-bottom:4px;background:#121729;font-size:19px;font-variant-numeric:tabular-nums}
+.r.sel{outline:3px solid #FF4F2B;outline-offset:2px;background:#1b2140}
+.r b{font:800 22px 'Saira Condensed';letter-spacing:.06em;text-transform:uppercase}
+.r span:not(:first-child){text-align:right}
+</style></head><body><div class="app">
+<aside class="rail"><div class="brand">PvPClient</div>
+<a class="on" style="--h:#FF4F2B">Jugar</a><a style="--h:#1F5BFF">Módulos</a><a style="--h:#F2EFE8">Servidores</a><a style="--h:#9AA3C7">Novedades</a><a style="--h:#9AA3C7">Ajustes</a>
+<div class="strap"><i></i><div>enzotest123<small>Cuenta Microsoft</small></div></div></aside>
+<main>
+<div class="top"><span>PvPClient 0.1.0 · Minecraft 1.8.9</span><span><b>●</b> Listo para salir</span></div>
+<section class="score">
+<div class="t hot"><span>Memoria</span><b>3<small>GB</small></b></div>
+<div class="t"><span>Ping · Hub</span><b>24<small>ms</small></b></div>
+<div class="t"><span>Módulos</span><b>9<small>/ 9</small></b></div>
+<div class="t"><span>Último arranque</span><b>5,4<small>s</small></b></div></section>
+<a class="play"><h1>JUGAR</h1><p>Java 21.0.5 · ZGC gen<br>Fabric Loader 0.20.1</p></a>
+<section class="res"><h2><span>Servidores · datos de ejemplo</span><span>Seleccionado: Hub</span></h2>
+<div class="r sel"><b>Hub</b><span>412</span><span>24 ms</span><span>En línea</span></div>
+<div class="r"><b>Kit</b><span>188</span><span>38 ms</span><span>En línea</span></div>
+<div class="r"><b>UHC</b><span>96</span><span>41 ms</span><span>En línea</span></div></section>
+</main></div></body></html>

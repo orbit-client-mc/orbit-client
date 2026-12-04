@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "pvpclient-tab",
+	"version": "${version}",
+	"name": "PvPClient Tab",
+	"description": "Configurable player list.",
+	"authors": ["hazch"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"pvpclient:module": ["me.hazch.pvpclient.tab.TabModule"]
+	},
+	"mixins": ["pvpclient-tab.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": "1.8.9",
+		"java": ">=21",
+		"pvpclient-core": "*"
+	}
+}

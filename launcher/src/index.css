@@ -1,0 +1,256 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+/*
+ * Single dark theme. Every value mirrors the in-game GUI (modules/gui/.../render/Theme.java),
+ * the shadcn zinc dark palette, so the launcher and the client read as one product.
+ */
+:root {
+  color-scheme: dark;
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #0c0c0e;
+  --card-foreground: #fafafa;
+  --popover: #0c0c0e;
+  --popover-foreground: #fafafa;
+  --primary: #fafafa;
+  --primary-foreground: #09090b;
+  --secondary: #27272a;
+  --secondary-foreground: #d4d4d8;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+  --accent: #18181b;
+  --accent-foreground: #fafafa;
+  --destructive: #f87171;
+  --border: #27272a;
+  --input: #3f3f46;
+  --ring: #a1a1aa;
+  --warning: #fbbf24;
+  --warning-border: #78350f;
+  --success: #4ade80;
+  --radius: 0.625rem;
+  /* Shared with the title bar, whose left part continues the sidebar's edge. */
+  --sidebar-width: 232px;
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-warning: var(--warning);
+  --color-warning-border: var(--warning-border);
+  --color-success: var(--success);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    overflow: hidden;
+  }
+}
+
+/*
+ * A project's long description: the author's Markdown and HTML, already filtered. Its pictures keep
+ * their own size but never overflow, and what is wider than the column scrolls on its own.
+ */
+.description {
+  padding-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--secondary-foreground);
+  overflow-wrap: anywhere;
+}
+
+.description :where(h1, h2, h3, h4, h5, h6) {
+  margin: 1.4em 0 0.5em;
+  color: var(--foreground);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.description h1 {
+  font-size: 1.35rem;
+}
+
+.description h2 {
+  font-size: 1.15rem;
+}
+
+.description h3 {
+  font-size: 1rem;
+}
+
+.description :where(p, ul, ol, pre, blockquote, table, details) {
+  margin: 0.65em 0;
+}
+
+.description ul {
+  list-style: disc;
+  padding-left: 1.35rem;
+}
+
+.description ol {
+  list-style: decimal;
+  padding-left: 1.35rem;
+}
+
+.description img {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  vertical-align: middle;
+}
+
+.description :where(strong, b) {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.description :where(code, kbd) {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.8125rem;
+  background: var(--muted);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}
+
+.description pre {
+  background: var(--muted);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  overflow-x: auto;
+}
+
+.description pre code {
+  padding: 0;
+  overflow-wrap: normal;
+}
+
+.description blockquote {
+  border-left: 2px solid var(--input);
+  padding-left: 0.9rem;
+  color: var(--muted-foreground);
+}
+
+.description table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.description :where(th, td) {
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.65rem;
+  text-align: left;
+}
+
+.description hr {
+  margin: 1.2em 0;
+  border-top: 1px solid var(--border);
+}
+
+.description summary {
+  cursor: pointer;
+  color: var(--foreground);
+}
+
+.description .md-link {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Not openable from the launcher: the address shows on hover. */
+.description .md-outside-link {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.description .md-outside-image {
+  display: inline-block;
+  border: 1px dashed var(--input);
+  border-radius: var(--radius-sm);
+  padding: 0.1rem 0.5rem;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+/* Browser surfaces the design must own: selection, scrollbars, numerals. */
+::selection {
+  background: color-mix(in srgb, var(--foreground) 85%, transparent);
+  color: var(--background);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--input) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--input);
+  border-radius: 999px;
+  border: 3px solid var(--background);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+}
+
+kbd,
+dd,
+[data-tabular] {
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * `keeps-motion` opts one element out: the home mark keeps turning with Windows' animation effects off, which
+ * the user has off and still asked to see it move.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.keeps-motion),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

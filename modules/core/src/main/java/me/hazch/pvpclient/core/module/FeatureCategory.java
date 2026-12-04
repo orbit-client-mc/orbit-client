@@ -4,6 +4,7 @@ package me.hazch.pvpclient.core.module;
 public enum FeatureCategory {
 	PERFORMANCE,
 	PVP,
+	VISUAL,
 	HUD,
 	NETWORK,
 	OTHER

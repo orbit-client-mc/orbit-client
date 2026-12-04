@@ -58,5 +58,7 @@ class HudElementLogicTest {
 	void facingNamesTheAxis() {
 		assertThat(Facing.label("NORTH")).isEqualTo("Norte (-Z)");
 		assertThat(Facing.label("EAST")).isEqualTo("Este (+X)");
+		assertThat(Facing.name("EAST")).isEqualTo("Este");
+		assertThat(Facing.name("NORTH")).isEqualTo("Norte");
 	}
 }

@@ -1,0 +1,776 @@
+//! Ties the pieces together: what is needed to launch, whether it is there, and the launch itself.
+//!
+//! The order of a launch is chosen so a failure costs as little as possible: arguments are checked
+//! before anything changes, the files are found before the network is asked for a session, and the
+//! session is fetched last so its token is as fresh as possible when the game starts.
+
+use std::collections::HashMap;
+use std::future::Future;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+
+use serde::Serialize;
+use tokio::sync::oneshot;
+
+use crate::auth::{AuthError, MinecraftSession};
+use crate::game::mojang::install::InstallLock;
+use crate::modrinth::{Modrinth, ModrinthEndpoints};
+
+use super::GameError;
+use super::catalog::{self, GameVersions};
+use super::command::{self, LaunchCommand, LaunchInputs};
+use super::fabric::mods::{self, Identity};
+use super::fabric::pack::{FabricPack, PackMod};
+use super::fabric::profile::FabricEndpoints;
+use super::instance::Instance;
+use super::java::{self, JavaRuntime, JavaSearch};
+use super::jvm_args::{self, JvmSettings};
+use super::log::LogLine;
+use super::modpack::record::RecordError;
+use super::mojang::command::{self as vanilla_command, FabricLaunch, VanillaInputs};
+use super::mojang::fetch::Endpoints;
+use super::mojang::install::Installer;
+use super::mojang::natives;
+use super::project::{self, ProjectJar};
+use super::sandbox::Isolation;
+use super::sources::{self, GameFiles, LocalLayout};
+use super::supervisor::{EventSink, GameStatus, Reservation, Supervisor, SupervisorConfig};
+use super::target::{LaunchTarget, PlayTarget};
+
+/// What a launch would find right now, for the screen that shows it before the player presses Play.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Readiness {
+    pub target: PlayTarget,
+    /// The Minecraft version this choice downloads; `None` for the local client build and for a
+    /// modpack that is not there.
+    pub minecraft: Option<String>,
+    /// The major version this choice runs on; 0 for a modpack that is not there.
+    pub java_major: u32,
+    /// Whether a vanilla version is already downloaded; `None` for the local client build.
+    pub installed: Option<bool>,
+    pub java: Option<JavaRuntime>,
+    pub jar: Option<ProjectJar>,
+    /// Everything that would stop a launch; empty when it would go ahead.
+    pub problems: Vec<GameError>,
+    pub instance_dir: String,
+}
+
+/// Why the game folder cannot be changed right now.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FolderBusy {
+    GameRunning,
+    AlreadyChanging,
+}
+
+mod choice;
+mod contain;
+mod mod_ops;
+mod pack_ops;
+
+pub use pack_ops::{PackInstalled, PackSummary};
+
+use choice::{Downloaded, Loader, all_have_their_size, library_downloads};
+
+/// Lowers the flag when dropped, also if the work panics.
+struct Changing<'a>(&'a AtomicBool);
+
+impl Drop for Changing<'_> {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::SeqCst);
+    }
+}
+
+/// Where downloaded versions go: `shared/` and one folder per target under the launcher's data folder.
+struct Vanilla {
+    data_dir: PathBuf,
+    installer: Installer,
+}
+
+struct Resolved {
+    java: JavaRuntime,
+    jar: ProjectJar,
+    files: GameFiles,
+}
+
+pub struct GameService {
+    supervisor: Supervisor,
+    instance: Instance,
+    layout: LocalLayout,
+    search: JavaSearch,
+    java: Mutex<HashMap<u32, JavaRuntime>>,
+    changing_folder: AtomicBool,
+    vanilla: Option<Vanilla>,
+    fabric: FabricPack,
+    fabric_endpoints: FabricEndpoints,
+    modrinth: Modrinth,
+    /// Present from the start of a vanilla launch until its process is spawned. Whoever takes it
+    /// decides: `stop` cancels the launch, the launch goes ahead.
+    cancel_install: Mutex<Option<oneshot::Sender<()>>>,
+    installing_pack: pack_ops::InstallSlot,
+}
+
+impl GameService {
+    pub fn new(
+        sink: Arc<dyn EventSink>,
+        instance: Instance,
+        layout: LocalLayout,
+        search: JavaSearch,
+    ) -> Self {
+        Self::with_config(sink, instance, layout, search, SupervisorConfig::default())
+    }
+
+    pub fn with_config(
+        sink: Arc<dyn EventSink>,
+        instance: Instance,
+        layout: LocalLayout,
+        search: JavaSearch,
+        config: SupervisorConfig,
+    ) -> Self {
+        Self {
+            supervisor: Supervisor::with_config(sink, config),
+            instance,
+            layout,
+            search,
+            java: Mutex::new(HashMap::new()),
+            changing_folder: AtomicBool::new(false),
+            vanilla: None,
+            fabric: FabricPack::for_26_1_2(),
+            fabric_endpoints: FabricEndpoints::production(),
+            modrinth: Modrinth::new(ModrinthEndpoints::production()),
+            cancel_install: Mutex::new(None),
+            installing_pack: Mutex::new(None),
+        }
+    }
+
+    /// Lets the service install and start vanilla versions under `data_dir`.
+    pub fn with_vanilla(mut self, data_dir: PathBuf, endpoints: Endpoints) -> Self {
+        let installer = Installer::new(data_dir.join("shared"), endpoints);
+        self.vanilla = Some(Vanilla {
+            data_dir,
+            installer,
+        });
+        self
+    }
+
+    /// Replaces the pinned Fabric files; tests point them at a local server.
+    pub fn with_fabric_pack(mut self, pack: FabricPack) -> Self {
+        self.fabric = pack;
+        self
+    }
+
+    /// Points the loader profiles of modpacks somewhere else; tests use a local server.
+    pub fn with_fabric_endpoints(mut self, endpoints: FabricEndpoints) -> Self {
+        self.fabric_endpoints = endpoints;
+        self
+    }
+
+    /// Points the mod search and downloads somewhere else; tests use a local server.
+    pub fn with_modrinth(mut self, endpoints: ModrinthEndpoints) -> Self {
+        self.modrinth = Modrinth::new(endpoints);
+        self
+    }
+
+    /// The mods the launcher itself puts in the target's folder.
+    fn base_mods(&self, target: LaunchTarget) -> Vec<PackMod> {
+        match target {
+            LaunchTarget::Orbit2612 => self.fabric.mods.clone(),
+            _ => Vec::new(),
+        }
+    }
+
+    /// Whether `minecraft`'s Fabric is the one the launcher ships pinned. The others are asked
+    /// from Fabric and kept in `shared/`.
+    fn has_pinned_loader(&self, minecraft: &str) -> bool {
+        self.fabric.minecraft == minecraft
+    }
+
+    /// The loader of a fixed Fabric target. The caller holds the install lock.
+    async fn fixed_loader(
+        &self,
+        lock: &InstallLock,
+        vanilla: &Vanilla,
+        minecraft: &str,
+    ) -> Result<Loader, GameError> {
+        if !self.has_pinned_loader(minecraft) {
+            return self
+                .loader_for(lock, vanilla, minecraft, &self.fabric.loader)
+                .await;
+        }
+        Ok(Loader {
+            libraries: library_downloads(&self.fabric.libraries, &vanilla.data_dir.join("shared"))?,
+            main_class: self.fabric.main_class.clone(),
+            jvm_args: self.fabric.jvm_args.clone(),
+        })
+    }
+
+    /// Whether everything the target needs is already downloaded. Cheap: nothing is hashed.
+    fn is_installed(&self, target: LaunchTarget, version: &str) -> bool {
+        let Some(vanilla) = &self.vanilla else {
+            return false;
+        };
+        if !vanilla.installer.is_installed(version) {
+            return false;
+        }
+        if target.fabric_mode().is_none() {
+            return true;
+        }
+        let has_loader = if self.has_pinned_loader(version) {
+            library_downloads(&self.fabric.libraries, &vanilla.data_dir.join("shared"))
+                .is_ok_and(|libraries| all_have_their_size(&libraries))
+        } else {
+            self.is_loader_installed(vanilla, version, &self.fabric.loader)
+        };
+        has_loader
+            && mods::in_place(
+                &target.instance_dir(&vanilla.data_dir),
+                &self.base_mods(target),
+            )
+    }
+
+    /// The versions the window offers.
+    pub async fn game_versions(&self) -> GameVersions {
+        match &self.vanilla {
+            Some(vanilla) => {
+                catalog::load(
+                    &vanilla.data_dir.join("shared"),
+                    vanilla.installer.endpoints(),
+                    &self.fabric_endpoints,
+                )
+                .await
+            }
+            None => GameVersions::fallback(),
+        }
+    }
+
+    pub fn status(&self) -> GameStatus {
+        self.supervisor.status()
+    }
+
+    pub fn logs(&self) -> Vec<LogLine> {
+        self.supervisor.logs()
+    }
+
+    /// Cancels a launch that has not spawned the game yet, otherwise stops the game.
+    pub fn stop(&self) -> bool {
+        let cancel = self.pending_cancel().take();
+        if let Some(cancel) = cancel {
+            // Nobody listening means the download just ended; the launch still sees it was taken.
+            let _ = cancel.send(());
+            return true;
+        }
+        self.supervisor.stop()
+    }
+
+    fn pending_cancel(&self) -> MutexGuard<'_, Option<oneshot::Sender<()>>> {
+        self.cancel_install
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn check_folder_is_free(&self) -> Result<(), GameError> {
+        if self.changing_folder.load(Ordering::SeqCst) {
+            return Err(GameError::ImportInProgress);
+        }
+        Ok(())
+    }
+
+    pub fn game_dir(&self) -> &Path {
+        self.instance.dir()
+    }
+
+    /// Runs `work` on the game folder while no game can be using it: refused while one is starting
+    /// or running, and no launch starts until it returns. It blocks, so call it off the async
+    /// threads.
+    pub fn change_folder<T>(&self, work: impl FnOnce(&Path) -> T) -> Result<T, FolderBusy> {
+        if self.changing_folder.swap(true, Ordering::SeqCst) {
+            return Err(FolderBusy::AlreadyChanging);
+        }
+        let _changing = Changing(&self.changing_folder);
+        // The flag goes up before the status is read, and a launch does the opposite, so at least
+        // one of the two sees the other.
+        if matches!(
+            self.supervisor.status(),
+            GameStatus::Starting | GameStatus::Running { .. }
+        ) {
+            return Err(FolderBusy::GameRunning);
+        }
+        Ok(work(self.instance.dir()))
+    }
+
+    /// The Java of this major found last time while it is still on disk, otherwise a new search (it
+    /// runs `java -version` on each candidate, so call it off the async threads).
+    fn java(&self, major: u32) -> Option<JavaRuntime> {
+        let mut cached = self.java.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(runtime) = cached.get(&major)
+            && runtime.path.is_file()
+        {
+            return Some(runtime.clone());
+        }
+        let found = std::iter::once(major)
+            .chain(Some(java::to_install(major)).filter(|other| *other != major))
+            .find_map(|major| java::find_major(&self.search, major, java::probe))?;
+        cached.insert(major, found.clone());
+        Some(found)
+    }
+
+    fn libs_dir(&self) -> PathBuf {
+        self.layout.project_root.join("build").join("libs")
+    }
+
+    fn require_java(&self, major: u32) -> Result<JavaRuntime, GameError> {
+        self.java(major).ok_or(GameError::JavaNotFound {
+            major: java::to_install(major),
+        })
+    }
+
+    fn vanilla(&self) -> Result<&Vanilla, GameError> {
+        self.vanilla.as_ref().ok_or_else(|| GameError::Instance {
+            message: "vanilla versions are not set up".to_owned(),
+        })
+    }
+
+    fn resolve(&self) -> Result<Resolved, GameError> {
+        let java = self.require_java(java::REQUIRED_MAJOR)?;
+        let jar = project::locate_jar(&self.layout.project_root).ok_or_else(|| {
+            GameError::ProjectJarMissing {
+                libs_dir: self.libs_dir().to_string_lossy().into_owned(),
+            }
+        })?;
+        let files = sources::resolve(&self.layout)?;
+        Ok(Resolved { java, jar, files })
+    }
+
+    /// Checks every requirement of the 1.8.9 client without launching it.
+    pub async fn readiness(self: &Arc<Self>) -> Readiness {
+        self.readiness_for(LaunchTarget::Orbit189).await
+    }
+
+    /// Checks every requirement without launching, collecting all the problems at once. A downloaded
+    /// version that is not downloaded yet is not a problem: pressing Play downloads it.
+    pub async fn readiness_for(self: &Arc<Self>, target: impl Into<PlayTarget>) -> Readiness {
+        match target.into() {
+            PlayTarget::Fixed(target) => self.fixed_readiness(target).await,
+            PlayTarget::Pack(pack) => self.pack_readiness(pack).await,
+        }
+    }
+
+    async fn fixed_readiness(self: &Arc<Self>, target: LaunchTarget) -> Readiness {
+        let this = Arc::clone(self);
+        let checked = tokio::task::spawn_blocking(move || {
+            let major = target.java_major();
+            let java = this.java(major);
+            let mut problems = Vec::new();
+            if java.is_none() {
+                problems.push(GameError::JavaNotFound {
+                    major: java::to_install(major),
+                });
+            }
+            if target.downloaded_version().is_some() {
+                return (java, None, problems);
+            }
+            let jar = project::locate_jar(&this.layout.project_root);
+            if jar.is_none() {
+                problems.push(GameError::ProjectJarMissing {
+                    libs_dir: this.libs_dir().to_string_lossy().into_owned(),
+                });
+            }
+            if let Err(error) = sources::resolve(&this.layout) {
+                problems.push(error.into());
+            }
+            (java, jar, problems)
+        })
+        .await;
+        let (java, jar, problems) = checked.unwrap_or_else(|error| {
+            let problem = GameError::Instance {
+                message: error.to_string(),
+            };
+            (None, None, vec![problem])
+        });
+        let installed = target
+            .downloaded_version()
+            .map(|version| self.is_installed(target, &version));
+        let instance_dir = match &self.vanilla {
+            Some(vanilla) if target.downloaded_version().is_some() => {
+                target.instance_dir(&vanilla.data_dir)
+            }
+            _ => self.instance.dir().to_owned(),
+        };
+        Readiness {
+            target: target.into(),
+            minecraft: target.downloaded_version(),
+            java_major: target.java_major(),
+            installed,
+            java,
+            jar,
+            problems,
+            instance_dir: instance_dir.to_string_lossy().into_owned(),
+        }
+    }
+
+    /// Starts the 1.8.9 client; see [`GameService::launch_target`].
+    pub async fn launch<F, Fut>(
+        self: &Arc<Self>,
+        jvm: JvmSettings,
+        fetch_session: F,
+    ) -> Result<(), GameError>
+    where
+        F: FnOnce() -> Fut,
+        Fut: Future<Output = Result<MinecraftSession, AuthError>>,
+    {
+        self.launch_target(LaunchTarget::Orbit189, jvm, fetch_session)
+            .await
+    }
+
+    /// Starts the game, downloading a vanilla version first if it is not all there.
+    /// `fetch_session` is called once everything else is ready and gives the account's session; its
+    /// token goes to the process and nowhere else.
+    pub async fn launch_target<F, Fut>(
+        self: &Arc<Self>,
+        target: impl Into<PlayTarget>,
+        jvm: JvmSettings,
+        fetch_session: F,
+    ) -> Result<(), GameError>
+    where
+        F: FnOnce() -> Fut,
+        Fut: Future<Output = Result<MinecraftSession, AuthError>>,
+    {
+        self.launch_target_with(target, jvm, Isolation::Off, fetch_session)
+            .await
+    }
+
+    /// [`Self::launch_target`], isolated as `isolation` says. Only downloaded versions and modpacks
+    /// are isolated: the local 1.8.9 build reads the Gradle caches in the player's home folder.
+    pub async fn launch_target_with<F, Fut>(
+        self: &Arc<Self>,
+        target: impl Into<PlayTarget>,
+        jvm: JvmSettings,
+        isolation: Isolation,
+        fetch_session: F,
+    ) -> Result<(), GameError>
+    where
+        F: FnOnce() -> Fut,
+        Fut: Future<Output = Result<MinecraftSession, AuthError>>,
+    {
+        let jvm_args = jvm_args::compose(&jvm)?;
+        // A modpack that is not there is found out before `begin`, which clears the last run's
+        // output.
+        let downloaded = match target.into() {
+            PlayTarget::Fixed(target) => target
+                .downloaded_version()
+                .map(|version| Downloaded::Fixed { target, version }),
+            PlayTarget::Pack(pack) => {
+                let record = Box::new(self.pack_record(&pack)?);
+                Some(Downloaded::Pack { pack, record })
+            }
+        };
+        // Asked before `begin` for the same reason, and again after it, in case an import
+        // started in between.
+        self.check_folder_is_free()?;
+        let reservation = self.supervisor.begin()?;
+        self.check_folder_is_free()?;
+
+        if let Some(choice) = downloaded {
+            return self
+                .launch_downloaded(choice, jvm_args, isolation, reservation, fetch_session)
+                .await;
+        }
+
+        let this = Arc::clone(self);
+        let resolved = tokio::task::spawn_blocking(move || this.resolve())
+            .await
+            .map_err(task_failed)??;
+        let session = fetch_session().await?;
+
+        let this = Arc::clone(self);
+        let command = tokio::task::spawn_blocking(move || -> Result<_, GameError> {
+            let prepared = this.instance.prepare(&resolved.jar, &resolved.files)?;
+            command::build(LaunchInputs {
+                java: &resolved.java,
+                files: &resolved.files,
+                prepared: &prepared,
+                instance_dir: this.instance.dir(),
+                jvm_args,
+                session: &session,
+            })
+        })
+        .await
+        .map_err(task_failed)??;
+
+        self.supervisor.launch(reservation, command)
+    }
+
+    async fn launch_downloaded<F, Fut>(
+        self: &Arc<Self>,
+        choice: Downloaded,
+        jvm_args: Vec<String>,
+        isolation: Isolation,
+        reservation: Reservation,
+        fetch_session: F,
+    ) -> Result<(), GameError>
+    where
+        F: FnOnce() -> Fut,
+        Fut: Future<Output = Result<MinecraftSession, AuthError>>,
+    {
+        // Listening for a cancel starts before anything slow does.
+        let (cancel, cancelled) = oneshot::channel();
+        *self.pending_cancel() = Some(cancel);
+        let prepared = self
+            .prepare_downloaded(choice, jvm_args, isolation, cancelled, fetch_session)
+            .await;
+
+        // Held while the process is spawned, so a `stop` finds either the launch or the game.
+        let mut pending = self.pending_cancel();
+        if pending.take().is_none() {
+            return Err(GameError::InstallCancelled);
+        }
+        let (command, lock) = prepared?;
+        // The install lock stays taken until the game is up: until then it may not have opened its
+        // log, and another copy of the launcher would not know it is there.
+        self.supervisor.launch_holding(reservation, command, lock)
+    }
+
+    async fn prepare_downloaded<F, Fut>(
+        self: &Arc<Self>,
+        choice: Downloaded,
+        jvm_args: Vec<String>,
+        isolation: Isolation,
+        cancelled: oneshot::Receiver<()>,
+        fetch_session: F,
+    ) -> Result<(LaunchCommand, InstallLock), GameError>
+    where
+        F: FnOnce() -> Fut,
+        Fut: Future<Output = Result<MinecraftSession, AuthError>>,
+    {
+        let vanilla = self.vanilla()?;
+        let major = choice.java_major();
+        let version = choice.version().to_owned();
+        let instance = Instance::new(choice.instance_dir(&vanilla.data_dir));
+        let installing = async {
+            // Java first: without it, hundreds of MB would be downloaded for nothing.
+            let this = Arc::clone(self);
+            let java = tokio::task::spawn_blocking(move || this.require_java(major))
+                .await
+                .map_err(task_failed)??;
+            // Held from reading the mods folder until the game is up: no mod changes in between.
+            let mut lock = vanilla.installer.lock().await?;
+            // The loader and the base mods are downloaded with the version: one progress bar.
+            let mut extra = Vec::new();
+            let mut mod_plan = None;
+            let loader = match &choice {
+                Downloaded::Fixed { target, .. } => match target.fabric_mode() {
+                    Some(mode) => {
+                        // Asked for first: without it, nothing in the folder is touched.
+                        let fabric = self.fixed_loader(&lock, vanilla, &version).await?;
+                        let (dir, wanted) = (instance.dir().to_owned(), self.base_mods(*target));
+                        let (id, minecraft, loader) =
+                            (target.id(), version.clone(), self.fabric.loader.clone());
+                        let (plan, returned) = tokio::task::spawn_blocking(move || {
+                            let identity = Identity {
+                                id: &id,
+                                minecraft: &minecraft,
+                                mode,
+                                loader: &loader,
+                            };
+                            let plan = mods::plan(&dir, identity, &wanted)?;
+                            plan.begin()?;
+                            Ok::<_, GameError>((plan, lock))
+                        })
+                        .await
+                        .map_err(task_failed)??;
+                        lock = returned;
+                        extra.extend(plan.downloads.iter().cloned());
+                        mod_plan = Some(plan);
+                        Some(fabric)
+                    }
+                    None => None,
+                },
+                Downloaded::Pack { pack, record } => {
+                    // Read again under the lock, which removing a pack takes too: a launch must
+                    // not bring back a folder that has just gone.
+                    if self.pack_record(pack)? != **record {
+                        return Err(GameError::ModpackUnavailable {
+                            problem: RecordError::Missing,
+                        });
+                    }
+                    Some(
+                        self.loader_for(&lock, vanilla, &record.minecraft, &record.loader_version)
+                            .await?,
+                    )
+                }
+            };
+            if let Some(loader) = &loader {
+                extra.extend(loader.libraries.iter().cloned());
+            }
+            let installed = vanilla
+                .installer
+                .install_locked(&lock, &version, extra, &|progress| {
+                    self.supervisor.progress(&progress)
+                })
+                .await?;
+            if let Some(plan) = mod_plan {
+                lock = tokio::task::spawn_blocking(move || plan.commit().map(|()| lock))
+                    .await
+                    .map_err(task_failed)??;
+            }
+            Ok::<_, GameError>((java, installed, loader, lock))
+        };
+        let outcome = tokio::select! {
+            outcome = installing => outcome,
+            // Dropping the other branch aborts its downloads.
+            Ok(()) = cancelled => Err(GameError::InstallCancelled),
+        };
+        let (java, installed, loader, lock) = outcome?;
+        // What was picked came from the version's number; its own metadata has the last word.
+        let wanted = installed.meta.java_version.major_version;
+        let java = if java::runs(java.major, wanted) {
+            java
+        } else {
+            let this = Arc::clone(self);
+            tokio::task::spawn_blocking(move || this.require_java(wanted))
+                .await
+                .map_err(task_failed)??
+        };
+        // Before the session, so a launch that cannot be isolated stops without holding a token.
+        let (data_dir, dir) = (vanilla.data_dir.clone(), instance.dir().to_owned());
+        let (container, java) = tokio::task::spawn_blocking(move || {
+            contain::container_for(isolation, &data_dir, &dir, java)
+        })
+        .await
+        .map_err(task_failed)??;
+        // Not interrupted by a cancel: it can be renewing the account's saved login.
+        let session = fetch_session().await?;
+
+        let command = tokio::task::spawn_blocking(move || -> Result<_, GameError> {
+            let prepared = instance.prepare_vanilla()?;
+            natives::extract(&installed.natives, &prepared.natives_dir)?;
+            let fabric = loader.as_ref().map(|loader| FabricLaunch {
+                main_class: &loader.main_class,
+                jvm_args: &loader.jvm_args,
+                libraries: loader.libraries.iter().map(|l| l.dest.clone()).collect(),
+            });
+            vanilla_command::build(VanillaInputs {
+                fabric,
+                java: &java,
+                installed: &installed,
+                instance_dir: instance.dir(),
+                natives_dir: &prepared.natives_dir,
+                log4j_config: &prepared.log4j_config,
+                jvm_args: jvm_args::fit_to_java(jvm_args, java.major),
+                session: &session,
+            })
+            .map(|command| LaunchCommand {
+                container,
+                ..command
+            })
+        })
+        .await
+        .map_err(task_failed)??;
+        Ok((command, lock))
+    }
+}
+
+fn task_failed(error: tokio::task::JoinError) -> GameError {
+    GameError::Instance {
+        message: error.to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::game::jvm_args::GcPreset;
+    use crate::game::log::LogLine;
+
+    /// Counts the status changes the window would be told about.
+    #[derive(Default)]
+    struct Silent(Mutex<usize>);
+
+    impl EventSink for Silent {
+        fn status(&self, _status: &GameStatus) {
+            *self.0.lock().unwrap() += 1;
+        }
+        fn logs(&self, _lines: &[LogLine]) {}
+    }
+
+    fn service() -> Arc<GameService> {
+        service_telling(Arc::new(Silent::default()))
+    }
+
+    pub(super) fn service_with(
+        change: impl FnOnce(GameService) -> GameService,
+    ) -> Arc<GameService> {
+        Arc::new(change(GameService::new(
+            Arc::new(Silent::default()),
+            Instance::new(PathBuf::from("game")),
+            LocalLayout::from_environment(PathBuf::from("project")),
+            JavaSearch::from_environment(),
+        )))
+    }
+
+    fn service_telling(sink: Arc<Silent>) -> Arc<GameService> {
+        Arc::new(GameService::new(
+            sink,
+            Instance::new(PathBuf::from("game")),
+            LocalLayout::from_environment(PathBuf::from("project")),
+            JavaSearch::from_environment(),
+        ))
+    }
+
+    fn jvm() -> JvmSettings {
+        JvmSettings {
+            memory_gb: 4,
+            gc: GcPreset::Default,
+            always_pre_touch: false,
+            disable_explicit_gc: false,
+            big_code_cache: false,
+            extra_args: String::new(),
+        }
+    }
+
+    #[test]
+    fn hands_the_game_folder_to_the_work_while_no_game_runs() {
+        let service = service();
+
+        let folder = service.change_folder(|dir| dir.to_path_buf());
+
+        assert_eq!(folder, Ok(PathBuf::from("game")));
+    }
+
+    #[test]
+    fn the_folder_cannot_be_changed_while_a_game_is_starting() {
+        let service = service();
+        let _reservation = service.supervisor.begin().unwrap();
+
+        assert_eq!(service.change_folder(|_| ()), Err(FolderBusy::GameRunning));
+    }
+
+    #[test]
+    fn only_one_change_at_a_time() {
+        let service = service();
+
+        let nested = service.change_folder(|_| service.change_folder(|_| ()));
+
+        assert_eq!(nested, Ok(Err(FolderBusy::AlreadyChanging)));
+        assert_eq!(service.change_folder(|_| ()), Ok(()));
+    }
+
+    #[test]
+    fn no_launch_starts_while_the_folder_changes() {
+        let sink = Arc::new(Silent::default());
+        let service = service_telling(Arc::clone(&sink));
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .build()
+            .unwrap();
+
+        let launched = service.change_folder(|_| {
+            runtime.block_on(service.launch(jvm(), || async { panic!("no session is asked for") }))
+        });
+
+        assert_eq!(launched, Ok(Err(GameError::ImportInProgress)));
+        assert_eq!(service.status(), GameStatus::Idle);
+        // A launch that never started leaves the last game's status and output in the window.
+        assert_eq!(*sink.0.lock().unwrap(), 0);
+    }
+}

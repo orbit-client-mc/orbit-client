@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "pvpclient-apollo",
+	"version": "${version}",
+	"name": "PvPClient Apollo",
+	"description": "Apollo server waypoints, in JSON, on servers the player enables.",
+	"authors": ["hazch"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"pvpclient:module": ["me.hazch.pvpclient.apollo.ApolloModule"]
+	},
+	"mixins": ["pvpclient-apollo.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": "1.8.9",
+		"java": ">=21",
+		"pvpclient-core": "*",
+		"pvpclient-waypoints": "*"
+	}
+}

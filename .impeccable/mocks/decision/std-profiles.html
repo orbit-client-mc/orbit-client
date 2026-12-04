@@ -1,0 +1,43 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Perfiles</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1440px;height:900px;overflow:hidden;background:#0F1012;color:#EDEEF0;font:400 15px/1.4 Geist,sans-serif}
+.app{display:grid;grid-template-columns:304px 1fr;height:900px}
+.side{background:#0B0C0D;border-right:1px solid #1c1e21;padding:24px 16px;display:flex;flex-direction:column;gap:8px}
+.brand{font:700 19px Geist;padding:0 8px 14px}.lab{font:500 12px 'Geist Mono';letter-spacing:.1em;text-transform:uppercase;color:#7b8087;padding:6px 8px}
+.p{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;border:1px solid transparent}
+.p i{width:40px;height:40px;border-radius:10px;background:#23262a;display:block}
+.p b{display:block;font-weight:600}.p span{color:#7b8087;font-size:13px}
+.p.on{background:#17191c;border-color:#2a2d31}.p.on i{background:#F2555A}
+.add{margin-top:6px;border:1px dashed #2a2d31;border-radius:12px;padding:12px;color:#9aa0a7;text-align:center;font-weight:500}
+.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px 8px;border-top:1px solid #1c1e21}.me i{width:32px;height:32px;border-radius:8px;background:#3a3d42;display:block}.me small{display:block;color:#7b8087}
+.det{padding:32px 40px}
+.head{display:flex;align-items:center;gap:20px}.head i{width:72px;height:72px;border-radius:18px;background:#F2555A;display:block}
+.head h1{font:700 36px/1.1 Geist}.head p{color:#8f949b;margin-top:4px}
+.play{margin-left:auto;width:220px;height:64px;border-radius:14px;background:#F2555A;color:#fff;display:flex;align-items:center;justify-content:center;font:700 20px Geist;letter-spacing:.04em}
+.tabs{display:flex;gap:24px;border-bottom:1px solid #1f2124;margin:28px 0 24px}.tabs a{padding:0 0 12px;color:#8f949b;font-weight:500}.tabs a.on{color:#fff;box-shadow:0 2px #F2555A}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.c{background:#15161a;border:1px solid #232529;border-radius:14px;padding:18px 20px}
+.c h3{font:500 12px 'Geist Mono';letter-spacing:.1em;text-transform:uppercase;color:#7b8087;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid #1f2124}.row:first-of-type{border-top:0}
+.sl{height:6px;border-radius:3px;background:#26292d;position:relative;margin:14px 0 6px}.sl i{position:absolute;left:0;top:0;height:6px;width:46%;border-radius:3px;background:#F2555A}.sl b{position:absolute;left:46%;top:-5px;width:16px;height:16px;border-radius:50%;background:#fff;margin-left:-8px}
+.sw{width:38px;height:22px;border-radius:11px;background:#F2555A;position:relative}.sw:after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}.sw.off{background:#2e3135}.sw.off:after{right:auto;left:3px}
+.log{grid-column:1/3;font:400 13px/1.7 'Geist Mono';color:#8f949b}.log b{color:#4ade80;font-weight:500}
+</style></head><body><div class="app">
+<aside class="side"><div class="brand">PvPClient</div><div class="lab">Perfiles</div>
+<div class="p on"><i></i><div><b>Principal</b><span>1.8.9 · ZGC · 3 GB</span></div></div>
+<div class="p"><i></i><div><b>Práctica</b><span>1.8.9 · G1 · 2 GB</span></div></div>
+<div class="p"><i></i><div><b>Beta</b><span>0.2.0-beta · ZGC</span></div></div>
+<div class="add">+ Nuevo perfil</div>
+<div class="me"><i></i><div>enzotest123<small>Microsoft</small></div></div></aside>
+<main class="det">
+<div class="head"><i></i><div><h1>Principal</h1><p>PvPClient 0.1.0 · Minecraft 1.8.9 · Java 21.0.5</p></div><a class="play">JUGAR</a></div>
+<nav class="tabs"><a class="on">Resumen</a><a>Módulos</a><a>Java</a><a>Registros</a></nav>
+<section class="g">
+<div class="c"><h3>Memoria</h3><div class="row"><span>Reservada al inicio</span><b>3 GB</b></div><div class="sl"><i></i><b></b></div></div>
+<div class="c"><h3>Recolector</h3><div class="row"><span>ZGC generacional</span><b>Recomendado</b></div><div class="row"><span>Pausa total medida</span><b>0,17 ms</b></div></div>
+<div class="c"><h3>Módulos</h3><div class="row"><span>performance</span><i class="sw"></i></div><div class="row"><span>visual</span><i class="sw"></i></div><div class="row"><span>hud</span><i class="sw off"></i></div></div>
+<div class="c"><h3>Servidores · datos de ejemplo</h3><div class="row"><span>Hub</span><b>24 ms</b></div><div class="row"><span>Kit</span><b>38 ms</b></div><div class="row"><span>UHC</span><b>41 ms</b></div></div>
+<div class="c log"><h3>Última sesión</h3>[12:04:11] <b>OK</b> Archivos verificados<br>[12:04:12] <b>OK</b> JVM iniciada con ZGC<br>[12:04:16] <b>OK</b> 9 módulos cargados</div>
+</section></main></div></body></html>

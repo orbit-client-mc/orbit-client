@@ -26,20 +26,25 @@ final class Ui {
 	private static final float NANOS_PER_SECOND = 1.0e9F;
 	private static final float MAX_FRAME_SECONDS = 0.1F;
 
-	private record Hit(float x, float y, float width, float height, Runnable click, DoubleConsumer drag) {
+	private record Hit(float x, float y, float width, float height, Runnable click, DoubleConsumer drag, float trackX,
+			float trackWidth) {
 		boolean contains(int px, int py) {
 			return px >= x && py >= y && px < x + width && py < y + height;
 		}
 
 		double fraction(int px) {
-			return width <= 0 ? 0 : Math.max(0, Math.min(1, (px - x) / width));
+			return trackWidth <= 0 ? 0 : Math.max(0, Math.min(1, (px - trackX) / trackWidth));
 		}
+	}
+
+	private record Clip(float x, float y, float right, float bottom) {
 	}
 
 	private final UiRenderer renderer = new UiRenderer();
 	private final List<Hit> hits = new ArrayList<>();
 	private final Map<String, Float> switchPositions = new HashMap<>();
 	private Hit dragging;
+	private Clip clip;
 	private float scale = 1.0F;
 	private long lastFrame;
 	private float frameSeconds;
@@ -50,6 +55,7 @@ final class Ui {
 		frameSeconds = lastFrame == 0 ? 0.0F : Math.min(MAX_FRAME_SECONDS, (now - lastFrame) / NANOS_PER_SECOND);
 		lastFrame = now;
 		hits.clear();
+		clip = null;
 		renderer.begin(width, height);
 	}
 
@@ -64,12 +70,35 @@ final class Ui {
 	// Input.
 
 	void onClick(float x, float y, float width, float height, Runnable action) {
-		hits.add(new Hit(x, y, width, height, action, null));
+		addHit(x, y, width, height, action, null, x, width);
 	}
 
-	/** A region that, while the button is held after pressing in it, reports the pointer's x as 0..1 across it. */
-	void onDrag(float x, float y, float width, float height, DoubleConsumer onFraction) {
-		hits.add(new Hit(x, y, width, height, null, onFraction));
+	/** Draws, and takes clicks, only inside the rectangle until {@link #unclip}. */
+	void clip(int x, int y, int width, int height) {
+		renderer.clip(x, y, width, height);
+		clip = new Clip(x, y, x + width, y + height);
+	}
+
+	void unclip() {
+		renderer.unclip();
+		clip = null;
+	}
+
+	private void addHit(float x, float y, float width, float height, Runnable click, DoubleConsumer drag, float trackX,
+			float trackWidth) {
+		float left = x;
+		float top = y;
+		float right = x + width;
+		float bottom = y + height;
+		if (clip != null) {
+			left = Math.max(left, clip.x());
+			top = Math.max(top, clip.y());
+			right = Math.min(right, clip.right());
+			bottom = Math.min(bottom, clip.bottom());
+		}
+		if (right > left && bottom > top) {
+			hits.add(new Hit(left, top, right - left, bottom - top, click, drag, trackX, trackWidth));
+		}
 	}
 
 	/** Runs what was drawn on top under the pixel; returns false when nothing was. */
@@ -158,7 +187,8 @@ final class Ui {
 		float thumbX = Math.max(x, Math.min(x + width - thumb, x + filled - thumb / 2.0F));
 		renderer.roundRect(thumbX, y + (hitHeight - thumb) / 2.0F, thumb, thumb, thumb / 2.0F, border() * 2,
 			Theme.ACCENT, Theme.BACKGROUND);
-		onDrag(x - thumb / 2.0F, y, width + thumb, hitHeight, onFraction);
+		// While the button is held after pressing here, the pointer's x is reported as 0..1 along the track.
+		addHit(x - thumb / 2.0F, y, width + thumb, hitHeight, null, onFraction, x, width);
 	}
 
 	/** Button sized to its label; returns its width. Primary is filled, otherwise ghost (outline when {@code outline}). */
@@ -192,9 +222,11 @@ final class Ui {
 		return width;
 	}
 
+	/** An empty label with an icon gives a button with just the icon, centred. */
 	int buttonWidth(String label, Icon icon, boolean primary) {
 		UiFont font = font(primary ? Face.SEMIBOLD : Face.MEDIUM, 13);
-		return font.width(label) + (icon == null ? 0 : px(14) + px(6)) + 2 * px(12);
+		int iconWidth = icon == null ? 0 : px(14) + (label.isEmpty() ? 0 : px(6));
+		return font.width(label) + iconWidth + 2 * px(12);
 	}
 
 	/** Rectangle outline drawn inside the box. */

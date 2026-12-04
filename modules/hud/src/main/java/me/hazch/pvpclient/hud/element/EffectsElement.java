@@ -8,6 +8,7 @@ import me.hazch.pvpclient.core.config.ClientConfig;
 import me.hazch.pvpclient.core.config.Option;
 import me.hazch.pvpclient.core.hud.HudAnchor;
 import me.hazch.pvpclient.core.hud.HudElement;
+import me.hazch.pvpclient.core.hud.HudFrame;
 import me.hazch.pvpclient.core.hud.HudPlacement;
 import me.hazch.pvpclient.core.hud.HudTextStyle;
 import me.hazch.pvpclient.core.module.Setting;
@@ -27,7 +28,9 @@ public final class EffectsElement implements HudElement {
 	static final Option.Bool SHOW_ICONS = Option.bool("hud", "effectsIcons", true);
 	static final Option.Bool SHOW_NAMES = Option.bool("hud", "effectsNames", true);
 	static final Option.Rgb TIME_COLOR = Option.rgb("hud", "effectsTimeColor", 0xAAAAAA);
-	private static final HudTextStyle STYLE = HudTextStyle.of("hud", "effects", 0xFFFFFF, false);
+	static final Option.Bool BLINK = Option.bool("hud", "effectsBlink", false);
+	private static final HudFrame FRAME = HudFrame.of("hud", "effects", false);
+	private static final HudTextStyle STYLE = HudTextStyle.of("hud", "effects", 0xFFFFFF);
 
 	private static final Identifier INVENTORY = new Identifier("textures/gui/container/inventory.png");
 	private static final int ICON = 18;
@@ -47,12 +50,13 @@ public final class EffectsElement implements HudElement {
 	private int width;
 	private int height;
 
-	private record Row(int iconIndex, String name, String time) {
+	private record Row(int iconIndex, String name, String time, int ticksLeft) {
 	}
 
 	public static List<Option<?>> options() {
-		List<Option<?>> options = new ArrayList<>(List.of(SHOW_ICONS, SHOW_NAMES, TIME_COLOR));
+		List<Option<?>> options = new ArrayList<>(FRAME.options());
 		options.addAll(STYLE.options());
+		options.addAll(List.of(SHOW_ICONS, SHOW_NAMES, TIME_COLOR, BLINK));
 		return List.copyOf(options);
 	}
 
@@ -77,13 +81,22 @@ public final class EffectsElement implements HudElement {
 	}
 
 	@Override
+	public HudFrame frame() {
+		return FRAME;
+	}
+
+	@Override
+	public List<Setting> generalSettings() {
+		return FRAME.settingsWith(STYLE);
+	}
+
+	@Override
 	public List<Setting> settings() {
-		List<Setting> settings = new ArrayList<>(List.of(
+		return List.of(
 			Setting.of(SHOW_ICONS, "Iconos"),
 			Setting.of(SHOW_NAMES, "Nombres"),
-			Setting.of(TIME_COLOR, "Color del tiempo")));
-		settings.addAll(STYLE.settings());
-		return List.copyOf(settings);
+			Setting.of(TIME_COLOR, "Color del tiempo"),
+			Setting.of(BLINK, "Parpadear al acabarse"));
 	}
 
 	@Override
@@ -106,13 +119,12 @@ public final class EffectsElement implements HudElement {
 			String name = names ? I18n.translate(effect.getTranslationKey()) + Roman.level(instance.getAmplifier()) : "";
 			String time = StatusEffect.getDurationString(instance);
 			int iconIndex = icons && effect.hasIcon() ? effect.getIconIndex() : -1;
-			Row row = new Row(iconIndex, name, time);
+			Row row = new Row(iconIndex, name, time, instance.getDuration());
 			rows.add(row);
 			widest = Math.max(widest, rowWidth(text, row, icons));
 		}
-		int padding = 2 * STYLE.padding();
-		width = widest + padding;
-		height = Math.max(ROW, rows.size() * ROW) + padding;
+		width = widest;
+		height = rows.size() * ROW;
 	}
 
 	private static int rowWidth(TextRenderer text, Row row, boolean icons) {
@@ -132,24 +144,25 @@ public final class EffectsElement implements HudElement {
 
 	@Override
 	public void render(Minecraft minecraft, boolean alignRight) {
-		STYLE.drawBackground(width, height);
 		TextRenderer text = minecraft.textRenderer;
 		boolean icons = ClientConfig.get(SHOW_ICONS);
-		int padding = STYLE.padding();
 		int timeColor = ClientConfig.get(TIME_COLOR);
-		int y = padding;
+		boolean blink = ClientConfig.get(BLINK);
+		long now = System.currentTimeMillis();
+		int y = 0;
 		for (Row row : rows) {
+			int rowTimeColor = blink ? Warnings.ending(row.ticksLeft(), now, timeColor) : timeColor;
 			int rowWidth = rowWidth(text, row, icons);
-			int x = alignRight ? width - padding - rowWidth : padding;
+			int x = alignRight ? width - rowWidth : 0;
 			if (row.iconIndex() >= 0) {
 				drawIcon(minecraft, row.iconIndex(), x, y);
 			}
 			int textX = icons ? x + ICON + TEXT_GAP : x;
 			if (row.name().isEmpty()) {
-				STYLE.drawText(text, row.time(), textX, y + 5, timeColor);
+				STYLE.drawText(text, row.time(), textX, y + 5, rowTimeColor);
 			} else {
-				STYLE.drawText(text, row.name(), textX, y, STYLE.color());
-				STYLE.drawText(text, row.time(), textX, y + HudTextStyle.LINE_HEIGHT, timeColor);
+				STYLE.drawText(text, row.name(), textX, y, HudTextStyle.STYLED);
+				STYLE.drawText(text, row.time(), textX, y + HudTextStyle.LINE_HEIGHT, rowTimeColor);
 			}
 			y += ROW;
 		}

@@ -1,0 +1,339 @@
+package me.hazch.pvpclient.cosmetics.screen;
+
+import java.awt.Desktop;
+import java.io.IOException;
+import java.nio.file.Path;
+
+import me.hazch.pvpclient.core.config.ClientConfig;
+import me.hazch.pvpclient.cosmetics.CapeFeature;
+import me.hazch.pvpclient.cosmetics.CosmeticsOptions;
+import me.hazch.pvpclient.cosmetics.cape.CapeFolder;
+import me.hazch.pvpclient.cosmetics.cape.CapeFraming;
+import me.hazch.pvpclient.cosmetics.cape.CapePreview;
+import me.hazch.pvpclient.cosmetics.cape.link.LinkRules;
+import me.hazch.pvpclient.gui.render.Theme;
+import me.hazch.pvpclient.gui.render.UiFonts.Face;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.render.model.PlayerModelPart;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.lwjgl.input.Mouse;
+
+/**
+ * The cape, edited in the game: a preview to drag and zoom, a link to paste and the folder to put files in. Changes
+ * apply as they are made; the framing is saved once a drag or a turn of the wheel is over.
+ */
+public final class CapeEditorScreen extends Screen {
+
+	private static final Logger LOGGER = LogManager.getLogger("PvPClient/Cosmetics");
+
+	private static final int KEY_ESCAPE = 1;
+	private static final int KEY_V = 47;
+	private static final int LEFT_BUTTON = 0;
+
+	private static final int PANEL_WIDTH = 660;
+	private static final int PANEL_HEIGHT = 520;
+	private static final int PANEL_RADIUS = 10;
+	private static final int PADDING = 20;
+	private static final int HEADER = 62;
+	private static final int PREVIEW_WIDTH = 230;
+	private static final int PREVIEW_HEIGHT = 368;
+	/** What the preview shrinks to at most in a window too short for it. */
+	private static final int SMALLEST_PREVIEW_HEIGHT = 80;
+	private static final int HINT = 18;
+	private static final int COLUMN_GAP = 24;
+	private static final int BUTTON = 28;
+	private static final int GAP = 8;
+	private static final int SWATCH = 22;
+	private static final int[] BACKGROUNDS = {0x000000, 0xFFFFFF, 0x3F3F46, 0xDC2626, 0x2563EB, 0x16A34A};
+	/** How long after the last turn of the wheel the cape is made again. */
+	private static final long WHEEL_PAUSE_NANOS = 400_000_000;
+
+	private final CapeFeature feature;
+	private final Screen parent;
+	private final EditorWidgets ui = new EditorWidgets();
+	private final PreviewPane pane;
+	/** The framing while it is being changed, before it is saved; otherwise null. */
+	private CapeFraming draft;
+	private long saveAt;
+	private boolean isDragging;
+	private CapeFraming dragFrom;
+	private int dragX;
+	private int dragY;
+	private int previewX;
+	private int previewY;
+	private int previewWidth;
+	private int previewHeight;
+	private volatile String folderProblem = "";
+
+	public CapeEditorScreen(CapeFeature feature, Screen parent) {
+		this.feature = feature;
+		this.parent = parent;
+		this.pane = new PreviewPane(feature);
+	}
+
+	@Override
+	public void removed() {
+		saveDraft();
+		pane.release();
+	}
+
+	@Override
+	public void render(int mouseX, int mouseY, float tickDelta) {
+		int pointerX = Mouse.getX();
+		int pointerY = minecraft.height - Mouse.getY() - 1;
+		if (pane.refresh()) {
+			// Another image: a framing half made for the last one does not apply to it.
+			draft = null;
+			isDragging = false;
+		}
+		followDrag(pointerX, pointerY);
+		if (draft != null && !isDragging && System.nanoTime() - saveAt >= 0) {
+			saveDraft();
+		}
+
+		ui.begin(minecraft.width, minecraft.height, pointerX, pointerY);
+		ui.renderer.rect(0, 0, minecraft.width, minecraft.height, Theme.SCRIM);
+		int width = Math.min(ui.px(PANEL_WIDTH), minecraft.width);
+		int height = Math.min(ui.px(PANEL_HEIGHT), minecraft.height);
+		int x = (minecraft.width - width) / 2;
+		int y = (minecraft.height - height) / 2;
+		ui.renderer.roundRect(x, y, width, height, ui.px(PANEL_RADIUS), ui.hairline(), Theme.BORDER, Theme.BACKGROUND);
+		header(x, y, width);
+
+		previewX = x + ui.px(PADDING);
+		previewY = y + ui.px(HEADER);
+		int footerY = y + height - ui.px(PADDING + BUTTON);
+		int room = footerY - previewY - ui.px(2 * GAP + HINT);
+		previewHeight = Math.max(ui.px(SMALLEST_PREVIEW_HEIGHT), Math.min(ui.px(PREVIEW_HEIGHT), room));
+		// The shape of a cape, 5 by 8, whatever the height.
+		previewWidth = previewHeight * 5 / 8;
+		pane.draw(ui, framing(), previewX, previewY, previewWidth, previewHeight);
+		ui.text("Arrastra para mover · rueda para el zoom", Face.REGULAR, 11, previewX,
+			previewY + previewHeight + ui.px(GAP), ui.px(PREVIEW_WIDTH), Theme.MUTED_FOREGROUND);
+
+		int column = previewX + ui.px(PREVIEW_WIDTH + COLUMN_GAP);
+		int columnWidth = x + width - ui.px(PADDING) - column;
+		int next = linkSection(column, previewY, columnWidth);
+		next = framingSection(column, next, columnWidth);
+		fileSection(column, next, columnWidth);
+		footer(x, footerY, width);
+		ui.end();
+	}
+
+	private void header(int x, int y, int width) {
+		int left = x + ui.px(PADDING);
+		ui.text("Tu capa", Face.SEMIBOLD, 18, left, y + ui.px(14), width, Theme.FOREGROUND);
+		ui.text(subtitle(), Face.REGULAR, 12, left, y + ui.px(40), width - ui.px(2 * PADDING), Theme.MUTED_FOREGROUND);
+	}
+
+	private String subtitle() {
+		return feature.source().map(source -> {
+			boolean isLinked = CapeFolder.LINK_PREFIX.regionMatches(0, String.valueOf(source.file().getFileName()), 0,
+				CapeFolder.LINK_PREFIX.length());
+			return (isLinked ? "Imagen de un enlace" : String.valueOf(source.file().getFileName()))
+				+ " · solo tú la ves";
+		}).orElse("Pega un enlace o pon una imagen en la carpeta. Solo tú la ves.");
+	}
+
+	/** Returns where the next section starts. */
+	private int linkSection(int x, int y, int width) {
+		ui.text("Desde un enlace", Face.SEMIBOLD, 13, x, y, width, Theme.FOREGROUND);
+		int top = y + ui.px(24);
+		boolean isDownloading = feature.download().isRunning();
+		ui.button(isDownloading ? "Descargando…" : "Pegar enlace", x, top, ui.px(BUTTON), true, this::pasteLink);
+		int line = top + ui.px(BUTTON + GAP);
+		ui.text("Copia el enlace y pulsa el botón (o Ctrl+V). Sitios:", Face.REGULAR, 11, x, line, width,
+			Theme.MUTED_FOREGROUND);
+		ui.text(LinkRules.SITES, Face.REGULAR, 11, x, line + ui.px(16), width, Theme.MUTED_FOREGROUND);
+		ui.paragraph(feature.download().status(), Face.MEDIUM, 12, x, line + ui.px(38), width, ui.px(17), 3,
+			Theme.FOREGROUND);
+		return line + ui.px(92);
+	}
+
+	private int framingSection(int x, int y, int width) {
+		CapeFraming framing = framing();
+		ui.text("Encuadre · zoom " + framing.zoomPercent() + " %", Face.SEMIBOLD, 13, x, y, width, Theme.FOREGROUND);
+		int top = y + ui.px(24);
+		int left = x;
+		left += ui.button("–", left, top, ui.px(BUTTON), false, () -> change(framing().zoomedBy(-1))) + ui.px(GAP);
+		left += ui.button("+", left, top, ui.px(BUTTON), false, () -> change(framing().zoomedBy(1))) + ui.px(GAP);
+		left += ui.button("Rellenar", left, top, ui.px(BUTTON), false, () -> change(centered(CapeFraming.FILL)))
+			+ ui.px(GAP);
+		ui.button("Ver entera", left, top, ui.px(BUTTON), false, () -> {
+			CapePreview preview = pane.preview();
+			if (preview != null) {
+				change(centered(CapeFraming.wholeZoom(preview.sourceWidth(), preview.sourceHeight())));
+			}
+		});
+		int colours = top + ui.px(BUTTON + 14);
+		ui.text("Fondo de lo que la imagen no cubra", Face.REGULAR, 11, x, colours, width, Theme.MUTED_FOREGROUND);
+		swatches(x, colours + ui.px(20), framing);
+		return colours + ui.px(20 + SWATCH + 22);
+	}
+
+	private void swatches(int x, int y, CapeFraming framing) {
+		int size = ui.px(SWATCH);
+		for (int i = 0; i < BACKGROUNDS.length; i++) {
+			int rgb = BACKGROUNDS[i];
+			int left = x + i * (size + ui.px(GAP));
+			int ring = ui.hairline() * 2;
+			ui.renderer.roundRect(left - ring, y - ring, size + 2 * ring, size + 2 * ring, ui.px(6),
+				rgb == framing.backgroundRgb() ? Theme.FOREGROUND : Theme.BORDER);
+			ui.renderer.roundRect(left, y, size, size, ui.px(5), 0xFF000000 | rgb);
+			ui.onClick(left, y, size, size, () -> {
+				CapeFraming now = framing();
+				change(new CapeFraming(now.zoomPercent(), now.xPercent(), now.yPercent(), rgb));
+			});
+		}
+	}
+
+	private void fileSection(int x, int y, int width) {
+		ui.text("Archivos", Face.SEMIBOLD, 13, x, y, width, Theme.FOREGROUND);
+		int top = y + ui.px(24);
+		int left = x + ui.button("Abrir carpeta", x, top, ui.px(BUTTON), false, this::openFolder) + ui.px(GAP);
+		boolean isLinked = feature.source()
+			.map(source -> String.valueOf(source.file().getFileName()).startsWith(CapeFolder.LINK_PREFIX))
+			.orElse(false);
+		if (isLinked) {
+			ui.button("Quitar la del enlace", left, top, ui.px(BUTTON), false, this::removeLinked);
+		}
+		ui.text(folderProblem, Face.REGULAR, 11, x, top + ui.px(BUTTON + GAP), width, Theme.SNAP);
+	}
+
+	/** Whatever keeps the cape from being seen, with the button that fixes it. */
+	private void footer(int x, int y, int width) {
+		int height = ui.px(BUTTON);
+		int close = ui.buttonWidth("Cerrar");
+		ui.button("Cerrar", x + width - ui.px(PADDING) - close, y, height, false, this::close);
+		int left = x + ui.px(PADDING);
+		int room = width - close - ui.px(3 * PADDING);
+		if (!ClientConfig.get(CosmeticsOptions.CAPE)) {
+			warning("La capa personalizada está desactivada.", "Activar", left, y, room,
+				() -> ClientConfig.set(CosmeticsOptions.CAPE, true));
+		} else if (!minecraft.options.getPlayerModelParts().contains(PlayerModelPart.CAPE)) {
+			warning("La opción de skin «Capa» está desactivada.", "Activar", left, y, room, () -> {
+				minecraft.options.togglePlayerModelPart(PlayerModelPart.CAPE);
+				minecraft.options.save();
+			});
+		} else if (!feature.problem().isEmpty()) {
+			ui.paragraph("No se puede usar como capa: " + feature.problem() + ".", Face.MEDIUM, 12, left, y, room,
+				ui.px(16), 2, Theme.SNAP);
+		} else {
+			ui.text("Dentro de un mundo, mírala con F5.", Face.REGULAR, 12, left, y + ui.px(7), room,
+				Theme.MUTED_FOREGROUND);
+		}
+	}
+
+	private void warning(String message, String label, int x, int y, int room, Runnable fix) {
+		int button = ui.button(label, x, y, ui.px(BUTTON), true, fix);
+		ui.text(message, Face.MEDIUM, 12, x + button + ui.px(GAP), y + ui.px(7), room - button - ui.px(GAP),
+			Theme.SNAP);
+	}
+
+	private CapeFraming framing() {
+		return draft != null ? draft : feature.framing();
+	}
+
+	private CapeFraming centered(int zoom) {
+		return new CapeFraming(zoom, CapeFraming.MIDDLE, CapeFraming.MIDDLE, framing().backgroundRgb());
+	}
+
+	/** A change made in one go, saved at once. */
+	private void change(CapeFraming next) {
+		draft = null;
+		feature.save(next);
+	}
+
+	private void saveDraft() {
+		if (draft != null) {
+			change(draft);
+		}
+	}
+
+	private void followDrag(int pointerX, int pointerY) {
+		if (!isDragging) {
+			return;
+		}
+		CapePreview preview = pane.preview();
+		if (preview != null) {
+			draft = dragFrom.dragged((double) (pointerX - dragX) / previewWidth,
+				(double) (pointerY - dragY) / previewHeight, preview.sourceWidth(), preview.sourceHeight());
+		}
+		if (!Mouse.isButtonDown(LEFT_BUTTON)) {
+			isDragging = false;
+			saveAt = System.nanoTime();
+		}
+	}
+
+	private void pasteLink() {
+		saveDraft();
+		feature.download().start(getClipboard());
+	}
+
+	private void removeLinked() {
+		try {
+			CapeFolder.removeLinked(feature.folder());
+		} catch (IOException e) {
+			LOGGER.warn("Could not remove the image downloaded from a link", e);
+			folderProblem = "No se pudo borrar la imagen del enlace.";
+		}
+	}
+
+	/** On its own thread: asking the system to open it can block, and must not freeze the game. */
+	private void openFolder() {
+		Path folder = feature.folder();
+		Thread thread = new Thread(() -> {
+			try {
+				if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+					Desktop.getDesktop().open(folder.toFile());
+					return;
+				}
+				LOGGER.warn("This system cannot open folders; the capes are in {}", folder);
+			} catch (IOException | RuntimeException e) {
+				LOGGER.warn("Could not open the cape folder {}", folder, e);
+			}
+			folderProblem = "No se pudo abrir. Está en config/pvpclient-capes.";
+		}, "PvPClient open folder");
+		thread.setDaemon(true);
+		thread.start();
+	}
+
+	@Override
+	public void handleMouse() {
+		int wheel = Mouse.getEventDWheel();
+		if (wheel != 0 && pane.preview() != null && !isDragging) {
+			draft = framing().zoomedBy(Integer.signum(wheel));
+			saveAt = System.nanoTime() + WHEEL_PAUSE_NANOS;
+		}
+		if (Mouse.getEventButtonState() && Mouse.getEventButton() == LEFT_BUTTON) {
+			int x = Mouse.getEventX();
+			int y = minecraft.height - Mouse.getEventY() - 1;
+			if (!ui.press(x, y) && pane.preview() != null && x >= previewX && x < previewX + previewWidth
+					&& y >= previewY && y < previewY + previewHeight) {
+				isDragging = true;
+				dragFrom = framing();
+				dragX = x;
+				dragY = y;
+			}
+		}
+	}
+
+	@Override
+	protected void keyPressed(char chr, int key) {
+		if (key == KEY_ESCAPE) {
+			close();
+		} else if (key == KEY_V && isControlDown()) {
+			pasteLink();
+		}
+	}
+
+	@Override
+	public boolean shouldPauseGame() {
+		return false;
+	}
+
+	private void close() {
+		minecraft.openScreen(parent);
+	}
+}

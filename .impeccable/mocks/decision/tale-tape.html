@@ -1,0 +1,53 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Tale of the Tape</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Libre+Franklin:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1440px;height:900px;overflow:hidden;background:#121212;color:#F4F1EA;font:400 16px/1.35 'Libre Franklin',sans-serif}
+.bar{height:68px;display:flex;align-items:center;gap:40px;padding:0 36px;border-bottom:1px solid #2b2b2b}
+.brand{font:700 26px Oswald;letter-spacing:.06em;text-transform:uppercase}
+.tabs{display:flex;gap:4px;flex:1}.tabs a{padding:10px 18px;font:500 16px Oswald;letter-spacing:.12em;text-transform:uppercase;color:#9b968c}
+.tabs a.on{color:#F4F1EA;box-shadow:inset 0 -3px #C9A227}
+.me{font:600 14px 'Libre Franklin';color:#bdb8ad}.me i{display:inline-block;width:10px;height:10px;background:#C9A227;margin-right:8px}
+.main{display:grid;grid-template-columns:1fr 400px;gap:32px;padding:28px 36px}
+.kick{font:500 14px Oswald;letter-spacing:.3em;text-transform:uppercase;color:#C9A227}
+h1{font:700 52px/1.05 Oswald;text-transform:uppercase;margin:6px 0 20px;letter-spacing:.01em}
+.tape{display:grid;grid-template-columns:1fr 220px 1fr;border:1px solid #2b2b2b}
+.corner{padding:22px 28px;position:relative}
+.red{background:#D1202F}.blue{background:#1F4FA8}
+.corner small{font:500 13px Oswald;letter-spacing:.24em;text-transform:uppercase;opacity:.85}
+.corner h2{font:700 38px/1 Oswald;text-transform:uppercase;margin-top:6px}
+.corner p{margin-top:8px;font-size:14px;opacity:.9}
+.belt{position:absolute;right:16px;top:16px;background:#C9A227;color:#121212;font:700 12px Oswald;letter-spacing:.16em;padding:3px 10px;text-transform:uppercase}
+.mid{background:#1b1b1b;display:flex;align-items:center;justify-content:center;font:700 56px Oswald;color:#6f6a60}
+.row{display:contents}.row>div{padding:15px 28px;border-top:1px solid #2b2b2b;font:700 30px Oswald;font-variant-numeric:tabular-nums;display:flex;align-items:center}
+.row>div:nth-child(2){justify-content:center;font:500 13px Oswald;letter-spacing:.2em;color:#9b968c;text-transform:uppercase;background:#1b1b1b}
+.row>div:nth-child(3){justify-content:flex-end}
+.row .w{color:#F4F1EA}.row .l{color:#6f6a60}
+.pick{display:flex;gap:14px;margin-top:20px}
+.pick label{flex:1;border:2px solid #2b2b2b;padding:14px 18px;font:600 15px 'Libre Franklin';display:flex;gap:12px;align-items:center}
+.pick label.on{border-color:#D1202F;background:#1d1214}
+.pick i{width:18px;height:18px;border-radius:50%;border:2px solid #6f6a60;display:block}.pick .on i{border-color:#D1202F;background:#D1202F;box-shadow:inset 0 0 0 4px #1d1214}
+.play{display:flex;align-items:center;justify-content:space-between;margin-top:20px;height:96px;background:#F4F1EA;color:#121212;padding:0 36px}
+.play b{font:700 64px Oswald;letter-spacing:.06em}.play span{font:500 16px Oswald;letter-spacing:.2em;text-transform:uppercase}
+.side h3{font:500 14px Oswald;letter-spacing:.24em;text-transform:uppercase;color:#C9A227;margin-bottom:10px}
+.card{border:1px solid #2b2b2b;padding:18px 20px;margin-bottom:20px}
+.srv{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #2b2b2b;font-size:16px}.srv b{font:700 20px Oswald;font-variant-numeric:tabular-nums}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #2b2b2b;color:#bdb8ad;font-size:15px}.kv b{color:#F4F1EA}
+</style></head><body>
+<div class="bar"><div class="brand">PvPClient</div><div class="tabs"><a class="on">Jugar</a><a>Módulos</a><a>Servidores</a><a>Novedades</a><a>Ajustes</a></div><div class="me"><i></i>enzotest123</div></div>
+<div class="main"><div>
+<div class="kick">Preset de memoria · 1.8.9</div><h1>Elige tu esquina</h1>
+<div class="tape">
+<div class="corner red"><span class="belt">Recomendado</span><small>Esquina roja</small><h2>ZGC generacional</h2><p>Heap fijo de 3 GB, sin pausas largas.</p></div>
+<div class="mid">VS</div>
+<div class="corner blue"><small>Esquina azul</small><h2>G1 ajustado</h2><p>Heap fijo de 2 GB, regiones de 4 MB.</p></div>
+<div class="row"><div class="w">0,17 ms</div><div>Pausa total</div><div class="l">218 ms</div></div>
+<div class="row"><div class="w">3 GB</div><div>Memoria</div><div class="l">2 GB</div></div>
+<div class="row"><div class="w">Ninguno</div><div>CPU extra</div><div class="l">—</div></div></div>
+<div class="pick"><label class="on"><i></i>ZGC generacional · 3 GB</label><label><i></i>G1 ajustado · 2 GB</label><label><i></i>Personalizado…</label></div>
+<a class="play"><b>JUGAR</b><span>Evento principal · 1.8.9</span></a>
+</div>
+<aside class="side">
+<div class="card"><h3>Servidores · datos de ejemplo</h3><div class="srv"><span>Hub</span><b>24 ms</b></div><div class="srv"><span>Kit</span><b>38 ms</b></div><div class="srv"><span>UHC</span><b>41 ms</b></div><div class="srv"><span>Meetup</span><b>67 ms</b></div></div>
+<div class="card"><h3>Esta instalación</h3><div class="kv"><span>Cliente</span><b>PvPClient 0.1.0</b></div><div class="kv"><span>Java</span><b>21.0.5</b></div><div class="kv"><span>Módulos</span><b>9 de 9</b></div></div>
+</aside></div></body></html>

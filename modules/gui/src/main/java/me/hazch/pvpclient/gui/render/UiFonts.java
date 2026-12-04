@@ -46,7 +46,8 @@ public final class UiFonts {
 		return SIZED.computeIfAbsent(key, k -> new UiFont(GlyphAtlas.build(base(face).deriveFont((float) pixels))));
 	}
 
-	static Font load(Face face) throws IOException, FontFormatException {
+	/** The face's file as a one point font, also for the game's text (the font module). */
+	public static Font load(Face face) throws IOException, FontFormatException {
 		try (InputStream in = UiFonts.class.getResourceAsStream(FONT_DIR + face.file)) {
 			if (in == null) {
 				throw new IOException("Missing font " + face.file);

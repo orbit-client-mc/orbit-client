@@ -6,6 +6,7 @@ import java.util.List;
 import me.hazch.pvpclient.core.hud.ModuleHudElement;
 import me.hazch.pvpclient.core.module.Feature;
 import me.hazch.pvpclient.core.module.FeatureCategory;
+import me.hazch.pvpclient.core.module.FeatureKey;
 import me.hazch.pvpclient.core.module.ModuleFeature;
 import me.hazch.pvpclient.core.module.Setting;
 
@@ -22,7 +23,18 @@ sealed interface Card permits Card.FeatureCard, Card.HudCard {
 
 	boolean advantage();
 
+	/** Settings of its own. */
 	List<Setting> settings();
+
+	/** The keys it uses, changed in the same panel. */
+	default List<FeatureKey> keys() {
+		return List.of();
+	}
+
+	/** Whether there is anything to open its settings for. */
+	default boolean isConfigurable() {
+		return this instanceof HudCard || !settings().isEmpty() || !keys().isEmpty();
+	}
 
 	/** Features first (in module order), then HUD elements. */
 	static List<Card> of(List<ModuleFeature> features, List<ModuleHudElement> elements) {
@@ -62,6 +74,11 @@ sealed interface Card permits Card.FeatureCard, Card.HudCard {
 		@Override
 		public List<Setting> settings() {
 			return entry.feature().settings();
+		}
+
+		@Override
+		public List<FeatureKey> keys() {
+			return entry.feature().keys();
 		}
 	}
 

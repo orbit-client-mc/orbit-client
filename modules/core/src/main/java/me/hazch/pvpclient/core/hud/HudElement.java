@@ -8,8 +8,9 @@ import net.minecraft.client.Minecraft;
 /**
  * Something drawn on the in-game HUD that the player can move, scale, hide, add back and configure. Declared by
  * its module through {@code ClientModule#hudElements()}; third-party modules add theirs the same way. Each frame
- * the client calls {@link #update}, then reads the size and calls {@link #render} with the GL matrix already moved
- * and scaled to the element's place, so it draws from (0, 0) in GUI pixels. Render thread only.
+ * the client calls {@link #update}, then reads the size, draws the {@link #frame} and calls {@link #render} with
+ * the GL matrix already moved and scaled to the element's place, so it draws from (0, 0) in GUI pixels. Width and
+ * height are the content's, without the frame; zero means there is nothing to show. Render thread only.
  */
 public interface HudElement {
 
@@ -25,7 +26,17 @@ public interface HudElement {
 	/** Where it goes, and whether it shows, before the player changes it. */
 	HudPlacement defaultPlacement();
 
-	/** Its own options (colours, what to show), opened from its card or in the HUD editor. */
+	/** The box drawn behind the content; {@link HudFrame#NONE} for none. */
+	default HudFrame frame() {
+		return HudFrame.NONE;
+	}
+
+	/** The look it shares with every element (its box, then its text), shown before its own settings. */
+	default List<Setting> generalSettings() {
+		return frame().settings();
+	}
+
+	/** Options of its own (what to show and how), after the general ones. */
 	default List<Setting> settings() {
 		return List.of();
 	}

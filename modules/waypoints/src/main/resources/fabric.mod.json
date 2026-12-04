@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "pvpclient-waypoints",
+	"version": "${version}",
+	"name": "PvPClient Waypoints",
+	"description": "Waypoints saved per server, with profiles.",
+	"authors": ["hazch"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"pvpclient:module": ["me.hazch.pvpclient.waypoints.WaypointsModule"]
+	},
+	"mixins": ["pvpclient-waypoints.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": "1.8.9",
+		"java": ">=21",
+		"pvpclient-core": "*",
+		"pvpclient-gui": "*"
+	}
+}

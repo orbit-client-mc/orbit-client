@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.ObjLongConsumer;
 
 import me.hazch.pvpclient.core.config.Option;
 import me.hazch.pvpclient.core.hud.HudElement;
@@ -35,12 +36,27 @@ public final class ModuleRegistry {
 
 	/** Initialises all modules and returns the ids that started successfully. */
 	public List<String> initializeAll() {
-		return initializeAll(failure -> LOGGER.error("Module '{}' failed to initialise", failure.module().id(), failure.cause()));
+		return initializeAllTimed((id, nanos) -> { });
+	}
+
+	/** The same, telling {@code timed} how many nanoseconds each module took. */
+	public List<String> initializeAllTimed(ObjLongConsumer<String> timed) {
+		return initializeAll(failure -> LOGGER.error("Module '{}' failed to initialise", failure.module().id(), failure.cause()),
+			timed);
 	}
 
 	List<String> initializeAll(Consumer<Failure> onFailure) {
+		return initializeAll(onFailure, (id, nanos) -> { });
+	}
+
+	private List<String> initializeAll(Consumer<Failure> onFailure, ObjLongConsumer<String> timed) {
 		return modules.stream()
-			.filter(module -> tryInitialize(module, onFailure))
+			.filter(module -> {
+				long began = System.nanoTime();
+				boolean started = tryInitialize(module, onFailure);
+				timed.accept(module.id(), System.nanoTime() - began);
+				return started;
+			})
 			.map(ClientModule::id)
 			.toList();
 	}
@@ -118,7 +134,11 @@ public final class ModuleRegistry {
 					throw new IllegalStateException("Invalid or duplicate HUD element id '" + element.id() + "'");
 				}
 				Objects.requireNonNull(element.defaultPlacement(), "defaultPlacement of " + element.id());
+				requireDeclared(options, element.generalSettings(), element.id());
 				requireDeclared(options, element.settings(), element.id());
+				for (Option<?> option : element.frame().options()) {
+					requireDeclared(options, option, element.id());
+				}
 			}
 			return declared.stream().map(element -> new ModuleHudElement(module.id(), element)).toList();
 		} catch (RuntimeException | LinkageError e) {

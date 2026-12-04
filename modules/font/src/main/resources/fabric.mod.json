@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "pvpclient-font",
+	"version": "${version}",
+	"name": "PvPClient Font",
+	"description": "A custom font for the game's text, optionally over the texture pack's.",
+	"authors": ["hazch"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"pvpclient:module": ["me.hazch.pvpclient.font.FontModule"]
+	},
+	"mixins": ["pvpclient-font.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.0",
+		"minecraft": "1.8.9",
+		"java": ">=21",
+		"pvpclient-core": "*",
+		"pvpclient-gui": "*"
+	}
+}

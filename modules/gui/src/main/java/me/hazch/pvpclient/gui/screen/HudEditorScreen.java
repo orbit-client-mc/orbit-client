@@ -3,6 +3,8 @@ package me.hazch.pvpclient.gui.screen;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 import me.hazch.pvpclient.core.hud.ClientHud;
 import me.hazch.pvpclient.core.hud.HudGeometry;
@@ -16,9 +18,10 @@ import org.lwjgl.input.Mouse;
 
 /**
  * The HUD editor, over the live game: every shown element with sample content. Left click selects and drags
- * (snapping to guides), the wheel scales, a right click opens the element's dialog with its size and settings,
- * and a toolbar adds hidden elements, resets and finishes. The layout is saved when the editor closes. Input and state here, drawing in
- * {@link HudEditorView}; element positions are in GUI pixels, the editor's own widgets in real pixels.
+ * (snapping to guides), dragging a corner or the wheel resizes, a right click opens the element's settings sheet,
+ * and a toolbar opens the modules, adds hidden elements, resets and finishes. The layout is saved when the editor
+ * closes. Input and state here, drawing in {@link HudEditorView}; element positions are in GUI pixels, the
+ * editor's own widgets in real pixels.
  */
 public final class HudEditorScreen extends Screen {
 
@@ -36,9 +39,14 @@ public final class HudEditorScreen extends Screen {
 	/** How far, in real pixels, the mouse must move before a click on an element becomes a drag. */
 	private static final float DRAG_START_PIXELS = 3.0F;
 	private static final float WHEEL_SCALE_STEP = 0.1F;
-	private static final float SCALE_ROUNDING = 20.0F;
+
+	/** A corner being dragged: the element as it was when the button went down. */
+	private record Resize(ModuleHudElement element, HudResize.Corner corner, HudGeometry.Box start, int width,
+			int height, float grabX, float grabY) {
+	}
 
 	private final Screen parent;
+	private final int toggleKey;
 	private final HudEditorView view = new HudEditorView();
 	private final Map<String, HudGeometry.Box> boxes = new HashMap<>();
 	private String selectedKey;
@@ -58,15 +66,23 @@ public final class HudEditorScreen extends Screen {
 	private boolean snapping = true;
 	private boolean addOpen;
 	private boolean dialogOpen;
+	/** Which side the sheet is on; chosen when it opens, so that it does not jump while the element changes. */
+	private boolean dialogOnLeft;
 	private float dialogScroll;
+	private Resize resize;
 	private int guiWidth;
 	private int guiHeight;
 	private int guiScale = 1;
 
-	/** @param selectedKey element to select at once (from its card), or null */
-	public HudEditorScreen(Screen parent, String selectedKey) {
+	/**
+	 * @param parent      shown again on close (null returns to the game)
+	 * @param selectedKey element to select at once (from its card), or null
+	 * @param toggleKey   key that also closes the editor (the one that opens it), or -1
+	 */
+	public HudEditorScreen(Screen parent, String selectedKey, int toggleKey) {
 		this.parent = parent;
 		this.selectedKey = selectedKey;
+		this.toggleKey = toggleKey;
 	}
 
 	@Override
@@ -76,6 +92,9 @@ public final class HudEditorScreen extends Screen {
 
 	@Override
 	public void removed() {
+		dragging = null;
+		dragStarted = false;
+		resize = null;
 		ClientHud.setEditing(false);
 		ClientHud.save();
 	}
@@ -94,6 +113,7 @@ public final class HudEditorScreen extends Screen {
 		int pixelX = Mouse.getX();
 		int pixelY = minecraft.height - Mouse.getY() - 1;
 		moveDragged(pixelX, pixelY);
+		moveResized(pixelX, pixelY);
 
 		GuiElement.fill(0, 0, guiWidth, guiHeight, DIM);
 		boxes.clear();
@@ -111,6 +131,7 @@ public final class HudEditorScreen extends Screen {
 		}
 		if (selectedKey != null && !boxes.containsKey(selectedKey)) {
 			selectedKey = null;
+			dialogOpen = false;
 		}
 		view.paint(this, minecraft.width, minecraft.height, pixelX, pixelY, Mouse.isButtonDown(LEFT_BUTTON));
 		dialogScroll = Math.max(0.0F, Math.min(dialogScroll, view.maxDialogScroll()));
@@ -140,13 +161,17 @@ public final class HudEditorScreen extends Screen {
 			ModuleHudElement hit = elementAt(x / (float) guiScale, y / (float) guiScale);
 			if (hit != null) {
 				select(hit);
-				dialogOpen = true;
+				openDialog(hit);
 			} else {
 				dialogOpen = false;
 			}
 		}
 		if (Mouse.getEventButtonState() && Mouse.getEventButton() == LEFT_BUTTON && !view.press(x, y)) {
 			addOpen = false;
+			// Corners come first: they reach a little outside their element.
+			if (startResize(x, y)) {
+				return;
+			}
 			ModuleHudElement hit = elementAt(x / (float) guiScale, y / (float) guiScale);
 			select(hit);
 			if (hit != null) {
@@ -175,6 +200,11 @@ public final class HudEditorScreen extends Screen {
 			} else {
 				done();
 			}
+			return;
+		}
+		// Not while the mouse holds an element: the same Shift keeps a drag on one axis.
+		if (key == toggleKey && dragging == null && resize == null) {
+			done();
 			return;
 		}
 		ModuleHudElement selected = selected();
@@ -242,18 +272,68 @@ public final class HudEditorScreen extends Screen {
 		moveTo(dragging, left, top);
 	}
 
+	/** Starts resizing when the pointer is on a corner of the selected element or of the one under it. */
+	private boolean startResize(int pixelX, int pixelY) {
+		for (ModuleHudElement element : resizable(pixelX, pixelY)) {
+			HudGeometry.Box box = boxes.get(element.key());
+			HudResize.Corner corner = view.cornerAt(box, guiScale, pixelX, pixelY).orElse(null);
+			if (corner != null) {
+				select(element);
+				float cornerX = corner.isLeft() ? box.x() : box.x() + box.width();
+				float cornerY = corner.isTop() ? box.y() : box.y() + box.height();
+				resize = new Resize(element, corner, box, HudRenderer.width(element.element()),
+					HudRenderer.height(element.element()), cornerX - pixelX / (float) guiScale,
+					cornerY - pixelY / (float) guiScale);
+				dragX = box.x();
+				dragY = box.y();
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** The elements whose corners work at a point: the selected one, then the one under the pointer. */
+	List<ModuleHudElement> resizable(int pixelX, int pixelY) {
+		ModuleHudElement selected = selected();
+		ModuleHudElement under = elementAt(pixelX / (float) guiScale, pixelY / (float) guiScale);
+		return Stream.of(selected != null && boxes.containsKey(selected.key()) ? selected : null, under)
+			.filter(Objects::nonNull)
+			.distinct()
+			.toList();
+	}
+
+	private void moveResized(int pixelX, int pixelY) {
+		if (resize == null) {
+			return;
+		}
+		if (!Mouse.isButtonDown(LEFT_BUTTON) || resize.width() <= 0 || resize.height() <= 0) {
+			resize = null;
+			return;
+		}
+		HudResize.Result result = HudResize.of(resize.corner(), resize.start(), resize.width(), resize.height(),
+			pixelX / (float) guiScale + resize.grabX(), pixelY / (float) guiScale + resize.grabY(), guiWidth, guiHeight);
+		ModuleHudElement element = resize.element();
+		HudPlacement placement = ClientHud.placement(element).withScale(result.scale());
+		ClientHud.setPlacement(element, HudGeometry.moveTo(placement, result.left(), result.top(), resize.width(),
+			resize.height(), guiWidth, guiHeight));
+		dragX = result.left();
+		dragY = result.top();
+	}
+
 	private static float clamp(float value, float max) {
 		return Math.max(0, Math.min(value, Math.max(0, max)));
 	}
 
+	/** Whether the element follows the mouse, so it is drawn at the exact position rather than the stored one. */
 	private boolean isMoving(ModuleHudElement element) {
-		return dragStarted && dragging != null && dragging.key().equals(element.key());
+		return dragStarted && dragging != null && dragging.key().equals(element.key())
+			|| resize != null && resize.element().key().equals(element.key());
 	}
 
 	private void moveTo(ModuleHudElement element, float left, float top) {
 		HudPlacement placement = ClientHud.placement(element);
-		ClientHud.setPlacement(element, HudGeometry.moveTo(placement, left, top, element.element().width(),
-			element.element().height(), guiWidth, guiHeight));
+		ClientHud.setPlacement(element, HudGeometry.moveTo(placement, left, top, HudRenderer.width(element.element()),
+			HudRenderer.height(element.element()), guiWidth, guiHeight));
 	}
 
 	private void nudge(ModuleHudElement element, int dx, int dy) {
@@ -297,6 +377,11 @@ public final class HudEditorScreen extends Screen {
 
 	ModuleHudElement dragged() {
 		return isDragging() ? dragging : null;
+	}
+
+	/** The element being resized, or null. */
+	ModuleHudElement resized() {
+		return resize == null ? null : resize.element();
 	}
 
 	/** The vertical guide the dragged element snapped to, or null. */
@@ -348,6 +433,32 @@ public final class HudEditorScreen extends Screen {
 		return dialogOpen;
 	}
 
+	boolean dialogOnLeft() {
+		return dialogOnLeft;
+	}
+
+	/** Shows the settings on the half of the screen the element is not in. */
+	private void openDialog(ModuleHudElement element) {
+		HudGeometry.Box box = boxes.get(element.key());
+		dialogOnLeft = box != null && box.x() + box.width() / 2 > guiWidth / 2.0F;
+		dialogOpen = true;
+	}
+
+	/** Selects the element with this key, if any, when the editor is shown again. */
+	void focus(String key) {
+		if (key != null) {
+			selectedKey = key;
+			dialogOpen = false;
+			dialogScroll = 0.0F;
+		}
+	}
+
+	/** The module screen; back to it when the editor was opened from there. */
+	void openModules() {
+		addOpen = false;
+		minecraft.openScreen(parent instanceof ModulesScreen ? parent : new ModulesScreen(this, toggleKey));
+	}
+
 	void closeDialog() {
 		dialogOpen = false;
 	}
@@ -379,8 +490,7 @@ public final class HudEditorScreen extends Screen {
 	}
 
 	void rescale(ModuleHudElement element, float scale) {
-		float rounded = Math.round(scale * SCALE_ROUNDING) / SCALE_ROUNDING;
-		ClientHud.setPlacement(element, ClientHud.placement(element).withScale(rounded));
+		ElementSettings.rescale(element, scale);
 	}
 
 	void resetAll() {

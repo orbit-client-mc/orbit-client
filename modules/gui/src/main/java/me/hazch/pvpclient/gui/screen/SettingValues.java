@@ -10,8 +10,8 @@ import me.hazch.pvpclient.core.config.Option;
 final class SettingValues {
 
 	/** Minecraft's chat colours, offered as swatches for colour settings. */
-	static final List<Integer> PALETTE = List.of(0xFFFFFF, 0xAAAAAA, 0x555555, 0xFF5555, 0xFFAA00, 0xFFFF55, 0x55FF55,
-		0x55FFFF, 0x5555FF, 0xFF55FF);
+	static final List<Integer> PALETTE = List.of(0xFFFFFF, 0xAAAAAA, 0x555555, 0x000000, 0xFF5555, 0xFFAA00,
+		0xFFFF55, 0x55FF55, 0xAA0000, 0xAA00AA, 0x00AA00, 0x00AAAA, 0x55FFFF, 0x5555FF, 0x0000AA, 0xFF55FF);
 
 	private SettingValues() {
 	}
