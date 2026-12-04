@@ -39,6 +39,16 @@ pnpm tauri build         # instalador NSIS
 launcher inician sesión. No es un secreto, pero identifica a este proyecto: si publicas un fork, registra
 tu propia app de Azure y pon su ID.
 
+## Publicar una versión
+
+Haz push (o merge) a la rama `release`. GitHub Actions compila los dos jars y el instalador y los publica como
+release; el launcher instalado descarga el jar nuevo la próxima vez que se pulse Jugar.
+
+La versión sale sola: la de los archivos (`gradle.properties`) mientras no tenga release, y después el siguiente
+parche (0.1.2, 0.1.3…). Para empezar la 0.2.0, cambia la versión en `gradle.properties`,
+`mods-modern/gradle.properties`, `launcher/package.json`, `launcher/src-tauri/tauri.conf.json` y
+`launcher/src-tauri/Cargo.toml`.
+
 ## Licencia
 
 El código de Orbit client está bajo la [licencia MIT](LICENSE). Lo que se incluye de terceros conserva su
