@@ -9,6 +9,11 @@ on:
         type: string
         required: false
         default: ""
+      release:
+        description: Builds the installer fully optimized, as it ships.
+        type: boolean
+        required: false
+        default: false
     outputs:
       version:
         description: The version every part agrees on.
@@ -101,32 +106,16 @@ jobs:
           path: release-files/*.jar
           if-no-files-found: error
 
-  launcher:
-    name: Launcher
-    needs: version
+  # Checks and installer run side by side: each one alone takes about as long as the other.
+  launcher-checks:
+    name: Launcher - pruebas
     runs-on: windows-latest
     defaults:
       run:
         working-directory: launcher
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          package_json_file: launcher/package.json
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: launcher/pnpm-lock.yaml
-      # The same Rust as on the development machine, so a new compiler's lints cannot break a release.
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: 1.92.0
-          components: clippy, rustfmt
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: launcher/src-tauri
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/launcher-setup
       - name: Tipos
         run: pnpm exec tsc --noEmit
       - name: Pruebas del frontend
@@ -140,6 +129,22 @@ jobs:
       - name: Pruebas del backend
         working-directory: launcher/src-tauri
         run: cargo test
+
+  launcher:
+    name: Launcher - instalador
+    needs: version
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: launcher
+    env:
+      # Only a release gets Cargo.toml's slow whole-program optimization; any other build just checks
+      # that the installer is still made, in a fraction of the time.
+      CARGO_PROFILE_RELEASE_LTO: ${{ inputs.release && 'true' || 'false' }}
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: ${{ inputs.release && '1' || '16' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/launcher-setup
       # Only differs in a release that raised the patch number by itself; nothing is committed.
       - name: Versión del launcher
         shell: bash

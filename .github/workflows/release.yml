@@ -46,6 +46,7 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       version: ${{ needs.new-version.outputs.version }}
+      release: true
 
   publish:
     name: Publicar
