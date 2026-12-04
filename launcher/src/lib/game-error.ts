@@ -23,6 +23,7 @@ const KIND_TABLE: Readonly<Record<GameErrorKind, true>> = {
   diskSpace: true,
   installCancelled: true,
   projectJarMissing: true,
+  clientUnavailable: true,
   classpathListMissing: true,
   filesMissing: true,
   invalidJvmArgs: true,
@@ -134,6 +135,12 @@ export function describeGameError(failure: GameFailure): GameErrorView {
       return {
         message: "Todavía no hay un cliente compilado para iniciar.",
         next: `Ejecuta «gradlew remapJar» en la carpeta del proyecto. El launcher busca el jar en ${failure.libsDir}.`,
+      };
+    case "clientUnavailable":
+      return {
+        message: "No se pudo descargar el cliente Orbit.",
+        next: "Comprueba la conexión a internet y pulsa Jugar otra vez.",
+        detail: failure.message,
       };
     case "classpathListMissing":
       return {

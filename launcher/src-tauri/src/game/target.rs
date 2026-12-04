@@ -12,7 +12,7 @@ const PACK_PREFIX: &str = "pack:";
 
 /// The one downloaded version Orbit's own mods are built for.
 const ORBIT_VERSION: GameVersion = GameVersion::release(26, 1, 2);
-const ORBIT_189_ID: &str = "1.8.9-orbit";
+pub(crate) const ORBIT_189_ID: &str = "1.8.9-orbit";
 const ORBIT_2612_ID: &str = "26.1.2-orbit";
 
 /// A fixed choice. Its id is `<version>-<mode>`.

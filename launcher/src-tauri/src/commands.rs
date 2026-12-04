@@ -192,7 +192,7 @@ impl GameState {
         let service = GameService::new(
             Arc::new(TauriSink(app.clone())),
             Instance::default_in(&data_dir),
-            LocalLayout::from_environment(project::project_root()),
+            project::project_root().map(LocalLayout::from_environment),
             JavaSearch::from_environment(),
         )
         .with_vanilla(data_dir, MojangEndpoints::mojang())

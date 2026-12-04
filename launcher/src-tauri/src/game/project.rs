@@ -18,14 +18,21 @@ const SOURCE_ROOTS: &[&str] = &["src", "modules"];
 const IGNORED_FOLDERS: &[&str] = &["build", ".gradle", "node_modules", ".git", "run"];
 const NOT_THE_CLIENT: &[&str] = &["-sources.jar", "-dev.jar", "-javadoc.jar"];
 
-/// The client repository: `PVPCLIENT_PROJECT_DIR`, or the folder two levels above this crate
-/// (`launcher/src-tauri` lives inside the repository).
-pub fn project_root() -> PathBuf {
+/// The client repository the 1.8.9 client is started from: `PVPCLIENT_PROJECT_DIR`, or in a debug
+/// build the folder two levels above this crate (`launcher/src-tauri` lives inside the repository).
+///
+/// `None` in a release build without the variable, which then plays the published client. The
+/// folder the launcher was built in means nothing on a player's PC, and whoever could create it
+/// there would choose the code the game runs with the player's session.
+pub fn project_root() -> Option<PathBuf> {
     let root = std::env::var_os(PROJECT_DIR_ENV)
         .filter(|value| !value.is_empty())
         .map(PathBuf::from)
-        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(".."));
-    without_dot_segments(&root)
+        .or_else(|| {
+            cfg!(debug_assertions)
+                .then(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(".."))
+        })?;
+    Some(without_dot_segments(&root))
 }
 
 /// `a/b/../c` -> `a/c`, without touching the disk (so no `\\?\` prefix on Windows).
@@ -167,7 +174,7 @@ mod tests {
 
     #[test]
     fn the_project_root_has_no_dot_segments() {
-        let root = project_root();
+        let root = project_root().expect("tests are debug builds");
 
         assert!(
             !root.components().any(|part| part == Component::ParentDir),

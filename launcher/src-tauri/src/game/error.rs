@@ -35,6 +35,9 @@ pub enum GameError {
     InstallCancelled,
     #[error("no client jar in {libs_dir}; build it with `gradlew remapJar`")]
     ProjectJarMissing { libs_dir: String },
+    /// The published 1.8.9 client could not be downloaded, and none was downloaded before.
+    #[error("the Orbit client could not be downloaded: {message}")]
+    ClientUnavailable { message: String },
     #[error("Loom's classpath list does not exist: {path}")]
     ClasspathListMissing { path: String },
     #[error("{what} is missing: {path}")]

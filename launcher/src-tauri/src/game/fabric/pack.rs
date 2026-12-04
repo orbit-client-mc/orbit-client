@@ -5,7 +5,12 @@
 //! `pack-26.1.2.json` comes from Fabric's profile JSON and Modrinth's version records. The loader
 //! jar has no published size or hash in the profile; its SHA-1 was checked against Maven's `.sha1`.
 
+use std::path::Path;
+
 use serde::{Deserialize, Serialize};
+
+use crate::game::mojang::fetch::{Checksum, Download};
+use crate::game::mojang::install::{InstallError, safe_relative};
 
 const PACK_26_1_2: &str = include_str!("pack-26.1.2.json");
 
@@ -47,6 +52,25 @@ impl FabricPack {
     pub fn for_26_1_2() -> Self {
         serde_json::from_str(PACK_26_1_2).expect("the embedded pack is valid, a test parses it")
     }
+}
+
+/// Each library as a download into `shared/libraries/`, at its Maven path.
+pub(crate) fn library_downloads<'a>(
+    libraries: impl IntoIterator<Item = &'a PackLibrary>,
+    shared: &Path,
+) -> Result<Vec<Download>, InstallError> {
+    let folder = shared.join("libraries");
+    libraries
+        .into_iter()
+        .map(|library| {
+            Ok(Download {
+                url: library.url.clone(),
+                dest: folder.join(safe_relative(&library.path)?),
+                checksum: Checksum::Sha1(library.sha1.clone()),
+                size: library.size,
+            })
+        })
+        .collect()
 }
 
 #[cfg(test)]

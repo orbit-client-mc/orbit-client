@@ -10,7 +10,7 @@ use super::GameError;
 use super::instance::Prepared;
 use super::java::JavaRuntime;
 use super::sandbox::Container;
-use super::sources::{ASSET_INDEX, GameFiles, MINECRAFT_VERSION};
+use super::sources::{GameFiles, MINECRAFT_VERSION};
 
 pub const MAIN_CLASS: &str = "net.fabricmc.loader.impl.launch.knot.KnotClient";
 /// Printed by the client's own module once it is up.
@@ -140,7 +140,7 @@ pub fn build(inputs: LaunchInputs<'_>) -> Result<LaunchCommand, GameError> {
             "--assetsDir",
             files.assets_dir.to_string_lossy().into_owned(),
         ),
-        ("--assetIndex", ASSET_INDEX.to_owned()),
+        ("--assetIndex", files.asset_index.clone()),
         ("--accessToken", token.clone()),
         ("--uuid", session.uuid().to_owned()),
         ("--userProperties", "{}".to_owned()),
@@ -192,6 +192,7 @@ mod tests {
             client_jar: PathBuf::from("C:/loom/minecraft-client.jar"),
             intermediary_tiny: PathBuf::from("C:/loom/x.tiny"),
             assets_dir: PathBuf::from("C:/loom/assets"),
+            asset_index: "1.8".to_owned(),
         };
         let prepared = Prepared {
             log4j_config: PathBuf::from("C:/inst/.pvpclient/log4j2.xml"),
@@ -258,7 +259,7 @@ mod tests {
         assert_eq!(value_after(&command.args, "--accessToken"), TOKEN);
         assert_eq!(value_after(&command.args, "--userType"), "msa");
         assert_eq!(value_after(&command.args, "--version"), "1.8.9");
-        assert_eq!(value_after(&command.args, "--assetIndex"), "1.8.9-1.8");
+        assert_eq!(value_after(&command.args, "--assetIndex"), "1.8");
         assert_eq!(value_after(&command.args, "--userProperties"), "{}");
         assert_eq!(command.secrets, [TOKEN]);
     }

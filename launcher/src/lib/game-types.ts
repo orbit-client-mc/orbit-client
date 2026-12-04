@@ -59,6 +59,8 @@ export type GameError =
   /** The player stopped the download. */
   | { readonly kind: "installCancelled" }
   | { readonly kind: "projectJarMissing"; readonly libsDir: string }
+  /** The published client could not be downloaded, and none was downloaded before. */
+  | { readonly kind: "clientUnavailable"; readonly message: string }
   | { readonly kind: "classpathListMissing"; readonly path: string }
   | { readonly kind: "filesMissing"; readonly what: string; readonly path: string }
   | { readonly kind: "invalidJvmArgs"; readonly arg: string | null; readonly code: IssueCode }

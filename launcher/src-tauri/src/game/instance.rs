@@ -1,18 +1,20 @@
 //! The game folder the launcher owns (`%APPDATA%/PvPClient/instances/default`): the mods the
 //! client needs, the intermediary mappings and the launcher's own log4j configuration.
 //!
-//! `mods/` is kept in step with the build, copying a jar only when it changed. Only stale copies of
-//! the client's own jar are removed from it; anything else the player put there is left alone.
+//! `mods/` is kept in step with the client, copying a jar only when it changed. Only stale copies
+//! of the client's own jar are removed from it, whether built locally or published; anything else
+//! the player put there is left alone.
 
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
 use super::GameError;
-use super::project::ProjectJar;
 use super::sources::GameFiles;
 
-const CLIENT_JAR_PREFIX: &str = "pvpclient-";
+/// The client's own jar, as the local build names it and as a downloaded release is saved. Only one
+/// may be in `mods`: two copies of one mod id stop Fabric.
+const CLIENT_JAR_PREFIXES: &[&str] = &["pvpclient-", "orbit-client-"];
 
 /// The launcher's log4j configuration. Loom's does not work on 1.8.9 (`LoggerNamePatternSelector`
 /// and `Queue` are plugins that this game's jar does not ship), so this one uses only standard
@@ -98,16 +100,17 @@ impl Instance {
         })
     }
 
-    pub fn prepare(&self, jar: &ProjectJar, files: &GameFiles) -> Result<Prepared, GameError> {
+    /// `jar` is the client's own jar, built locally or downloaded.
+    pub fn prepare(&self, jar: &Path, files: &GameFiles) -> Result<Prepared, GameError> {
         self.prepare_io(jar, files)
             .map_err(|error| GameError::Instance {
                 message: error.to_string(),
             })
     }
 
-    fn prepare_io(&self, jar: &ProjectJar, files: &GameFiles) -> io::Result<Prepared> {
+    fn prepare_io(&self, jar: &Path, files: &GameFiles) -> io::Result<Prepared> {
         let launcher_dir = self.dir.join(".pvpclient");
-        let wanted: Vec<&Path> = std::iter::once(jar.path.as_path())
+        let wanted: Vec<&Path> = std::iter::once(jar)
             .chain(files.mods.iter().map(PathBuf::as_path))
             .collect();
         sync_mods(&self.dir.join("mods"), &wanted)?;
@@ -132,8 +135,11 @@ fn sync_mods(mods_dir: &Path, wanted: &[&Path]) -> io::Result<()> {
     let wanted_names: Vec<_> = wanted.iter().filter_map(|path| path.file_name()).collect();
     for entry in fs::read_dir(mods_dir)?.filter_map(|entry| entry.ok()) {
         let name = entry.file_name();
-        let is_client_jar = name.to_string_lossy().starts_with(CLIENT_JAR_PREFIX)
-            && name.to_string_lossy().ends_with(".jar");
+        let text = name.to_string_lossy();
+        let is_client_jar = CLIENT_JAR_PREFIXES
+            .iter()
+            .any(|prefix| text.starts_with(prefix))
+            && text.ends_with(".jar");
         if is_client_jar && !wanted_names.contains(&name.as_os_str()) {
             fs::remove_file(entry.path())?;
         }
@@ -227,6 +233,8 @@ mod tests {
     }
     use std::time::{Duration, SystemTime};
 
+    use crate::game::project::ProjectJar;
+
     struct Fixture {
         _root: tempfile::TempDir,
         instance: Instance,
@@ -268,6 +276,7 @@ mod tests {
             client_jar: cache.join("minecraft-client.jar"),
             intermediary_tiny: cache.join("calamus.tiny"),
             assets_dir: cache.join("assets"),
+            asset_index: "1.8".to_owned(),
         };
         Fixture {
             instance: Instance::new(root.path().join("instance")),
@@ -281,7 +290,7 @@ mod tests {
     fn puts_the_client_and_its_mods_in_the_mods_folder() {
         let f = fixture();
 
-        f.instance.prepare(&f.jar, &f.files).unwrap();
+        f.instance.prepare(&f.jar.path, &f.files).unwrap();
 
         let mods = f.instance.dir().join("mods");
         assert_eq!(
@@ -292,13 +301,30 @@ mod tests {
     }
 
     #[test]
+    fn a_published_client_replaces_the_local_build_and_back() {
+        let f = fixture();
+        let mods = f.instance.dir().join("mods");
+        f.instance.prepare(&f.jar.path, &f.files).unwrap();
+        let published = f._root.path().join("orbit-client-0.2.0+mc1.8.9.jar");
+        write(&published, b"published", 500);
+
+        f.instance.prepare(&published, &f.files).unwrap();
+        assert!(!mods.join("pvpclient-0.1.0.jar").exists());
+        assert!(mods.join("orbit-client-0.2.0+mc1.8.9.jar").is_file());
+
+        f.instance.prepare(&f.jar.path, &f.files).unwrap();
+        assert!(mods.join("pvpclient-0.1.0.jar").is_file());
+        assert!(!mods.join("orbit-client-0.2.0+mc1.8.9.jar").exists());
+    }
+
+    #[test]
     fn removes_an_old_copy_of_the_client_but_leaves_other_mods_alone() {
         let f = fixture();
         let mods = f.instance.dir().join("mods");
         write(&mods.join("pvpclient-0.0.9.jar"), b"old", 500);
         write(&mods.join("some-mod.jar"), b"players own", 500);
 
-        f.instance.prepare(&f.jar, &f.files).unwrap();
+        f.instance.prepare(&f.jar.path, &f.files).unwrap();
 
         assert!(!mods.join("pvpclient-0.0.9.jar").exists());
         assert!(mods.join("some-mod.jar").exists());
@@ -307,7 +333,7 @@ mod tests {
     #[test]
     fn does_not_copy_a_file_that_has_not_changed() {
         let f = fixture();
-        f.instance.prepare(&f.jar, &f.files).unwrap();
+        f.instance.prepare(&f.jar.path, &f.files).unwrap();
         let target = f.instance.dir().join("mods").join("osl-core.jar");
         // A read-only target makes any attempt to copy over it fail, so success proves no copy.
         let original = fs::metadata(&target).unwrap().permissions();
@@ -315,7 +341,7 @@ mod tests {
         read_only.set_readonly(true);
         fs::set_permissions(&target, read_only).unwrap();
 
-        let result = f.instance.prepare(&f.jar, &f.files);
+        let result = f.instance.prepare(&f.jar.path, &f.files);
 
         fs::set_permissions(&target, original).unwrap();
         result.unwrap();
@@ -324,7 +350,7 @@ mod tests {
     #[test]
     fn restores_a_copy_whose_time_differs_from_the_source() {
         let f = fixture();
-        f.instance.prepare(&f.jar, &f.files).unwrap();
+        f.instance.prepare(&f.jar.path, &f.files).unwrap();
         let target = f.instance.dir().join("mods").join("osl-core.jar");
         let source_time = fs::metadata(&target).unwrap().modified().unwrap();
         fs::File::options()
@@ -334,7 +360,7 @@ mod tests {
             .set_modified(SystemTime::now())
             .unwrap();
 
-        f.instance.prepare(&f.jar, &f.files).unwrap();
+        f.instance.prepare(&f.jar.path, &f.files).unwrap();
 
         assert_eq!(
             fs::metadata(&target).unwrap().modified().unwrap(),
@@ -345,10 +371,10 @@ mod tests {
     #[test]
     fn copies_a_rebuilt_client_over_the_old_one() {
         let f = fixture();
-        f.instance.prepare(&f.jar, &f.files).unwrap();
+        f.instance.prepare(&f.jar.path, &f.files).unwrap();
         write(&f.jar.path, b"a newer and longer client build", 10);
 
-        f.instance.prepare(&f.jar, &f.files).unwrap();
+        f.instance.prepare(&f.jar.path, &f.files).unwrap();
 
         let copied = fs::read(f.instance.dir().join("mods/pvpclient-0.1.0.jar")).unwrap();
         assert_eq!(copied, b"a newer and longer client build");
@@ -358,7 +384,7 @@ mod tests {
     fn makes_the_intermediary_folder_loader_expects() {
         let f = fixture();
 
-        let prepared = f.instance.prepare(&f.jar, &f.files).unwrap();
+        let prepared = f.instance.prepare(&f.jar.path, &f.files).unwrap();
 
         let tiny = prepared
             .intermediary_dir
@@ -374,7 +400,7 @@ mod tests {
     fn writes_a_log4j_config_with_standard_plugins_only() {
         let f = fixture();
 
-        let prepared = f.instance.prepare(&f.jar, &f.files).unwrap();
+        let prepared = f.instance.prepare(&f.jar.path, &f.files).unwrap();
 
         let config = fs::read_to_string(prepared.log4j_config).unwrap();
         assert!(config.contains("[%d{HH:mm:ss}] [%t/%level]"));
@@ -388,7 +414,7 @@ mod tests {
         let f = fixture();
         fs::remove_file(&f.jar.path).unwrap();
 
-        let error = f.instance.prepare(&f.jar, &f.files).unwrap_err();
+        let error = f.instance.prepare(&f.jar.path, &f.files).unwrap_err();
 
         assert!(matches!(error, GameError::Instance { .. }));
     }

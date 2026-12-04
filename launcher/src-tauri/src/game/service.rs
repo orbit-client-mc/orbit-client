@@ -35,6 +35,7 @@ use super::mojang::natives;
 use super::project::{self, ProjectJar};
 use super::release::{self, ReleaseSource};
 use super::sandbox::Isolation;
+use super::sources::published::LegacyPack;
 use super::sources::{self, GameFiles, LocalLayout};
 use super::supervisor::{EventSink, GameStatus, Reservation, Supervisor, SupervisorConfig};
 use super::target::{LaunchTarget, PlayTarget};
@@ -44,12 +45,12 @@ use super::target::{LaunchTarget, PlayTarget};
 #[serde(rename_all = "camelCase")]
 pub struct Readiness {
     pub target: PlayTarget,
-    /// The Minecraft version this choice downloads; `None` for the local client build and for a
+    /// The Minecraft version this choice plays; `None` for the local client build and for a
     /// modpack that is not there.
     pub minecraft: Option<String>,
     /// The major version this choice runs on; 0 for a modpack that is not there.
     pub java_major: u32,
-    /// Whether a vanilla version is already downloaded; `None` for the local client build.
+    /// Whether what this choice downloads is all there; `None` for the local client build.
     pub installed: Option<bool>,
     pub java: Option<JavaRuntime>,
     pub jar: Option<ProjectJar>,
@@ -69,6 +70,7 @@ mod choice;
 mod contain;
 mod mod_ops;
 mod pack_ops;
+mod published;
 
 pub use pack_ops::{PackInstalled, PackSummary};
 
@@ -91,19 +93,23 @@ struct Vanilla {
 
 struct Resolved {
     java: JavaRuntime,
-    jar: ProjectJar,
+    /// The client's own jar.
+    jar: PathBuf,
     files: GameFiles,
 }
 
 pub struct GameService {
     supervisor: Supervisor,
     instance: Instance,
-    layout: LocalLayout,
+    /// Where the local 1.8.9 build is. Without it, the 1.8.9 client is the published one.
+    layout: Option<LocalLayout>,
     search: JavaSearch,
     java: Mutex<HashMap<u32, JavaRuntime>>,
     changing_folder: AtomicBool,
     vanilla: Option<Vanilla>,
     fabric: FabricPack,
+    /// The files of the published 1.8.9 client.
+    legacy: LegacyPack,
     fabric_endpoints: FabricEndpoints,
     modrinth: Modrinth,
     /// Where Orbit's own jar for the Orbit mode comes from; without it the mode has only the pinned
@@ -119,7 +125,7 @@ impl GameService {
     pub fn new(
         sink: Arc<dyn EventSink>,
         instance: Instance,
-        layout: LocalLayout,
+        layout: impl Into<Option<LocalLayout>>,
         search: JavaSearch,
     ) -> Self {
         Self::with_config(sink, instance, layout, search, SupervisorConfig::default())
@@ -128,19 +134,20 @@ impl GameService {
     pub fn with_config(
         sink: Arc<dyn EventSink>,
         instance: Instance,
-        layout: LocalLayout,
+        layout: impl Into<Option<LocalLayout>>,
         search: JavaSearch,
         config: SupervisorConfig,
     ) -> Self {
         Self {
             supervisor: Supervisor::with_config(sink, config),
             instance,
-            layout,
+            layout: layout.into(),
             search,
             java: Mutex::new(HashMap::new()),
             changing_folder: AtomicBool::new(false),
             vanilla: None,
             fabric: FabricPack::for_26_1_2(),
+            legacy: LegacyPack::for_1_8_9(),
             fabric_endpoints: FabricEndpoints::production(),
             modrinth: Modrinth::new(ModrinthEndpoints::production()),
             orbit_release: None,
@@ -165,6 +172,12 @@ impl GameService {
         self
     }
 
+    /// Replaces the pinned files of the published 1.8.9 client; tests point them at a local server.
+    pub fn with_legacy_pack(mut self, pack: LegacyPack) -> Self {
+        self.legacy = pack;
+        self
+    }
+
     /// Points the loader profiles of modpacks somewhere else; tests use a local server.
     pub fn with_fabric_endpoints(mut self, endpoints: FabricEndpoints) -> Self {
         self.fabric_endpoints = endpoints;
@@ -185,7 +198,7 @@ impl GameService {
 
     /// The mods the launcher itself puts in the target's folder.
     fn base_mods(&self, target: LaunchTarget) -> Vec<PackMod> {
-        self.base_mods_with(target, self.orbit_jar())
+        self.base_mods_with(target, self.orbit_jar(&self.fabric.minecraft))
     }
 
     /// The same with `orbit` as Orbit's own jar.
@@ -200,33 +213,49 @@ impl GameService {
         }
     }
 
-    /// Orbit's jar as the last release kept lists it. Reads a small file.
-    fn orbit_jar(&self) -> Option<PackMod> {
+    /// Orbit's jar for `minecraft` as the last release kept for it lists it. Reads a small file.
+    fn orbit_jar(&self, minecraft: &str) -> Option<PackMod> {
         let (source, vanilla) = (self.orbit_release.as_ref()?, self.vanilla.as_ref()?);
-        release::kept_jar(
-            &vanilla.data_dir,
-            &self.fabric.minecraft,
-            &source.download_prefix,
-        )
+        release::kept_jar(&vanilla.data_dir, minecraft, &source.download_prefix)
     }
 
     /// Reads the newest release before an Orbit launch. Without it the launch goes on with the jar
-    /// kept from before, and the log says so.
-    async fn newest_orbit_release(&self) -> Option<release::Newest> {
+    /// kept from before, and the log says so; `without` ends the message when none was kept.
+    async fn newest_orbit_release(
+        &self,
+        minecraft: &str,
+        without: &str,
+    ) -> Option<release::Newest> {
         let source = self.orbit_release.as_ref()?;
-        let error = match release::newest(source, &self.fabric.minecraft).await {
+        let error = match release::newest(source, minecraft).await {
             Ok(newest) => return Some(newest),
             Err(error) => error,
         };
-        let text = match self.orbit_jar() {
+        let text = match self.orbit_jar(minecraft) {
             Some(jar) => format!(
                 "could not check for a newer Orbit client ({error}); starting {}",
                 jar.version_id
             ),
-            None => format!("could not get the Orbit client ({error}); starting without it"),
+            None => format!("could not get the Orbit client ({error}){without}"),
         };
         self.supervisor.note(LogLevel::Warn, text);
         None
+    }
+
+    /// Keeps `manifest` as what a launch of `minecraft` without network plays, once its jar is in
+    /// place. A failure only costs that: the log says so, and it returns `false`.
+    async fn keep_release(&self, data_dir: PathBuf, minecraft: String, manifest: Vec<u8>) -> bool {
+        let kept =
+            tokio::task::spawn_blocking(move || release::keep(&data_dir, &minecraft, &manifest))
+                .await;
+        let error = match kept {
+            Ok(Ok(())) => return true,
+            Ok(Err(error)) => error.to_string(),
+            Err(error) => error.to_string(),
+        };
+        let text = format!("could not keep the Orbit release for later: {error}");
+        self.supervisor.note(LogLevel::Warn, text);
+        false
     }
 
     /// Whether `minecraft`'s Fabric is the one the launcher ships pinned. The others are asked
@@ -364,8 +393,8 @@ impl GameService {
         Some(found)
     }
 
-    fn libs_dir(&self) -> PathBuf {
-        self.layout.project_root.join("build").join("libs")
+    fn libs_dir(layout: &LocalLayout) -> PathBuf {
+        layout.project_root.join("build").join("libs")
     }
 
     fn require_java(&self, major: u32) -> Result<JavaRuntime, GameError> {
@@ -380,15 +409,20 @@ impl GameService {
         })
     }
 
-    fn resolve(&self) -> Result<Resolved, GameError> {
+    /// The local build's files. Blocking.
+    fn resolve(&self, layout: &LocalLayout) -> Result<Resolved, GameError> {
         let java = self.require_java(java::REQUIRED_MAJOR)?;
-        let jar = project::locate_jar(&self.layout.project_root).ok_or_else(|| {
+        let jar = project::locate_jar(&layout.project_root).ok_or_else(|| {
             GameError::ProjectJarMissing {
-                libs_dir: self.libs_dir().to_string_lossy().into_owned(),
+                libs_dir: Self::libs_dir(layout).to_string_lossy().into_owned(),
             }
         })?;
-        let files = sources::resolve(&self.layout)?;
-        Ok(Resolved { java, jar, files })
+        let files = sources::resolve(layout)?;
+        Ok(Resolved {
+            java,
+            jar: jar.path,
+            files,
+        })
     }
 
     /// Checks every requirement of the 1.8.9 client without launching it.
@@ -406,6 +440,9 @@ impl GameService {
     }
 
     async fn fixed_readiness(self: &Arc<Self>, target: LaunchTarget) -> Readiness {
+        if target == LaunchTarget::Orbit189 && self.layout.is_none() {
+            return self.published_readiness().await;
+        }
         let this = Arc::clone(self);
         let checked = tokio::task::spawn_blocking(move || {
             let major = target.java_major();
@@ -416,16 +453,20 @@ impl GameService {
                     major: java::to_install(major),
                 });
             }
-            if target.downloaded_version().is_some() {
+            let Some(layout) = this
+                .layout
+                .as_ref()
+                .filter(|_| target.downloaded_version().is_none())
+            else {
                 return (java, None, problems);
-            }
-            let jar = project::locate_jar(&this.layout.project_root);
+            };
+            let jar = project::locate_jar(&layout.project_root);
             if jar.is_none() {
                 problems.push(GameError::ProjectJarMissing {
-                    libs_dir: this.libs_dir().to_string_lossy().into_owned(),
+                    libs_dir: Self::libs_dir(layout).to_string_lossy().into_owned(),
                 });
             }
-            if let Err(error) = sources::resolve(&this.layout) {
+            if let Err(error) = sources::resolve(layout) {
                 problems.push(error.into());
             }
             (java, jar, problems)
@@ -490,7 +531,8 @@ impl GameService {
     }
 
     /// [`Self::launch_target`], isolated as `isolation` says. Only downloaded versions and modpacks
-    /// are isolated: the local 1.8.9 build reads the Gradle caches in the player's home folder.
+    /// are isolated: the local 1.8.9 build reads the Gradle caches in the player's home folder, and the
+    /// published one starts the same way.
     pub async fn launch_target_with<F, Fut>(
         self: &Arc<Self>,
         target: impl Into<PlayTarget>,
@@ -522,12 +564,21 @@ impl GameService {
 
         if let Some(choice) = downloaded {
             return self
-                .launch_downloaded(choice, jvm_args, isolation, reservation, fetch_session)
+                .launch_cancellable(reservation, |cancelled| {
+                    self.prepare_downloaded(choice, jvm_args, isolation, cancelled, fetch_session)
+                })
                 .await;
         }
+        let Some(layout) = self.layout.clone() else {
+            return self
+                .launch_cancellable(reservation, |cancelled| {
+                    self.prepare_published(jvm_args, cancelled, fetch_session)
+                })
+                .await;
+        };
 
         let this = Arc::clone(self);
-        let resolved = tokio::task::spawn_blocking(move || this.resolve())
+        let resolved = tokio::task::spawn_blocking(move || this.resolve(&layout))
             .await
             .map_err(task_failed)??;
         let session = fetch_session().await?;
@@ -550,24 +601,19 @@ impl GameService {
         self.supervisor.launch(reservation, command)
     }
 
-    async fn launch_downloaded<F, Fut>(
+    /// Runs a launch that downloads first, which `stop` can cancel until the game is spawned.
+    async fn launch_cancellable<P>(
         self: &Arc<Self>,
-        choice: Downloaded,
-        jvm_args: Vec<String>,
-        isolation: Isolation,
         reservation: Reservation,
-        fetch_session: F,
+        prepare: impl FnOnce(oneshot::Receiver<()>) -> P,
     ) -> Result<(), GameError>
     where
-        F: FnOnce() -> Fut,
-        Fut: Future<Output = Result<MinecraftSession, AuthError>>,
+        P: Future<Output = Result<(LaunchCommand, InstallLock), GameError>>,
     {
         // Listening for a cancel starts before anything slow does.
         let (cancel, cancelled) = oneshot::channel();
         *self.pending_cancel() = Some(cancel);
-        let prepared = self
-            .prepare_downloaded(choice, jvm_args, isolation, cancelled, fetch_session)
-            .await;
+        let prepared = prepare(cancelled).await;
 
         // Held while the process is spawned, so a `stop` finds either the launch or the game.
         let mut pending = self.pending_cancel();
@@ -606,7 +652,11 @@ impl GameService {
                 Downloaded::Fixed {
                     target: LaunchTarget::Orbit2612,
                     ..
-                } => self.newest_orbit_release().await,
+                } => {
+                    let minecraft = &self.fabric.minecraft;
+                    self.newest_orbit_release(minecraft, "; starting without it")
+                        .await
+                }
                 _ => None,
             };
             // Held from reading the mods folder until the game is up: no mod changes in between.
@@ -621,7 +671,7 @@ impl GameService {
                         let fabric = self.fixed_loader(&lock, vanilla, &version).await?;
                         let orbit = match &newest {
                             Some(newest) => newest.jar.clone(),
-                            None => self.orbit_jar(),
+                            None => self.orbit_jar(&self.fabric.minecraft),
                         };
                         let dir = instance.dir().to_owned();
                         let wanted = self.base_mods_with(*target, orbit);
@@ -677,15 +727,10 @@ impl GameService {
             }
             // Its jar is in place now: from here on it is what a launch without network plays.
             if let Some(newest) = newest {
-                let data_dir = vanilla.data_dir.clone();
-                let kept =
-                    tokio::task::spawn_blocking(move || release::keep(&data_dir, &newest.manifest))
-                        .await
-                        .map_err(task_failed)?;
-                if let Err(error) = kept {
-                    let text = format!("could not keep the Orbit release for later: {error}");
-                    self.supervisor.note(LogLevel::Warn, text);
-                }
+                let (data_dir, minecraft) =
+                    (vanilla.data_dir.clone(), self.fabric.minecraft.clone());
+                self.keep_release(data_dir, minecraft, newest.manifest)
+                    .await;
             }
             Ok::<_, GameError>((java, installed, loader, lock))
         };

@@ -24,6 +24,7 @@ use launcher_lib::game::modpack::error::PackError;
 use launcher_lib::game::modpack::record::{self, PackRecord};
 use launcher_lib::game::mojang::fetch::Endpoints;
 use launcher_lib::game::project;
+use launcher_lib::game::release::ReleaseSource;
 use launcher_lib::game::sandbox::Isolation;
 use launcher_lib::game::service::GameService;
 use launcher_lib::game::sources::LocalLayout;
@@ -391,6 +392,89 @@ async fn add_real_zoomify(service: &Arc<GameService>) -> Vec<String> {
     added.files
 }
 
+/// The 1.8.9 client as a player gets it: no project folder and no Gradle caches, everything from
+/// Mojang, the pinned Maven repositories and the newest GitHub release, into a throwaway folder
+/// (or `ORBIT_SMOKE_DIR`).
+///
+/// `cargo test --test game_real_launch starts_the_published -- --ignored --nocapture`
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "downloads about 150 MB and the newest release, needs Java 21 and opens a window"]
+async fn starts_the_published_1_8_9_client_without_the_project() {
+    let recorder = Recorder::new();
+    let throwaway = tempfile::tempdir().unwrap();
+    let data = data_folder(&throwaway);
+    let service = Arc::new(
+        GameService::new(
+            Arc::clone(&recorder) as Arc<dyn EventSink>,
+            Instance::default_in(&data),
+            None::<LocalLayout>,
+            JavaSearch::from_environment(),
+        )
+        .with_vanilla(data.clone(), Endpoints::mojang())
+        .with_orbit_release(ReleaseSource::github()),
+    );
+    let readiness = service.readiness().await;
+    println!(
+        "before: installed {:?}, problems {:?}",
+        readiness.installed, readiness.problems
+    );
+    let started = std::time::Instant::now();
+
+    service
+        .launch_target(LaunchTarget::Orbit189, smoke_settings(), offline_session)
+        .await
+        .expect("the download and launch should start");
+    println!("downloaded and spawned in {:?}", started.elapsed());
+    recorder
+        .wait_for_status(Duration::from_secs(180), |status| {
+            is_running(status) || is_exited(status)
+        })
+        .await;
+    tokio::time::sleep(Duration::from_secs(10)).await;
+    let still = service.status();
+    let lines = service.logs();
+    for line in &lines {
+        println!("[{:?}] {}", line.level, line.text);
+    }
+    let stopped = service.stop();
+
+    assert!(
+        matches!(still, GameStatus::Running { .. }),
+        "it is not running: {still:?}"
+    );
+    assert!(stopped);
+    recorder
+        .wait_for_status(Duration::from_secs(30), is_exited)
+        .await;
+    assert!(
+        lines
+            .iter()
+            .any(|line| line.text.contains("PvPClient started on")),
+        "the client never said it started"
+    );
+    assert_eq!(service.readiness().await.installed, Some(true));
+}
+
+fn smoke_settings() -> JvmSettings {
+    JvmSettings {
+        memory_gb: 2,
+        gc: GcPreset::G1,
+        always_pre_touch: false,
+        disable_explicit_gc: false,
+        big_code_cache: false,
+        extra_args: String::new(),
+    }
+}
+
+/// A placeholder session: the game starts offline and no account is touched.
+async fn offline_session() -> Result<MinecraftSession, AuthError> {
+    Ok(MinecraftSession::new(
+        "SmokeTest".to_owned(),
+        "0".repeat(32),
+        Secret::new("0"),
+    ))
+}
+
 #[tokio::test]
 #[ignore = "asks the real Modrinth and downloads a few mods into a temporary folder; no game"]
 async fn adds_a_real_mod_from_modrinth() {
@@ -399,7 +483,7 @@ async fn adds_a_real_mod_from_modrinth() {
         GameService::new(
             Recorder::new() as Arc<dyn EventSink>,
             Instance::new(folder.path().join("instances/default")),
-            LocalLayout::from_environment(project::project_root()),
+            LocalLayout::from_environment(project::project_root().expect("a debug build")),
             JavaSearch::from_environment(),
         )
         .with_vanilla(folder.path().to_owned(), Endpoints::mojang()),
@@ -427,7 +511,7 @@ fn real_service(data: &std::path::Path, recorder: &Arc<Recorder>) -> Arc<GameSer
         GameService::new(
             Arc::clone(recorder) as Arc<dyn EventSink>,
             Instance::new(data.join("instances/default")),
-            LocalLayout::from_environment(project::project_root()),
+            LocalLayout::from_environment(project::project_root().expect("a debug build")),
             JavaSearch::from_environment(),
         )
         .with_vanilla(data.to_owned(), Endpoints::mojang()),
@@ -551,7 +635,7 @@ async fn starts_the_real_client_and_keeps_it_running() {
     let service = Arc::new(GameService::new(
         Arc::clone(&recorder) as Arc<dyn EventSink>,
         Instance::new(folder.path().join("instance")),
-        LocalLayout::from_environment(project::project_root()),
+        LocalLayout::from_environment(project::project_root().expect("a debug build")),
         JavaSearch::from_environment(),
     ));
 

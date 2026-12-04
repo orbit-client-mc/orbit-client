@@ -1,9 +1,14 @@
-//! Where the game's files come from while the launcher only starts the local build: the libraries and
-//! mods Loom already resolved for the dev run (`.gradle/loom-cache/remapClasspath.txt`) and the
+//! Where the 1.8.9 client's files come from when the launcher starts the local build: the libraries
+//! and mods Loom already resolved for the dev run (`.gradle/loom-cache/remapClasspath.txt`) and the
 //! Gradle and Loom caches. Nothing is downloaded; a missing file is reported with what to run.
+//!
+//! Without a local build (a release build of the launcher, see `project::project_root`) the same
+//! set is downloaded instead: see [`published`].
 
 use std::fs;
 use std::path::{Path, PathBuf};
+
+pub mod published;
 
 use serde::Serialize;
 use thiserror::Error;
@@ -130,6 +135,8 @@ pub struct GameFiles {
     /// Loom's `official -> intermediary` mappings (`mappings/mappings.tiny` is made from it).
     pub intermediary_tiny: PathBuf,
     pub assets_dir: PathBuf,
+    /// The asset index's name, as `assets/indexes/<name>.json` has it.
+    pub asset_index: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Error, Serialize)]
@@ -209,6 +216,7 @@ pub fn resolve(layout: &LocalLayout) -> Result<GameFiles, GameFilesError> {
         client_jar,
         intermediary_tiny,
         assets_dir,
+        asset_index: ASSET_INDEX.to_owned(),
     })
 }
 

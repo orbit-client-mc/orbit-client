@@ -10,8 +10,8 @@ use crate::game::fabric::profile::{self, LoaderProfile};
 use crate::game::java;
 use crate::game::modpack::java_for;
 use crate::game::modpack::record::{self, PackRecord, RecordError};
-use crate::game::mojang::fetch::{Checksum, Download};
-use crate::game::mojang::install::{InstallError, InstallLock, safe_relative};
+use crate::game::mojang::fetch::Download;
+use crate::game::mojang::install::InstallLock;
 use crate::game::target::{LaunchTarget, PackId, PlayTarget};
 
 /// A choice that runs a downloaded version.
@@ -63,23 +63,7 @@ fn pack_java(record: &PackRecord) -> u32 {
 }
 
 /// The libraries as files to have in `shared/`.
-pub(super) fn library_downloads<'a>(
-    libraries: impl IntoIterator<Item = &'a crate::game::fabric::pack::PackLibrary>,
-    shared: &Path,
-) -> Result<Vec<Download>, InstallError> {
-    let folder = shared.join("libraries");
-    libraries
-        .into_iter()
-        .map(|library| {
-            Ok(Download {
-                url: library.url.clone(),
-                dest: folder.join(safe_relative(&library.path)?),
-                checksum: Checksum::Sha1(library.sha1.clone()),
-                size: library.size,
-            })
-        })
-        .collect()
-}
+pub(super) use crate::game::fabric::pack::library_downloads;
 
 fn has_its_size(download: &Download) -> bool {
     std::fs::metadata(&download.dest).is_ok_and(|meta| meta.len() == download.size)

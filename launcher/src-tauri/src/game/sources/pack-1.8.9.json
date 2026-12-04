@@ -1,0 +1,399 @@
+{
+  "minecraft": "1.8.9",
+  "loader": "0.20.1",
+  "client": {
+    "url": "https://launcher.mojang.com/v1/objects/3870888a6c3d349d3771a3e9d16c9bf5e076b908/client.jar",
+    "sha1": "3870888a6c3d349d3771a3e9d16c9bf5e076b908",
+    "size": 8461484
+  },
+  "assetIndex": {
+    "id": "1.8",
+    "url": "https://launchermeta.mojang.com/v1/packages/f6ad102bcaa53b1a58358f16e376d548d44933ec/1.8.json",
+    "sha1": "f6ad102bcaa53b1a58358f16e376d548d44933ec",
+    "size": 78494
+  },
+  "intermediary": {
+    "path": "net/ornithemc/calamus-intermediary-gen2/1.8.9/calamus-intermediary-gen2-1.8.9-v2.jar",
+    "url": "https://maven.ornithemc.net/releases/net/ornithemc/calamus-intermediary-gen2/1.8.9/calamus-intermediary-gen2-1.8.9-v2.jar",
+    "sha1": "cb12c93ebda765ea0a822d726e93d71a2b830759",
+    "size": 187555
+  },
+  "libraries": [
+    {
+      "path": "org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar",
+      "url": "https://libraries.minecraft.net/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar",
+      "sha1": "d9e58ac9c7779ba3bf8142aff6c830617a7fe60f",
+      "size": 69908
+    },
+    {
+      "path": "org/apache/logging/log4j/log4j-slf4j2-impl/2.19.0/log4j-slf4j2-impl-2.19.0.jar",
+      "url": "https://libraries.minecraft.net/org/apache/logging/log4j/log4j-slf4j2-impl/2.19.0/log4j-slf4j2-impl-2.19.0.jar",
+      "sha1": "5c04bfdd63ce9dceb2e284b81e96b6a70010ee10",
+      "size": 27721
+    },
+    {
+      "path": "org/apache/logging/log4j/log4j-api/2.19.0/log4j-api-2.19.0.jar",
+      "url": "https://libraries.minecraft.net/org/apache/logging/log4j/log4j-api/2.19.0/log4j-api-2.19.0.jar",
+      "sha1": "ea1b37f38c327596b216542bc636cfdc0b8036fa",
+      "size": 317566
+    },
+    {
+      "path": "org/apache/logging/log4j/log4j-core/2.19.0/log4j-core-2.19.0.jar",
+      "url": "https://libraries.minecraft.net/org/apache/logging/log4j/log4j-core/2.19.0/log4j-core-2.19.0.jar",
+      "sha1": "3b6eeb4de4c49c0fe38a4ee27188ff5fee44d0bb",
+      "size": 1864386
+    },
+    {
+      "path": "it/unimi/dsi/fastutil/8.5.9/fastutil-8.5.9.jar",
+      "url": "https://libraries.minecraft.net/it/unimi/dsi/fastutil/8.5.9/fastutil-8.5.9.jar",
+      "sha1": "bb7ea75ecdb216654237830b3a96d87ad91f8cc5",
+      "size": 23376043
+    },
+    {
+      "path": "com/google/code/gson/gson/2.10/gson-2.10.jar",
+      "url": "https://libraries.minecraft.net/com/google/code/gson/gson/2.10/gson-2.10.jar",
+      "sha1": "dd9b193aef96e973d5a11ab13cd17430c2e4306b",
+      "size": 286235
+    },
+    {
+      "path": "net/ornithemc/log4j-patch/1.0.0/log4j-patch-1.0.0.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/log4j-patch/1.0.0/log4j-patch-1.0.0.jar",
+      "sha1": "00bf01289838da1061d03a249cca149f3d98c0a0",
+      "size": 17153
+    },
+    {
+      "path": "net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar",
+      "url": "https://libraries.minecraft.net/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar",
+      "sha1": "4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c",
+      "size": 78146
+    },
+    {
+      "path": "com/mojang/brigadier/1.3.11/brigadier-1.3.11.jar",
+      "url": "https://libraries.minecraft.net/com/mojang/brigadier/1.3.11/brigadier-1.3.11.jar",
+      "sha1": "3373d1e7bf00c8b99bed1ea4efb8c47344e4a887",
+      "size": 80151
+    },
+    {
+      "path": "com/mojang/netty/1.8.8/netty-1.8.8.jar",
+      "url": "https://libraries.minecraft.net/com/mojang/netty/1.8.8/netty-1.8.8.jar",
+      "sha1": "0a796914d1c8a55b4da9f4a8856dd9623375d8bb",
+      "size": 15966
+    },
+    {
+      "path": "oshi-project/oshi-core/1.1/oshi-core-1.1.jar",
+      "url": "https://libraries.minecraft.net/oshi-project/oshi-core/1.1/oshi-core-1.1.jar",
+      "sha1": "9ddf7b048a8d701be231c0f4f95fd986198fd2d8",
+      "size": 30973
+    },
+    {
+      "path": "net/java/dev/jna/jna/3.4.0/jna-3.4.0.jar",
+      "url": "https://libraries.minecraft.net/net/java/dev/jna/jna/3.4.0/jna-3.4.0.jar",
+      "sha1": "803ff252fedbd395baffd43b37341dc4a150a554",
+      "size": 1008730
+    },
+    {
+      "path": "net/java/dev/jna/platform/3.4.0/platform-3.4.0.jar",
+      "url": "https://libraries.minecraft.net/net/java/dev/jna/platform/3.4.0/platform-3.4.0.jar",
+      "sha1": "e3f70017be8100d3d6923f50b3d2ee17714e9c13",
+      "size": 913436
+    },
+    {
+      "path": "com/ibm/icu/icu4j-core-mojang/51.2/icu4j-core-mojang-51.2.jar",
+      "url": "https://libraries.minecraft.net/com/ibm/icu/icu4j-core-mojang/51.2/icu4j-core-mojang-51.2.jar",
+      "sha1": "63d216a9311cca6be337c1e458e587f99d382b84",
+      "size": 1634692
+    },
+    {
+      "path": "com/paulscode/codecjorbis/20101023/codecjorbis-20101023.jar",
+      "url": "https://libraries.minecraft.net/com/paulscode/codecjorbis/20101023/codecjorbis-20101023.jar",
+      "sha1": "c73b5636faf089d9f00e8732a829577de25237ee",
+      "size": 103871
+    },
+    {
+      "path": "com/paulscode/codecwav/20101023/codecwav-20101023.jar",
+      "url": "https://libraries.minecraft.net/com/paulscode/codecwav/20101023/codecwav-20101023.jar",
+      "sha1": "12f031cfe88fef5c1dd36c563c0a3a69bd7261da",
+      "size": 5618
+    },
+    {
+      "path": "com/paulscode/libraryjavasound/20101123/libraryjavasound-20101123.jar",
+      "url": "https://libraries.minecraft.net/com/paulscode/libraryjavasound/20101123/libraryjavasound-20101123.jar",
+      "sha1": "5c5e304366f75f9eaa2e8cca546a1fb6109348b3",
+      "size": 21679
+    },
+    {
+      "path": "com/paulscode/librarylwjglopenal/20100824/librarylwjglopenal-20100824.jar",
+      "url": "https://libraries.minecraft.net/com/paulscode/librarylwjglopenal/20100824/librarylwjglopenal-20100824.jar",
+      "sha1": "73e80d0794c39665aec3f62eee88ca91676674ef",
+      "size": 18981
+    },
+    {
+      "path": "com/paulscode/soundsystem/20120107/soundsystem-20120107.jar",
+      "url": "https://libraries.minecraft.net/com/paulscode/soundsystem/20120107/soundsystem-20120107.jar",
+      "sha1": "419c05fe9be71f792b2d76cfc9b67f1ed0fec7f6",
+      "size": 65020
+    },
+    {
+      "path": "io/netty/netty-all/4.0.23.Final/netty-all-4.0.23.Final.jar",
+      "url": "https://libraries.minecraft.net/io/netty/netty-all/4.0.23.Final/netty-all-4.0.23.Final.jar",
+      "sha1": "0294104aaf1781d6a56a07d561e792c5d0c95f45",
+      "size": 1779991
+    },
+    {
+      "path": "com/google/guava/guava/17.0/guava-17.0.jar",
+      "url": "https://libraries.minecraft.net/com/google/guava/guava/17.0/guava-17.0.jar",
+      "sha1": "9c6ef172e8de35fd8d4d8783e4821e57cdef7445",
+      "size": 2243036
+    },
+    {
+      "path": "org/apache/commons/commons-lang3/3.3.2/commons-lang3-3.3.2.jar",
+      "url": "https://libraries.minecraft.net/org/apache/commons/commons-lang3/3.3.2/commons-lang3-3.3.2.jar",
+      "sha1": "90a3822c38ec8c996e84c16a3477ef632cbc87a3",
+      "size": 412739
+    },
+    {
+      "path": "commons-io/commons-io/2.4/commons-io-2.4.jar",
+      "url": "https://libraries.minecraft.net/commons-io/commons-io/2.4/commons-io-2.4.jar",
+      "sha1": "b1b6ea3b7e4aa4f492509a4952029cd8e48019ad",
+      "size": 185140
+    },
+    {
+      "path": "commons-codec/commons-codec/1.9/commons-codec-1.9.jar",
+      "url": "https://libraries.minecraft.net/commons-codec/commons-codec/1.9/commons-codec-1.9.jar",
+      "sha1": "9ce04e34240f674bc72680f8b843b1457383161a",
+      "size": 263965
+    },
+    {
+      "path": "net/java/jinput/jinput/2.0.5/jinput-2.0.5.jar",
+      "url": "https://libraries.minecraft.net/net/java/jinput/jinput/2.0.5/jinput-2.0.5.jar",
+      "sha1": "39c7796b469a600f72380316f6b1f11db6c2c7c4",
+      "size": 208338
+    },
+    {
+      "path": "net/java/jutils/jutils/1.0.0/jutils-1.0.0.jar",
+      "url": "https://libraries.minecraft.net/net/java/jutils/jutils/1.0.0/jutils-1.0.0.jar",
+      "sha1": "e12fe1fda814bd348c1579329c86943d2cd3c6a6",
+      "size": 7508
+    },
+    {
+      "path": "com/mojang/authlib/1.5.21/authlib-1.5.21.jar",
+      "url": "https://libraries.minecraft.net/com/mojang/authlib/1.5.21/authlib-1.5.21.jar",
+      "sha1": "aefba0d5b53fbcb70860bc8046ab95d5854c07a5",
+      "size": 64412
+    },
+    {
+      "path": "org/apache/commons/commons-compress/1.8.1/commons-compress-1.8.1.jar",
+      "url": "https://libraries.minecraft.net/org/apache/commons/commons-compress/1.8.1/commons-compress-1.8.1.jar",
+      "sha1": "a698750c16740fd5b3871425f4cb3bbaa87f529d",
+      "size": 365552
+    },
+    {
+      "path": "org/apache/httpcomponents/httpclient/4.3.3/httpclient-4.3.3.jar",
+      "url": "https://libraries.minecraft.net/org/apache/httpcomponents/httpclient/4.3.3/httpclient-4.3.3.jar",
+      "sha1": "18f4247ff4572a074444572cee34647c43e7c9c7",
+      "size": 589512
+    },
+    {
+      "path": "commons-logging/commons-logging/1.1.3/commons-logging-1.1.3.jar",
+      "url": "https://libraries.minecraft.net/commons-logging/commons-logging/1.1.3/commons-logging-1.1.3.jar",
+      "sha1": "f6f66e966c70a83ffbdb6f17a0919eaf7c8aca7f",
+      "size": 62050
+    },
+    {
+      "path": "org/apache/httpcomponents/httpcore/4.3.2/httpcore-4.3.2.jar",
+      "url": "https://libraries.minecraft.net/org/apache/httpcomponents/httpcore/4.3.2/httpcore-4.3.2.jar",
+      "sha1": "31fbbff1ddbf98f3aa7377c94d33b0447c646b6e",
+      "size": 282269
+    },
+    {
+      "path": "tv/twitch/twitch/6.5/twitch-6.5.jar",
+      "url": "https://libraries.minecraft.net/tv/twitch/twitch/6.5/twitch-6.5.jar",
+      "sha1": "320a2dfd18513a5f41b4e75729df684488cbd925",
+      "size": 55977
+    }
+  ],
+  "loaderLibraries": [
+    {
+      "path": "org/ow2/asm/asm/9.10.1/asm-9.10.1.jar",
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar",
+      "sha1": "ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236",
+      "size": 126151
+    },
+    {
+      "path": "org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar",
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar",
+      "sha1": "8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b",
+      "size": 35140
+    },
+    {
+      "path": "org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar",
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar",
+      "sha1": "4229e4c55fd8e01c23f9fe9884075cc628aacc50",
+      "size": 74840
+    },
+    {
+      "path": "org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar",
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar",
+      "sha1": "e244332a17564c1d1572449399a842de35881be2",
+      "size": 51958
+    },
+    {
+      "path": "org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar",
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar",
+      "sha1": "7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15",
+      "size": 95628
+    },
+    {
+      "path": "net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar",
+      "url": "https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar",
+      "sha1": "0cef8519a91129d0c21fa03bb9378f0e8ca810e5",
+      "size": 1551593
+    },
+    {
+      "path": "net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar",
+      "url": "https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar",
+      "sha1": "7c7f9831e9f27b303d5d08decb5f4258a9f03296",
+      "size": 1988880
+    }
+  ],
+  "mods": [
+    {
+      "path": "io/github/moehreag/legacy-lwjgl3/1.4.11/legacy-lwjgl3-1.4.11.jar",
+      "url": "https://cdn.modrinth.com/data/lpiIRiAZ/versions/bYJVT5uQ/legacy-lwjgl3-1.4.11.jar",
+      "sha1": "3f962f8a1f0e14fdf6c168e60436da933ad52173",
+      "size": 17618466
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/localization/0.2.0+mc13w26a-mc18w01a/localization-0.2.0+mc13w26a-mc18w01a.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/localization/0.2.0+mc13w26a-mc18w01a/localization-0.2.0+mc13w26a-mc18w01a.jar",
+      "sha1": "7e902359be3adb91ed0690a42a45de9de6d94df9",
+      "size": 27869
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/entities-rendering/0.1.0+mc14w05a-mc1.14.4/entities-rendering-0.1.0+mc14w05a-mc1.14.4.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/entities-rendering/0.1.0+mc14w05a-mc1.14.4/entities-rendering-0.1.0+mc14w05a-mc1.14.4.jar",
+      "sha1": "95b5f8fd2b6e51486951db915faaccdb201947e1",
+      "size": 12344
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/biomes/0.1.0+mc1.8.2-pre5-mc15w51b/biomes-0.1.0+mc1.8.2-pre5-mc15w51b.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/biomes/0.1.0+mc1.8.2-pre5-mc15w51b/biomes-0.1.0+mc1.8.2-pre5-mc15w51b.jar",
+      "sha1": "d6d6e244bd5707059d654184e33448a5a62d6cce",
+      "size": 22073
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/blockentities-rendering/0.1.0+mca1.0.1_01-mc1.14.4/blockentities-rendering-0.1.0+mca1.0.1_01-mc1.14.4.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/blockentities-rendering/0.1.0+mca1.0.1_01-mc1.14.4/blockentities-rendering-0.1.0+mca1.0.1_01-mc1.14.4.jar",
+      "sha1": "05ab222fe811d5190a11d721776a1568e594eb5c",
+      "size": 9815
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/blocks/0.3.0+mc14w27a-mc15w35a/blocks-0.3.0+mc14w27a-mc15w35a.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/blocks/0.3.0+mc14w27a-mc15w35a/blocks-0.3.0+mc14w27a-mc15w35a.jar",
+      "sha1": "51ebe5c8644114ccdec75ae2e375835e9f9c2612",
+      "size": 14692
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/branding/0.4.3+mc14w30a-mc16w05a/branding-0.4.3+mc14w30a-mc16w05a.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/branding/0.4.3+mc14w30a-mc16w05a/branding-0.4.3+mc14w30a-mc16w05a.jar",
+      "sha1": "ea041e635bdd2ce165c9dfbb41c1f20745d4ffbe",
+      "size": 22819
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/text-components/0.1.0+mc13w36a-mc1.14.4/text-components-0.1.0+mc13w36a-mc1.14.4.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/text-components/0.1.0+mc13w36a-mc1.14.4/text-components-0.1.0+mc13w36a-mc1.14.4.jar",
+      "sha1": "66e15e09764eba18d676678699e6572e8048e029",
+      "size": 59644
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/networking/0.12.0+mc13w41a-mc18w30b/networking-0.12.0+mc13w41a-mc18w30b.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/networking/0.12.0+mc13w41a-mc18w30b/networking-0.12.0+mc13w41a-mc18w30b.jar",
+      "sha1": "d733750056bbc1e6888f9662a218458dbd416bf3",
+      "size": 67292
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/registries/0.3.1+mc14w27a-mc17w46a/registries-0.3.1+mc14w27a-mc17w46a.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/registries/0.3.1+mc14w27a-mc17w46a/registries-0.3.1+mc14w27a-mc17w46a.jar",
+      "sha1": "c72fe50e1b95aadfcc4259ada5ec64f1b7c9f5d8",
+      "size": 91503
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/core/0.12.0+mc14w27a-mc1.14.4/core-0.12.0+mc14w27a-mc1.14.4.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/core/0.12.0+mc14w27a-mc1.14.4/core-0.12.0+mc14w27a-mc1.14.4.jar",
+      "sha1": "fbf2e13e8c06279527770ccb282c343afa8819bf",
+      "size": 110561
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/networking-impl/0.3.0+mc14w31a-mc1.13-pre2/networking-impl-0.3.0+mc14w31a-mc1.13-pre2.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/networking-impl/0.3.0+mc14w31a-mc1.13-pre2/networking-impl-0.3.0+mc14w31a-mc1.13-pre2.jar",
+      "sha1": "1c228175ee7babf4b16f79153fd1df3508b9e0f4",
+      "size": 24769
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/keybinds/0.3.0+mc13w36a-mc17w15a/keybinds-0.3.0+mc13w36a-mc17w15a.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/keybinds/0.3.0+mc13w36a-mc17w15a/keybinds-0.3.0+mc13w36a-mc17w15a.jar",
+      "sha1": "38b3a08ec74b71b2504652bd5fa321e7ab7488c9",
+      "size": 12624
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/entities/0.1.2+mc1.8.2-pre5-mc1.10.2/entities-0.1.2+mc1.8.2-pre5-mc1.10.2.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/entities/0.1.2+mc1.8.2-pre5-mc1.10.2/entities-0.1.2+mc1.8.2-pre5-mc1.10.2.jar",
+      "sha1": "be90447a9d088b26fc84f183bcc5cc7e1ce0639b",
+      "size": 33682
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/blockentities/0.1.0+mca1.0.1_01-mc1.10.2/blockentities-0.1.0+mca1.0.1_01-mc1.10.2.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/blockentities/0.1.0+mca1.0.1_01-mc1.10.2/blockentities-0.1.0+mca1.0.1_01-mc1.10.2.jar",
+      "sha1": "4eb3def5980a562efd4d680e069b6f7c6b84339c",
+      "size": 22242
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/executors/0.1.1+mc14w21a-mc1.13.2/executors-0.1.1+mc14w21a-mc1.13.2.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/executors/0.1.1+mc14w21a-mc1.13.2/executors-0.1.1+mc14w21a-mc1.13.2.jar",
+      "sha1": "6e9511c686420232e04aa2133dab23515890634a",
+      "size": 15191
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/entrypoints/0.6.1+mc13w16a-mc1.14.4/entrypoints-0.6.1+mc13w16a-mc1.14.4.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/entrypoints/0.6.1+mc13w16a-mc1.14.4/entrypoints-0.6.1+mc13w16a-mc1.14.4.jar",
+      "sha1": "c20aafd9d8df057fafbde7eafd7fcd9f2c1b99c5",
+      "size": 14714
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/lifecycle-events/0.6.1+mc13w36a-mc19w07a/lifecycle-events-0.6.1+mc13w36a-mc19w07a.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/lifecycle-events/0.6.1+mc13w36a-mc19w07a/lifecycle-events-0.6.1+mc13w36a-mc19w07a.jar",
+      "sha1": "3ef8d7c6667dd3c4043ffe243e29cfde7bb32585",
+      "size": 18569
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/config/0.6.3+mc14w27a-mc15w39c/config-0.6.3+mc14w27a-mc15w39c.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/config/0.6.3+mc14w27a-mc15w39c/config-0.6.3+mc14w27a-mc15w39c.jar",
+      "sha1": "36f3f53a258b9a24aee31d34530f17be49d7ca89",
+      "size": 143762
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/items/0.3.1+mc14w26a-mc17w46a/items-0.3.1+mc14w26a-mc17w46a.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/items/0.3.1+mc14w26a-mc17w46a/items-0.3.1+mc14w26a-mc17w46a.jar",
+      "sha1": "a068f01944b399e9b6284581fba4ff69809d9855",
+      "size": 21027
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/blockstates/0.2.0+mc14w32c-mc1.8.9/blockstates-0.2.0+mc14w32c-mc1.8.9.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/blockstates/0.2.0+mc14w32c-mc1.8.9/blockstates-0.2.0+mc14w32c-mc1.8.9.jar",
+      "sha1": "f3650cc5d16474b4a2ba148933d3743881610949",
+      "size": 40524
+    },
+    {
+      "path": "net/ornithemc/osl-gen2/resource-loader/0.9.0+mc1.8.2-pre5-mc1.12.2/resource-loader-0.9.0+mc1.8.2-pre5-mc1.12.2.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/osl-gen2/resource-loader/0.9.0+mc1.8.2-pre5-mc1.12.2/resource-loader-0.9.0+mc1.8.2-pre5-mc1.12.2.jar",
+      "sha1": "416eb0afdcc6f7bc2916d4ee172615d283e74b43",
+      "size": 148694
+    },
+    {
+      "path": "net/ornithemc/conditional-mixin/1.0.0/conditional-mixin-1.0.0.jar",
+      "url": "https://maven.ornithemc.net/releases/net/ornithemc/conditional-mixin/1.0.0/conditional-mixin-1.0.0.jar",
+      "sha1": "8f3c28ac22b640d446f97edbffa2a33f96a1eb21",
+      "size": 29025
+    }
+  ]
+}

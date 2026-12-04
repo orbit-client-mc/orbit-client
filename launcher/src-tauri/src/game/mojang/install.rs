@@ -13,7 +13,7 @@ use thiserror::Error;
 use tokio::task::JoinSet;
 
 use super::fetch::{Checksum, Download, Endpoints, Fetcher, file_matches, sha1_hex, storage};
-use super::meta::{Artifact, AssetIndex, VersionManifest, VersionMeta};
+use super::meta::{Artifact, AssetIndex, AssetIndexRef, VersionManifest, VersionMeta};
 use super::natives::NativeJar;
 use super::rules::{self, Platform};
 use crate::game::modpack::path::is_device;
@@ -154,8 +154,6 @@ impl Installer {
         }
         let fetcher = Fetcher::new(self.endpoints.origins.clone())?;
         let meta = self.version_meta(&fetcher, id).await?;
-        let assets_dir = self.shared.join("assets");
-        let index = self.asset_index(&fetcher, &meta, &assets_dir).await?;
         let VersionFiles {
             mut files,
             client_jar,
@@ -163,6 +161,52 @@ impl Installer {
             natives,
         } = self.files(&meta)?;
         files.extend(extra);
+        let assets_dir = self
+            .put_in_place(&fetcher, id, files, &meta.asset_index, progress)
+            .await?;
+        Ok(Installed {
+            meta,
+            client_jar,
+            libraries,
+            assets_dir,
+            natives,
+        })
+    }
+
+    /// Puts in place a version the launcher pins file by file, with no metadata of Mojang's to read:
+    /// `files` and the assets `index` lists, checked as [`Self::install_locked`] checks its own.
+    /// Downloads may also come from `origins`. Returns the assets folder.
+    pub async fn install_pinned(
+        &self,
+        _lock: &InstallLock,
+        id: &str,
+        files: Vec<Download>,
+        index: &AssetIndexRef,
+        origins: &[String],
+        progress: &(dyn Fn(InstallProgress) + Send + Sync),
+    ) -> Result<PathBuf, InstallError> {
+        if !safe_name(id) {
+            return Err(bad(format!("unsafe version id {id:?}")));
+        }
+        let mut allowed = self.endpoints.origins.clone();
+        allowed.extend(origins.iter().cloned());
+        let fetcher = Fetcher::new(allowed)?;
+        std::fs::create_dir_all(self.version_dir(id)).map_err(storage)?;
+        self.put_in_place(&fetcher, id, files, index, progress)
+            .await
+    }
+
+    /// Downloads what is missing of `files` and of the assets, then marks `id` installed.
+    async fn put_in_place(
+        &self,
+        fetcher: &Fetcher,
+        id: &str,
+        files: Vec<Download>,
+        index: &AssetIndexRef,
+        progress: &(dyn Fn(InstallProgress) + Send + Sync),
+    ) -> Result<PathBuf, InstallError> {
+        let assets_dir = self.shared.join("assets");
+        let index = self.asset_index(fetcher, index, &assets_dir).await?;
         let files = one_per_destination(files)?;
         let objects = self.asset_files(&index, &assets_dir)?;
 
@@ -173,16 +217,10 @@ impl Installer {
             })?;
         if !pending.is_empty() {
             self.check_space(&pending)?;
-            download_all(&fetcher, pending, progress).await?;
+            download_all(fetcher, pending, progress).await?;
         }
         std::fs::write(self.version_dir(id).join(MARKER), b"").map_err(storage)?;
-        Ok(Installed {
-            meta,
-            client_jar,
-            libraries,
-            assets_dir,
-            natives,
-        })
+        Ok(assets_dir)
     }
 
     /// Waits for the shared folder: two launchers writing the same temporary files could leave a
@@ -256,10 +294,9 @@ impl Installer {
     async fn asset_index(
         &self,
         fetcher: &Fetcher,
-        meta: &VersionMeta,
+        reference: &AssetIndexRef,
         assets_dir: &Path,
     ) -> Result<AssetIndex, InstallError> {
-        let reference = &meta.asset_index;
         if !safe_name(&reference.id) {
             return Err(bad("unsafe asset index id"));
         }

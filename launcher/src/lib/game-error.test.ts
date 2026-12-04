@@ -105,6 +105,7 @@ describe("describeGameError", () => {
     const all: readonly GameFailure[] = [
       { kind: "javaNotFound", major: 21 },
       { kind: "projectJarMissing", libsDir: "a" },
+      { kind: "clientUnavailable", message: "m" },
       { kind: "classpathListMissing", path: "a" },
       { kind: "filesMissing", what: "a", path: "b" },
       { kind: "invalidJvmArgs", arg: "-x", code: "notAnOption" },

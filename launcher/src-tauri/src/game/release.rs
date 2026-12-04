@@ -1,9 +1,10 @@
-//! Orbit's own jar for 26.1.2, from the newest GitHub release of the repository.
+//! Orbit's own jar for each Minecraft version, from the newest GitHub release of the repository.
 //!
 //! The release workflow publishes `manifest.json` beside the files, with the size and SHA-512 of
 //! each. A launch reads it, and the jar becomes one more base mod of the Orbit mode: downloaded and
-//! checked like the others, and replaced when a newer release lists another. A manifest is kept
-//! once its jar is in place, so a launch without network plays the jar it already has.
+//! checked like the others, and replaced when a newer release lists another. A manifest is kept per
+//! Minecraft version once that version's jar is in place, so a launch without network plays the
+//! jar it already has.
 //!
 //! The manifest is trusted as far as its address: a file it lists must be one of this repository's
 //! release downloads, of the same version, and no larger than [`MAX_JAR_BYTES`].
@@ -31,8 +32,10 @@ pub const ORIGINS: &[&str] = &[
     "https://release-assets.githubusercontent.com",
     "https://objects.githubusercontent.com",
 ];
-/// The manifest kept from the last launch that could read one, in the data folder.
-pub const KEPT_MANIFEST: &str = "orbit-release.json";
+/// The manifest kept from the last launch of a version that could read one, in the data folder:
+/// `orbit-release-<minecraft>.json`. Each version keeps its own, because a launch of one puts in
+/// place only that version's jar.
+const KEPT_MANIFEST_PREFIX: &str = "orbit-release-";
 /// The base-mod id of the jar, so a newer release replaces the file of an older one.
 pub const PROJECT_ID: &str = "orbit-client";
 /// The largest jar accepted. Today's is about half a MB.
@@ -153,16 +156,18 @@ fn is_plain_name(name: &str) -> bool {
             .all(|byte| byte.is_ascii_alphanumeric() || b".+-_".contains(&byte))
 }
 
-/// What the last launch read, checked again: a file someone edited by hand counts for nothing.
+/// What the last launch read, checked again for shape and address. It is a file of the player's own
+/// data folder, so it is trusted as far as that folder is: its hash is not checked against anything.
 pub fn kept_jar(data_dir: &Path, minecraft: &str, download_prefix: &str) -> Option<PackMod> {
-    let bytes = fs::read(kept_path(data_dir)).ok()?;
+    let bytes = fs::read(kept_path(data_dir, minecraft)).ok()?;
     client_jar(&bytes, minecraft, download_prefix)
         .ok()
         .flatten()
 }
 
-fn kept_path(data_dir: &Path) -> PathBuf {
-    data_dir.join(KEPT_MANIFEST)
+/// `minecraft` is one of the launcher's own version constants, never input.
+fn kept_path(data_dir: &Path, minecraft: &str) -> PathBuf {
+    data_dir.join(format!("{KEPT_MANIFEST_PREFIX}{minecraft}.json"))
 }
 
 /// Why the newest release could not be read. The launch goes on with what was kept.
@@ -192,10 +197,10 @@ pub async fn newest(source: &ReleaseSource, minecraft: &str) -> Result<Newest, R
     Ok(Newest { manifest, jar })
 }
 
-/// Keeps `manifest` for the launches that cannot read a newer one. Call it only once its jar is in
-/// place, so what is kept always names a jar that is there. Blocking.
-pub fn keep(data_dir: &Path, manifest: &[u8]) -> io::Result<()> {
-    crate::atomic_file::replace(&kept_path(data_dir), manifest)
+/// Keeps `manifest` for the launches of `minecraft` that cannot read a newer one. Call it only once
+/// that version's jar is in place, so what is kept always names a jar that is there. Blocking.
+pub fn keep(data_dir: &Path, minecraft: &str, manifest: &[u8]) -> io::Result<()> {
+    crate::atomic_file::replace(&kept_path(data_dir, minecraft), manifest)
 }
 
 #[cfg(test)]
@@ -328,11 +333,28 @@ mod tests {
         let dir = tempfile::TempDir::new().unwrap();
         assert_eq!(kept_jar(dir.path(), "26.1.2", PREFIX), None);
 
-        fs::write(dir.path().join(KEPT_MANIFEST), sound("0.3.0")).unwrap();
+        fs::write(kept_path(dir.path(), "26.1.2"), sound("0.3.0")).unwrap();
         let kept = kept_jar(dir.path(), "26.1.2", PREFIX).unwrap();
         assert_eq!(kept.version_id, "0.3.0");
 
-        fs::write(dir.path().join(KEPT_MANIFEST), b"{ edited").unwrap();
+        fs::write(kept_path(dir.path(), "26.1.2"), b"{ edited").unwrap();
         assert_eq!(kept_jar(dir.path(), "26.1.2", PREFIX), None);
+    }
+
+    #[test]
+    fn a_manifest_kept_by_one_version_does_not_count_for_another() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let both = json!({"schema": 1, "version": "0.3.0", "files": [
+            {"kind": "client", "minecraft": "26.1.2", "name": "orbit-client-mc26.1.2.jar",
+             "url": format!("{PREFIX}v0.3.0/orbit-client-mc26.1.2.jar"), "size": 1, "sha512": HASH},
+            {"kind": "client", "minecraft": "1.8.9", "name": "orbit-client-mc1.8.9.jar",
+             "url": format!("{PREFIX}v0.3.0/orbit-client-mc1.8.9.jar"), "size": 1, "sha512": HASH},
+        ]});
+
+        keep(dir.path(), "26.1.2", &serde_json::to_vec(&both).unwrap()).unwrap();
+
+        // Only the 26.1.2 jar was put in place: the 1.8.9 one of the same release never was.
+        assert!(kept_jar(dir.path(), "26.1.2", PREFIX).is_some());
+        assert_eq!(kept_jar(dir.path(), "1.8.9", PREFIX), None);
     }
 }

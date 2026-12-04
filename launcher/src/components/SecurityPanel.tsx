@@ -14,7 +14,7 @@ interface SecurityPanelProps {
 }
 
 const LIMITS: readonly string[] = [
-  "Se aplica a las versiones descargadas y a los modpacks. El cliente 1.8.9 compilado en local se inicia sin aislar.",
+  "Se aplica a las versiones descargadas y a los modpacks. El cliente 1.8.9 se inicia sin aislar.",
   "No protege la sesión de tu cuenta de Minecraft: el juego la necesita para entrar a los servidores.",
   "No se puede entrar a servidores de tu red local ni de este PC (localhost).",
   "Los mods pueden ver los nombres, no el contenido, de las carpetas que llevan hasta el juego, como tu carpeta de usuario.",
