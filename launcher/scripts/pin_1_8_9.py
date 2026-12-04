@@ -2,10 +2,11 @@
 besides its own jar, pinned by address, size and hash, so the launcher can start it on a PC without
 this repository's build.
 
-Run it from the repository root after `./gradlew build`, with the dev client's dependencies
-resolved: it reads Loom's classpath list and hashes the files Gradle already has. A file is only
+Run it from the repository root after `./gradlew :configureClientLaunch`, which writes Loom's
+classpath list: it reads that list and hashes the files Gradle already has. A file is only
 pinned to a repository whose own published SHA-1 matches the local copy.
 
+    ./gradlew :configureClientLaunch
     python launcher/scripts/pin_1_8_9.py
 """
 

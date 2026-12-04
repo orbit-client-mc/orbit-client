@@ -56,6 +56,8 @@ jobs:
       # The launcher downloads exactly these files for the published 1.8.9 client.
       - name: Dependencias fijadas del 1.8.9
         run: |
+          # Loom writes its classpath list for the dev run here, not in `build`.
+          ./gradlew :configureClientLaunch -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
           python3 launcher/scripts/pin_1_8_9.py
           git diff --exit-code -- launcher/src-tauri/src/game/sources/pack-1.8.9.json \
             || { echo "::error::pack-1.8.9.json no coincide con el build: ejecuta launcher/scripts/pin_1_8_9.py"; exit 1; }

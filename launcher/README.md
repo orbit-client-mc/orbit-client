@@ -18,9 +18,10 @@ pnpm tauri dev
   las dependencias que fija `src-tauri/src/game/sources/pack-1.8.9.json`.
 
 Si cambian las dependencias del 1.8.9 (loader, OSL, legacy-lwjgl3…), vuelve a generar esa lista desde la
-raíz del repositorio, después de `.\gradlew build`:
+raíz del repositorio:
 
 ```powershell
+.\gradlew :configureClientLaunch
 python launcher/scripts/pin_1_8_9.py
 ```
 

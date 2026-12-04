@@ -40,6 +40,23 @@ describe("summarizeReadiness", () => {
     expect(present).toMatchObject({ builtAgo: "Descargados", label: "Listo para jugar" });
   });
 
+  it("describes the published 1.8.9 client like a download, with no build to compile", () => {
+    const published: Readiness = { ...ready, minecraft: "1.8.9", installed: false, jar: null };
+
+    const missing = summarizeReadiness(published, null, NOW_SECONDS);
+    const present = summarizeReadiness({ ...published, installed: true }, null, NOW_SECONDS);
+    const offline = summarizeReadiness(
+      { ...published, problems: [{ kind: "clientUnavailable", message: "no release" }] },
+      null,
+      NOW_SECONDS,
+    );
+
+    expect(missing).toMatchObject({ client: "Minecraft 1.8.9", builtAgo: "Sin descargar", tone: "ok", label: "Listo para instalar" });
+    expect(present).toMatchObject({ builtAgo: "Descargados", label: "Listo para jugar" });
+    expect(offline).toMatchObject({ tone: "error", label: "No se pudo descargar el cliente Orbit." });
+    expect(JSON.stringify([missing, present])).not.toMatch(/compil/i);
+  });
+
   it("describes a modpack by the Minecraft it runs on", () => {
     const pack: Readiness = {
       ...ready,
