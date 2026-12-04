@@ -1,0 +1,87 @@
+# A push to the release branch builds everything and publishes it as a GitHub release, tagged with the
+# version in gradle.properties. A version that already has a release stops it: raise the version first.
+name: Release
+
+on:
+  push:
+    branches: [release]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  new-version:
+    name: ¿Versión nueva?
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar que esta versión no tiene release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::error::Ya hay una release v$version. Sube la versión (gradle.properties, mods-modern, launcher) y vuelve a mergear."
+            exit 1
+          fi
+
+  build:
+    needs: new-version
+    uses: ./.github/workflows/build.yml
+
+  publish:
+    name: Publicar
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: built
+          merge-multiple: true
+      # Fixed names, so releases/latest/download/<name> always points at the newest file.
+      - name: Nombres fijos y manifest.json
+        run: |
+          set -euo pipefail
+          mkdir -p files
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION"
+          entries=()
+          add() { # kind, minecraft or "", source file, published name
+            cp "$3" "files/$4"
+            local size sha256 sha512
+            size=$(stat -c %s "files/$4")
+            sha256=$(sha256sum "files/$4" | cut -d' ' -f1)
+            sha512=$(sha512sum "files/$4" | cut -d' ' -f1)
+            entries+=("$(jq -n --arg kind "$1" --arg mc "$2" --arg name "$4" --arg url "$base/$4" \
+              --argjson size "$size" --arg sha256 "$sha256" --arg sha512 "$sha512" \
+              '{kind: $kind, name: $name, url: $url, size: $size, sha256: $sha256, sha512: $sha512}
+               + (if $mc == "" then {} else {minecraft: $mc} end)')")
+          }
+          installers=(built/*-setup.exe)
+          [ ${#installers[@]} = 1 ] || { echo "::error::se esperaba un instalador"; exit 1; }
+          add installer "" "${installers[0]}" "Orbit-client-setup.exe"
+          for jar in built/pvpclient-*.jar; do
+            mc=$(basename "$jar" | sed -n 's/.*+mc\(.*\)\.jar$/\1/p')
+            [ -n "$mc" ] || { echo "::error::$jar no dice su versión de Minecraft"; exit 1; }
+            add client "$mc" "$jar" "orbit-client-mc$mc.jar"
+          done
+          printf '%s\n' "${entries[@]}" | jq -s --arg version "$VERSION" --arg commit "$GITHUB_SHA" \
+            '{schema: 1, version: $version, commit: $commit, files: .}' > files/manifest.json
+          cat files/manifest.json
+      - name: Crear la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" files/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Orbit client $VERSION" \
+            --generate-notes

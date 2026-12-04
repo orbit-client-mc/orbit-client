@@ -1,0 +1,129 @@
+# Builds and tests everything, and keeps what a release ships as artifacts. Called by ci.yml and release.yml.
+name: Build
+
+on:
+  workflow_call:
+    outputs:
+      version:
+        description: The version every part agrees on.
+        value: ${{ jobs.version.outputs.version }}
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Versión
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        name: Comprobar que todas las partes llevan la misma versión
+        run: |
+          set -euo pipefail
+          prop() { sed -n "s/^$1=//p" "$2" | tr -d '\r'; }
+          client=$(prop mod_version gradle.properties)
+          modern=$(prop mod_version mods-modern/gradle.properties)
+          tauri=$(jq -r .version launcher/src-tauri/tauri.conf.json)
+          npm=$(jq -r .version launcher/package.json)
+          cargo=$(sed -n 's/^version = "\(.*\)"/\1/p' launcher/src-tauri/Cargo.toml | head -n1)
+          echo "gradle.properties=$client mods-modern=$modern tauri.conf.json=$tauri package.json=$npm Cargo.toml=$cargo"
+          for other in "$modern" "$tauri" "$npm" "$cargo"; do
+            if [ "$other" != "$client" ]; then
+              echo "::error::Las versiones no coinciden: súbelas todas a la vez."
+              exit 1
+            fi
+          done
+          echo "version=$client" >> "$GITHUB_OUTPUT"
+
+  jars:
+    name: Jars del cliente
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The 1.8.9 client compiles with Java 21; Gradle and the 26.1.2 client need 25, the default here.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Cliente 1.8.9
+        run: ./gradlew build -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
+      - name: Cliente 26.1.2
+        working-directory: mods-modern
+        run: ./gradlew build -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
+      - name: Juntar los jars
+        run: |
+          set -euo pipefail
+          mkdir -p release-files
+          pick() { find "$1" -maxdepth 1 -name 'pvpclient-*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar'; }
+          for folder in build/libs mods-modern/build/libs; do
+            found=$(pick "$folder")
+            [ "$(echo "$found" | grep -c .)" = 1 ] || { echo "::error::$folder: se esperaba un jar, hay: $found"; exit 1; }
+            cp "$found" release-files/
+          done
+          ls -l release-files
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jars
+          path: release-files/*.jar
+          if-no-files-found: error
+
+  launcher:
+    name: Launcher
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: launcher
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: launcher/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: launcher/pnpm-lock.yaml
+      # The same Rust as on the development machine, so a new compiler's lints cannot break a release.
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.92.0
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: launcher/src-tauri
+      - run: pnpm install --frozen-lockfile
+      - name: Tipos
+        run: pnpm exec tsc --noEmit
+      - name: Pruebas del frontend
+        run: pnpm test
+      - name: Formato de Rust
+        working-directory: launcher/src-tauri
+        run: cargo fmt --check
+      - name: Clippy
+        working-directory: launcher/src-tauri
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Pruebas del backend
+        working-directory: launcher/src-tauri
+        run: cargo test
+      - name: Instalador
+        run: pnpm tauri build
+      - name: Juntar el instalador
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-files
+          found=$(find src-tauri/target/release/bundle/nsis -maxdepth 1 -name '*-setup.exe')
+          [ "$(echo "$found" | grep -c .)" = 1 ] || { echo "::error::se esperaba un instalador, hay: $found"; exit 1; }
+          cp "$found" release-files/
+          ls -l release-files
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: launcher/release-files/*-setup.exe
+          if-no-files-found: error
