@@ -8,12 +8,18 @@
 //!
 //! The manifest is trusted as far as its address: a file it lists must be one of this repository's
 //! release downloads, of the same version, and no larger than [`MAX_JAR_BYTES`].
+//!
+//! The launcher does not update itself, but the jar does, and a jar needs the loader and mods the
+//! launcher pins for its version. So each jar in the manifest names the pinned files it was built
+//! with ([`pack_id`]), and a launcher takes a new jar only when they are its own. Otherwise it goes
+//! on playing the jar it has, until a newer launcher is installed.
 
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
+use sha2::{Digest, Sha256};
 use thiserror::Error;
 
 use super::fabric::pack::PackMod;
@@ -54,6 +60,9 @@ pub struct ReleaseSource {
     pub download_prefix: String,
     /// `scheme://host[:port]` of every server the manifest may come from, redirects included.
     pub origins: Vec<String>,
+    /// For each Minecraft version, the [`pack_id`] of the files this launcher pins for it. A jar
+    /// built with other files is not taken.
+    pub packs: Vec<(String, String)>,
 }
 
 impl ReleaseSource {
@@ -62,8 +71,23 @@ impl ReleaseSource {
             manifest_url: MANIFEST_URL.to_owned(),
             download_prefix: DOWNLOAD_PREFIX.to_owned(),
             origins: ORIGINS.iter().map(|origin| (*origin).to_owned()).collect(),
+            packs: crate::game::embedded_pack_ids(),
         }
     }
+
+    fn pack_for(&self, minecraft: &str) -> Option<&str> {
+        self.packs
+            .iter()
+            .find(|(version, _)| version == minecraft)
+            .map(|(_, id)| id.as_str())
+    }
+}
+
+/// Names a version's pinned files: the SHA-256 of its pack file, line ends as LF. The release
+/// workflow writes the same, `tr -d '\r' < pack.json | sha256sum`, beside each jar it publishes.
+pub fn pack_id(pack: &str) -> String {
+    let digest = Sha256::digest(pack.replace("\r\n", "\n").as_bytes());
+    digest.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -78,6 +102,10 @@ pub enum ReleaseError {
     Address(String),
     #[error("the manifest gives {0} a size or hash that cannot be right")]
     File(String),
+    #[error(
+        "{0} needs other loader or mod files than this launcher has; a newer launcher plays it"
+    )]
+    OtherPack(String),
 }
 
 #[derive(Deserialize)]
@@ -96,6 +124,9 @@ struct Entry {
     url: String,
     size: u64,
     sha512: String,
+    /// The [`pack_id`] of the files the jar was built with.
+    #[serde(default)]
+    pack: Option<String>,
 }
 
 /// The jar the manifest lists for `minecraft`, as a base mod; `None` when it lists none.
@@ -104,6 +135,32 @@ pub fn client_jar(
     minecraft: &str,
     download_prefix: &str,
 ) -> Result<Option<PackMod>, ReleaseError> {
+    Ok(entry_for(manifest, minecraft, download_prefix)?.map(|(jar, _)| jar))
+}
+
+/// The same, when the jar was built with the files `pack` names: see [`pack_id`].
+fn client_jar_for_pack(
+    manifest: &[u8],
+    minecraft: &str,
+    download_prefix: &str,
+    pack: &str,
+) -> Result<Option<PackMod>, ReleaseError> {
+    match entry_for(manifest, minecraft, download_prefix)? {
+        Some((jar, built_with)) if built_with.as_deref() == Some(pack) => Ok(Some(jar)),
+        Some((jar, _)) => Err(ReleaseError::OtherPack(format!(
+            "Orbit {} for Minecraft {minecraft}",
+            jar.version_id
+        ))),
+        None => Ok(None),
+    }
+}
+
+/// The jar for `minecraft` and the pack it was built with.
+fn entry_for(
+    manifest: &[u8],
+    minecraft: &str,
+    download_prefix: &str,
+) -> Result<Option<(PackMod, Option<String>)>, ReleaseError> {
     let manifest: Manifest =
         serde_json::from_slice(manifest).map_err(|error| ReleaseError::Shape(error.to_string()))?;
     if manifest.schema != SCHEMA {
@@ -130,7 +187,7 @@ pub fn client_jar(
     if !is_hash || entry.size == 0 || entry.size > MAX_JAR_BYTES {
         return Err(ReleaseError::File(entry.name));
     }
-    Ok(Some(PackMod {
+    let jar = PackMod {
         file: format!("orbit-client-{version}+mc{minecraft}.jar"),
         project_id: PROJECT_ID.to_owned(),
         version_id: version,
@@ -138,7 +195,8 @@ pub fn client_jar(
         sha512: entry.sha512.to_ascii_lowercase(),
         size: entry.size,
         dependency: false,
-    }))
+    };
+    Ok(Some((jar, entry.pack)))
 }
 
 fn is_plain_version(version: &str) -> bool {
@@ -214,7 +272,10 @@ pub async fn newest(source: &ReleaseSource, minecraft: &str) -> Result<Newest, R
     let manifest = fetcher
         .bytes(&source.manifest_url, MAX_MANIFEST_BYTES)
         .await?;
-    let jar = client_jar(&manifest, minecraft, &source.download_prefix)?;
+    let pack = source
+        .pack_for(minecraft)
+        .ok_or_else(|| ReleaseError::OtherPack(format!("Minecraft {minecraft}")))?;
+    let jar = client_jar_for_pack(&manifest, minecraft, &source.download_prefix, pack)?;
     Ok(Newest { manifest, jar })
 }
 
@@ -373,6 +434,55 @@ mod tests {
             "0.1.0"
         );
         assert!(!dir.path().join("orbit-release.json").exists());
+    }
+
+    fn with_pack(pack: Option<&str>) -> Vec<u8> {
+        let mut entry = json!({"kind": "client", "minecraft": "1.8.9", "name": "orbit-client-mc1.8.9.jar",
+            "url": format!("{PREFIX}v0.4.0/orbit-client-mc1.8.9.jar"), "size": 1, "sha512": HASH});
+        if let Some(pack) = pack {
+            entry["pack"] = json!(pack);
+        }
+        serde_json::to_vec(&json!({"schema": 1, "version": "0.4.0", "files": [entry]})).unwrap()
+    }
+
+    #[test]
+    fn a_jar_is_taken_only_when_built_with_the_launchers_own_files() {
+        let ours = with_pack(Some("abc"));
+        let jar = client_jar_for_pack(&ours, "1.8.9", PREFIX, "abc")
+            .unwrap()
+            .unwrap();
+        assert_eq!(jar.version_id, "0.4.0");
+
+        for other in [with_pack(Some("def")), with_pack(None)] {
+            assert_eq!(
+                client_jar_for_pack(&other, "1.8.9", PREFIX, "abc"),
+                Err(ReleaseError::OtherPack(
+                    "Orbit 0.4.0 for Minecraft 1.8.9".to_owned()
+                ))
+            );
+        }
+    }
+
+    #[test]
+    fn a_pack_is_named_the_same_whatever_its_line_ends() {
+        assert_eq!(
+            pack_id("{\n  \"a\": 1\n}\n"),
+            pack_id("{\r\n  \"a\": 1\r\n}\r\n")
+        );
+        // `printf '{\n}\n' | sha256sum`
+        assert_eq!(
+            pack_id("{\n}\n"),
+            "d914176fd50bd7f565700006a31aa97b79d3ad17cee20c8e5ff2061d5cb74817"
+        );
+    }
+
+    #[test]
+    fn the_launcher_names_the_packs_of_both_its_versions() {
+        let versions: Vec<String> = crate::game::embedded_pack_ids()
+            .into_iter()
+            .map(|(minecraft, _)| minecraft)
+            .collect();
+        assert_eq!(versions, ["26.1.2", "1.8.9"]);
     }
 
     #[test]

@@ -19,7 +19,7 @@ use crate::game::mojang::install::{InstallError, safe_name};
 use crate::game::mojang::meta::AssetIndexRef;
 use crate::game::target::ORBIT_189_ID;
 
-const PACK_1_8_9: &str = include_str!("pack-1.8.9.json");
+pub(crate) const PACK_1_8_9: &str = include_str!("pack-1.8.9.json");
 /// Inside the intermediary jar, where Loader looks for it on the classpath.
 const MAPPINGS_ENTRY: &str = "mappings/mappings.tiny";
 /// Today's mappings are about 600 KB.

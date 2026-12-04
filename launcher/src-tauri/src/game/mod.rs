@@ -26,3 +26,21 @@ pub mod target;
 pub mod version;
 
 pub use error::GameError;
+
+/// The [`release::pack_id`] of each version whose files the launcher pins, for the releases to be
+/// matched against.
+pub(crate) fn embedded_pack_ids() -> Vec<(String, String)> {
+    [
+        (
+            fabric::pack::FabricPack::for_26_1_2().minecraft,
+            fabric::pack::PACK_26_1_2,
+        ),
+        (
+            sources::published::LegacyPack::for_1_8_9().minecraft,
+            sources::published::PACK_1_8_9,
+        ),
+    ]
+    .into_iter()
+    .map(|(minecraft, pack)| (minecraft, release::pack_id(pack)))
+    .collect()
+}

@@ -34,6 +34,8 @@ const RELEASED: &str = "/releases/latest/download/manifest.json";
 const ORBIT_A: &[u8] = b"orbit 0.2.0";
 const ORBIT_B: &[u8] = b"orbit 0.3.0";
 const TOKEN: &str = "eyJhbGciOiJIUzI1NiJ9.eyJ4Ijoie30.c2lnbmF0dXJl";
+/// The pack the test releases say their jars were built with, and the launcher's own.
+const TEST_PACK: &str = "test-pack";
 const WAIT: Duration = Duration::from_secs(30);
 
 struct World {
@@ -82,6 +84,7 @@ impl World {
             manifest_url: format!("{}{RELEASED}", self.server.uri()),
             download_prefix: format!("{}/releases/download/", self.server.uri()),
             origins: vec![self.server.uri()],
+            packs: vec![("26.1.2".to_owned(), TEST_PACK.to_owned())],
         });
         Arc::new(service)
     }
@@ -93,6 +96,7 @@ impl World {
             "files": [{
                 "kind": "client", "minecraft": "26.1.2", "name": "orbit-client-mc26.1.2.jar",
                 "url": url, "size": jar.len(), "sha256": "x", "sha512": sha512_hex(jar),
+                "pack": TEST_PACK,
             }],
         }))
         .unwrap()

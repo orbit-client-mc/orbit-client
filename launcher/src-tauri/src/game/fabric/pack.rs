@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::game::mojang::fetch::{Checksum, Download};
 use crate::game::mojang::install::{InstallError, safe_relative};
 
-const PACK_26_1_2: &str = include_str!("pack-26.1.2.json");
+pub(crate) const PACK_26_1_2: &str = include_str!("pack-26.1.2.json");
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]

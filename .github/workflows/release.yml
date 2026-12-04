@@ -43,6 +43,10 @@ jobs:
     env:
       VERSION: ${{ needs.build.outputs.version }}
     steps:
+      # For the pinned files each jar was built with.
+      - uses: actions/checkout@v4
+        with:
+          path: source
       - uses: actions/download-artifact@v4
         with:
           path: built
@@ -54,16 +58,27 @@ jobs:
           mkdir -p files
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION"
           entries=()
+          # What the launcher's release::pack_id computes from the same file.
+          pack_id() {
+            local file
+            case "$1" in
+              1.8.9) file=source/launcher/src-tauri/src/game/sources/pack-1.8.9.json ;;
+              26.1.2) file=source/launcher/src-tauri/src/game/fabric/pack-26.1.2.json ;;
+              *) echo "::error::el launcher no fija archivos para Minecraft $1" >&2; return 1 ;;
+            esac
+            tr -d '\r' < "$file" | sha256sum | cut -d' ' -f1
+          }
           add() { # kind, minecraft or "", source file, published name
             cp "$3" "files/$4"
-            local size sha256 sha512
+            local size sha256 sha512 pack=""
             size=$(stat -c %s "files/$4")
             sha256=$(sha256sum "files/$4" | cut -d' ' -f1)
             sha512=$(sha512sum "files/$4" | cut -d' ' -f1)
+            if [ -n "$2" ]; then pack=$(pack_id "$2"); fi
             entries+=("$(jq -n --arg kind "$1" --arg mc "$2" --arg name "$4" --arg url "$base/$4" \
-              --argjson size "$size" --arg sha256 "$sha256" --arg sha512 "$sha512" \
+              --argjson size "$size" --arg sha256 "$sha256" --arg sha512 "$sha512" --arg pack "$pack" \
               '{kind: $kind, name: $name, url: $url, size: $size, sha256: $sha256, sha512: $sha512}
-               + (if $mc == "" then {} else {minecraft: $mc} end)')")
+               + (if $mc == "" then {} else {minecraft: $mc, pack: $pack} end)')")
           }
           installers=(built/*-setup.exe)
           [ ${#installers[@]} = 1 ] || { echo "::error::se esperaba un instalador"; exit 1; }

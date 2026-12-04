@@ -37,6 +37,8 @@ const MAPPINGS: &[u8] = b"tiny\t2\t0\tofficial\tintermediary\n";
 const ORBIT_A: &[u8] = b"orbit 0.2.0 for 1.8.9";
 const ORBIT_B: &[u8] = b"orbit 0.3.0 for 1.8.9";
 const TOKEN: &str = "eyJhbGciOiJIUzI1NiJ9.eyJ4Ijoie30.c2lnbmF0dXJl";
+/// The pack the test releases say their jars were built with, and the launcher's own.
+const TEST_PACK: &str = "test-pack";
 const WAIT: Duration = Duration::from_secs(30);
 
 struct World {
@@ -83,6 +85,7 @@ impl World {
             manifest_url: format!("{}{RELEASED}", self.server.uri()),
             download_prefix: format!("{}/releases/download/", self.server.uri()),
             origins: vec![self.server.uri()],
+            packs: vec![("1.8.9".to_owned(), TEST_PACK.to_owned())],
         });
         Arc::new(service)
     }
@@ -90,6 +93,12 @@ impl World {
     /// Publishes a release whose 1.8.9 jar is `jar`; with `times`, its manifest is only served that
     /// many times and wins over the ones published after it until then.
     async fn publish(&self, version: &str, jar: &[u8], times: Option<u64>) {
+        self.publish_built_with(version, jar, times, TEST_PACK)
+            .await;
+    }
+
+    /// The same, saying the jar was built with the pinned files `pack` names.
+    async fn publish_built_with(&self, version: &str, jar: &[u8], times: Option<u64>, pack: &str) {
         let at = format!("/releases/download/v{version}/orbit-client-mc1.8.9.jar");
         serve(&self.server, &at, jar.to_vec()).await;
         let manifest = serde_json::to_vec(&json!({
@@ -97,7 +106,7 @@ impl World {
             "files": [{
                 "kind": "client", "minecraft": "1.8.9", "name": "orbit-client-mc1.8.9.jar",
                 "url": format!("{}{at}", self.server.uri()), "size": jar.len(),
-                "sha256": "x", "sha512": sha512_hex(jar),
+                "sha256": "x", "sha512": sha512_hex(jar), "pack": pack,
             }],
         }))
         .unwrap();
@@ -472,5 +481,40 @@ async fn with_no_release_for_1_8_9_and_none_kept_the_error_says_so() {
     assert!(
         message.contains("has no jar for Minecraft 1.8.9"),
         "{message}"
+    );
+}
+
+#[tokio::test]
+async fn a_jar_built_with_other_files_waits_for_a_newer_launcher() {
+    let world = world().await;
+    world.publish("0.2.0", ORBIT_A, Some(1)).await;
+    let first = Recorder::new();
+    run(&world.service(&first), &first).await;
+
+    world
+        .publish_built_with("0.3.0", ORBIT_B, None, "a-newer-launchers-pack")
+        .await;
+    let second = Recorder::new();
+    let service = world.service(&second);
+    run(&service, &second).await;
+
+    assert_eq!(
+        world.mods(),
+        ["core-1.jar", "orbit-client-0.2.0+mc1.8.9.jar"]
+    );
+    assert!(service.logs().iter().any(|line| {
+        line.text.contains("a newer launcher plays it") && line.text.contains("starting 0.2.0")
+    }));
+    assert_eq!(
+        world
+            .server
+            .received_requests()
+            .await
+            .unwrap()
+            .iter()
+            .filter(|request| request.url.path().contains("v0.3.0"))
+            .count(),
+        0,
+        "the other jar is never downloaded"
     );
 }
