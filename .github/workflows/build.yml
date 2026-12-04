@@ -52,10 +52,19 @@ jobs:
             25
       - uses: gradle/actions/setup-gradle@v4
       - name: Cliente 1.8.9
-        run: ./gradlew build -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
+        run: ./gradlew build --continue -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
       - name: Cliente 26.1.2
+        if: ${{ !cancelled() }}
         working-directory: mods-modern
-        run: ./gradlew build -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
+        run: ./gradlew build --continue -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
+      - name: Guardar los informes de pruebas
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-jars
+          path: |
+            **/build/test-results/**/*.xml
+            **/build/reports/tests/
       - name: Juntar los jars
         run: |
           set -euo pipefail
