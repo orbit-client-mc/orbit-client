@@ -9,6 +9,7 @@ import me.hazch.pvpclient.core.config.ClientConfig;
 import me.hazch.pvpclient.core.hud.ClientHud;
 import me.hazch.pvpclient.core.module.Feature;
 import me.hazch.pvpclient.core.module.FeatureCategory;
+import me.hazch.pvpclient.gui.GuiTexts;
 import me.hazch.pvpclient.gui.render.Icon;
 import me.hazch.pvpclient.gui.render.OrbitMark;
 import me.hazch.pvpclient.gui.render.Textures;
@@ -25,10 +26,7 @@ import me.hazch.pvpclient.gui.render.UiScale;
 final class ModulesView {
 
 	private static final String TITLE = "orbit";
-	private static final String PLACEHOLDER = "Buscar…";
 	private static final String SEARCH_KEY = "Ctrl K";
-	private static final String ALL = "Todos";
-	private static final String ADVANTAGE = "Ventaja";
 	private static final int PANEL_WIDTH = 1000;
 	private static final int PANEL_HEIGHT = 620;
 	private static final int SCREEN_MARGIN = 24;
@@ -159,7 +157,7 @@ final class ModulesView {
 			int height, int mouseX, int mouseY) {
 		int gap = ui.px(8);
 		String profile = profileLabel(screen);
-		String edit = "Editar HUD";
+		String edit = GuiTexts.EDIT_HUD.get();
 		int room = right - left - ui.px(MIN_SEARCH_WIDTH);
 		if (actionsWidth(profile, edit, gap) > room) {
 			edit = "";
@@ -232,7 +230,7 @@ final class ModulesView {
 			if (active) {
 				ui.renderer().roundRect(tabX, top + inset, tabWidth, tabHeight, ui.px(6), Theme.BACKGROUND);
 			}
-			String name = CategoryNames.of(tab, ALL);
+			String name = CategoryNames.of(tab, GuiTexts.ALL.get());
 			int nameColor = active || hover ? Theme.FOREGROUND : Theme.MUTED_FOREGROUND;
 			label.drawCentered(ui.renderer(), name, tabX + tabPadding, top + inset, tabHeight, nameColor);
 			label.drawCentered(ui.renderer(), " " + count, tabX + tabPadding + label.width(name), top + inset, tabHeight,
@@ -245,7 +243,7 @@ final class ModulesView {
 
 	private static int tabWidth(UiFont label, FeatureCategory tab, Map<FeatureCategory, Integer> counts, int total, int padding) {
 		int count = tab == null ? total : counts.get(tab);
-		return label.width(CategoryNames.of(tab, ALL) + " " + count) + 2 * padding;
+		return label.width(CategoryNames.of(tab, GuiTexts.ALL.get()) + " " + count) + 2 * padding;
 	}
 
 	private void paintSearch(ModulesScreen screen, int x, int headerTop, int headerHeight, int width) {
@@ -260,7 +258,7 @@ final class ModulesView {
 		int textX = x + ui.px(30);
 		String query = screen.query();
 		if (query.isEmpty() && !focused) {
-			text.drawCentered(ui.renderer(), PLACEHOLDER, textX, y, height, Theme.MUTED_FOREGROUND);
+			text.drawCentered(ui.renderer(), GuiTexts.SEARCH.get(), textX, y, height, Theme.MUTED_FOREGROUND);
 		} else {
 			text.drawCentered(ui.renderer(), query, textX, y, height, Theme.FOREGROUND);
 		}
@@ -293,8 +291,8 @@ final class ModulesView {
 
 		if (shown.isEmpty()) {
 			UiFont text = ui.font(Face.REGULAR, 14);
-			String message = screen.query().isEmpty() ? "No hay módulos en esta categoría."
-				: "Ningún módulo coincide con «" + screen.query() + "».";
+			String message = screen.query().isEmpty() ? GuiTexts.EMPTY_CATEGORY.get()
+				: GuiTexts.NO_MATCH.format(screen.query());
 			text.draw(ui.renderer(), message, panel.x() + (panel.width() - text.width(message)) / 2.0F, top + ui.px(32),
 				Theme.MUTED_FOREGROUND);
 			return;
@@ -366,10 +364,11 @@ final class ModulesView {
 
 		int badgeHeight = ui.px(18);
 		int badgeY = box.bottom() - padding - badgeHeight;
-		int badgeEnd = ui.badge(CategoryNames.of(card.category(), ALL), x + padding, badgeY, badgeHeight,
+		int badgeEnd = ui.badge(CategoryNames.of(card.category(), GuiTexts.ALL.get()), x + padding, badgeY, badgeHeight,
 			Theme.SECONDARY, Theme.SECONDARY, Theme.FOREGROUND_SOFT);
 		if (card.advantage()) {
-			ui.badge(ADVANTAGE, badgeEnd + ui.px(6), badgeY, badgeHeight, Theme.WARNING_BORDER, Theme.CARD, Theme.WARNING);
+			ui.badge(GuiTexts.ADVANTAGE.get(), badgeEnd + ui.px(6), badgeY, badgeHeight, Theme.WARNING_BORDER,
+				Theme.CARD, Theme.WARNING);
 		}
 		if (card.isConfigurable() && badgeY + badgeHeight > viewport.y() && badgeY < viewport.bottom()) {
 			int size = ui.px(30);
@@ -408,7 +407,7 @@ final class ModulesView {
 		if (card instanceof Card.HudCard hudCard) {
 			rows = ElementSettings.rows(hudCard.element());
 			reset = () -> ElementSettings.resetLook(hudCard.element());
-			trailing.add(new SettingsSheet.Action("Mover en el HUD", Icon.LAYOUT, false,
+			trailing.add(new SettingsSheet.Action(GuiTexts.MOVE_IN_HUD.get(), Icon.LAYOUT, false,
 				() -> screen.editHud(hudCard.element().key())));
 		} else {
 			rows = SheetRow.forFeature(card.settings(), card.keys());
@@ -417,9 +416,9 @@ final class ModulesView {
 				SettingsForm.resetKeys(card.keys());
 			};
 		}
-		trailing.add(new SettingsSheet.Action("Listo", null, true, screen::closeSettings));
+		trailing.add(new SettingsSheet.Action(GuiTexts.DONE.get(), null, true, screen::closeSettings));
 		maxSettingsScroll = SettingsSheet.paint(ui, form, card.key(), header, rows,
-			List.of(new SettingsSheet.Action("Restablecer", Icon.RESET, false, reset)), trailing,
+			List.of(new SettingsSheet.Action(GuiTexts.RESET.get(), Icon.RESET, false, reset)), trailing,
 			new SettingsSheet.Bounds(panel.right() - width, panel.y(), width, panel.height()), screen.settingsScroll(),
 			mouseX, mouseY);
 	}

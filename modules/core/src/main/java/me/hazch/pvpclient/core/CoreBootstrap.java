@@ -64,7 +64,7 @@ public final class CoreBootstrap implements ModInitializer {
 		Path profilesFile = FabricLoader.getInstance().getConfigDir().resolve(PROFILES_FILE);
 		ClientProfiles.install(ProfileStore.load(profilesFile, config, hud, LogManager.getLogger("PvPClient/Profiles")));
 		ClientConfig.install(config);
-		ClientLang.install(new LangService(CoreBootstrap::gameLanguage, languageSource()));
+		ClientLang.install(new LangService(CoreBootstrap::gameLanguage, languageSources()));
 
 		ModuleRegistry registry = new ModuleRegistry(discovered);
 		List<String> started = registry.initializeAllTimed(startup::module);
@@ -80,7 +80,7 @@ public final class CoreBootstrap implements ModInitializer {
 	}
 
 	/** In development the local lang/1.8.9 files are what is being edited, so the copy on GitHub is not fetched. */
-	private static LangSource languageSource() {
+	private static List<LangSource> languageSources() {
 		Logger logger = LogManager.getLogger("PvPClient/Lang");
 		return FabricLoader.getInstance().isDevelopmentEnvironment()
 			? PublishedLang.bundledOnly(logger)

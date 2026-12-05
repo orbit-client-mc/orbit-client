@@ -2,6 +2,7 @@ package me.hazch.pvpclient.gui.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import me.hazch.pvpclient.gui.GuiControls;
+import me.hazch.pvpclient.gui.GuiTexts;
 import me.hazch.pvpclient.gui.render.UiRenderer;
 import java.util.List;
 import java.util.Map;
@@ -53,9 +54,15 @@ public final class ModulesScreen extends Screen {
 	 * @param closeKey key that also closes the screen (the one that opened it), or -1
 	 */
 	public ModulesScreen(Screen parent, int closeKey) {
-		super(Component.literal("Módulos de Orbit"));
+		super(Component.literal(GuiTexts.MODULES_TITLE.get()));
 		this.parent = parent;
 		this.closeKey = closeKey;
+	}
+
+	/** In the game's language when asked (the narrator reads it), not when the screen was made. */
+	@Override
+	public Component getTitle() {
+		return Component.literal(GuiTexts.MODULES_TITLE.get());
 	}
 
 	@Override

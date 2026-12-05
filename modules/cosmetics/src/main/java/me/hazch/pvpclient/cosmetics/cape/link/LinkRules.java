@@ -5,6 +5,7 @@ import java.net.URISyntaxException;
 import java.util.Locale;
 import java.util.Set;
 
+import me.hazch.pvpclient.cosmetics.CosmeticsTexts;
 import me.hazch.pvpclient.cosmetics.cape.CapeRejectedException;
 
 /**
@@ -14,8 +15,6 @@ import me.hazch.pvpclient.cosmetics.cape.CapeRejectedException;
 public final class LinkRules {
 
 	public static final int MAX_LINK_LENGTH = 2048;
-	/** What to tell the player is accepted. */
-	public static final String SITES = "Tenor, Giphy, Imgur (i.imgur.com) y Pinterest (i.pinimg.com)";
 
 	public static final LinkRules TRUSTED = new LinkRules("https", 443, false,
 		Set.of("tenor.com", "www.tenor.com", "giphy.com", "www.giphy.com"),
@@ -49,7 +48,7 @@ public final class LinkRules {
 	public URI parse(String link) throws CapeRejectedException {
 		String text = link == null ? "" : link.strip();
 		if (text.isEmpty() || text.length() > MAX_LINK_LENGTH) {
-			throw new CapeRejectedException("eso no es un enlace");
+			throw new CapeRejectedException(CosmeticsTexts.NOT_A_LINK);
 		}
 		try {
 			URI address = require(new URI(text));
@@ -61,7 +60,7 @@ public final class LinkRules {
 			return address;
 		} catch (URISyntaxException e) {
 			// Without the cause: it quotes the text, whatever was on the clipboard, and it would go to the log.
-			throw new CapeRejectedException("eso no es un enlace");
+			throw new CapeRejectedException(CosmeticsTexts.NOT_A_LINK);
 		}
 	}
 
@@ -69,12 +68,12 @@ public final class LinkRules {
 	URI require(URI address) throws CapeRejectedException {
 		String host = address.getHost();
 		if (host == null || !scheme.equalsIgnoreCase(address.getScheme())) {
-			throw new CapeRejectedException("el enlace debe empezar por " + scheme + "://");
+			throw new CapeRejectedException(CosmeticsTexts.WRONG_SCHEME, scheme);
 		}
 		boolean isPortAllowed = isAnyPortAllowed || address.getPort() == -1 || address.getPort() == defaultPort;
 		// A name before the host ("https://tenor.com@other.net") is only ever there to mislead.
 		if (address.getRawUserInfo() != null || !isPortAllowed || !(isPage(address) || isMedia(address))) {
-			throw new CapeRejectedException("ese sitio no está en la lista: " + SITES);
+			throw new CapeRejectedException(CosmeticsTexts.SITE_NOT_LISTED);
 		}
 		return address;
 	}

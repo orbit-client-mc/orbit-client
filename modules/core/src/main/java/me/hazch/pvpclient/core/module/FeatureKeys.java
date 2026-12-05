@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 
+import me.hazch.pvpclient.core.CoreTexts;
+import me.hazch.pvpclient.core.lang.LangText;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.KeyBinding;
@@ -31,18 +33,19 @@ public final class FeatureKeys {
 	/** The client switches Twitch off, so its bindings never get in the way. */
 	private static final String STREAM_CATEGORY = "key.categories.stream";
 
-	private static final Map<Integer, String> NAMES = Map.ofEntries(
-		Map.entry(NONE, "Sin tecla"),
-		Map.entry(29, "Ctrl izq."),
-		Map.entry(157, "Ctrl der."),
-		Map.entry(42, "Shift izq."),
-		Map.entry(54, "Shift der."),
-		Map.entry(56, "Alt izq."),
-		Map.entry(184, "Alt der."),
-		Map.entry(57, "Espacio"),
-		Map.entry(MOUSE_OFFSET, "Clic izq."),
-		Map.entry(MOUSE_OFFSET + 1, "Clic der."),
-		Map.entry(MOUSE_OFFSET + 2, "Clic central"));
+	/** Resolved when asked, so they follow the game's language. */
+	private static final Map<Integer, LangText> NAMES = Map.ofEntries(
+		Map.entry(NONE, CoreTexts.KEY_NONE),
+		Map.entry(29, CoreTexts.KEY_LEFT_CTRL),
+		Map.entry(157, CoreTexts.KEY_RIGHT_CTRL),
+		Map.entry(42, CoreTexts.KEY_LEFT_SHIFT),
+		Map.entry(54, CoreTexts.KEY_RIGHT_SHIFT),
+		Map.entry(56, CoreTexts.KEY_LEFT_ALT),
+		Map.entry(184, CoreTexts.KEY_RIGHT_ALT),
+		Map.entry(57, CoreTexts.KEY_SPACE),
+		Map.entry(MOUSE_OFFSET, CoreTexts.KEY_LEFT_CLICK),
+		Map.entry(MOUSE_OFFSET + 1, CoreTexts.KEY_RIGHT_CLICK),
+		Map.entry(MOUSE_OFFSET + 2, CoreTexts.KEY_MIDDLE_CLICK));
 
 	private FeatureKeys() {
 	}
@@ -72,9 +75,10 @@ public final class FeatureKeys {
 	/** The names the client writes itself; empty for the keys the game names. */
 	static Optional<String> fixedName(int code) {
 		if (code < NONE && !NAMES.containsKey(code)) {
-			return Optional.of("Ratón " + (code - MOUSE_OFFSET + 1));
+			return Optional.of(CoreTexts.KEY_MOUSE_BUTTON.format(code - MOUSE_OFFSET + 1));
 		}
-		return Optional.ofNullable(NAMES.get(code));
+		LangText name = NAMES.get(code);
+		return name == null ? Optional.empty() : Optional.of(name.get());
 	}
 
 	public static String name(int code) {

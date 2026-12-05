@@ -3,6 +3,8 @@ package me.hazch.pvpclient.hud.element;
 import java.util.ArrayList;
 import java.util.List;
 
+import me.hazch.pvpclient.hud.HudTexts;
+
 /** What the coordinates element says. */
 final class CoordinatesText {
 
@@ -25,7 +27,7 @@ final class CoordinatesText {
 			lines.add(facing);
 		}
 		if (!biome.isEmpty()) {
-			lines.add(valuesOnly ? biome : "Bioma: " + biome);
+			lines.add(valuesOnly ? biome : HudTexts.BIOME.format(biome));
 		}
 		return oneLine ? List.of(String.join(SEPARATOR, lines)) : List.copyOf(lines);
 	}

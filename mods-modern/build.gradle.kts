@@ -60,6 +60,12 @@ tasks.processResources {
     )
     inputs.properties(properties)
     filesMatching("fabric.mod.json") { expand(properties) }
+    // Los textos viven en lang/26.1.2 del repositorio, donde se editan en GitHub; los clientes publicados también
+    // los descargan de ahí (ver PublishedLang). El jar lleva la copia de esta build.
+    from(file("../lang/26.1.2")) {
+        include("*.json", "ui/*.json")
+        into("pvpclient-lang")
+    }
 }
 
 /** Deja el jar en una carpeta de mods. De ella solo toca los jar de este mod. */

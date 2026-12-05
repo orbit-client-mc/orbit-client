@@ -10,6 +10,7 @@ import me.hazch.pvpclient.core.hud.HudAnchor;
 import me.hazch.pvpclient.core.hud.HudGeometry;
 import me.hazch.pvpclient.core.hud.HudPlacement;
 import me.hazch.pvpclient.core.hud.ModuleHudElement;
+import me.hazch.pvpclient.gui.GuiTexts;
 import me.hazch.pvpclient.gui.render.Icon;
 import me.hazch.pvpclient.gui.render.Theme;
 import me.hazch.pvpclient.gui.render.UiFont;
@@ -71,17 +72,17 @@ final class HudEditorView {
 			HudPlacement placement = ClientHud.placement(dragged);
 			paintReadout(AnchorNames.of(placement.anchor()) + "  " + placement.x() + ", " + placement.y(),
 				screen.boxes().get(dragged.key()), scale, width, height);
-			paintHint(width, "Ctrl: sin imán · Shift: un solo eje · Flechas: 1 px");
+			paintHint(width, GuiTexts.DRAG_HINT.get());
 		} else if (resized != null && screen.boxes().containsKey(resized.key())) {
 			paintReadout(String.format(Locale.ROOT, "%.2f×", ClientHud.placement(resized).scale()),
 				screen.boxes().get(resized.key()), scale, width, height);
 		} else if (!screen.boxes().isEmpty() && !screen.dialogOpen()) {
-			paintHint(width, "Arrastra para mover · Esquinas o rueda: tamaño · Clic derecho: ajustes");
+			paintHint(width, GuiTexts.IDLE_HINT.get());
 		}
 		if (screen.boxes().isEmpty()) {
 			UiFont text = ui.font(Face.MEDIUM, 14);
-			String message = ClientHud.elements().isEmpty() ? "Orbit todavía no tiene elementos de HUD."
-					: "El HUD está vacío. Usa «Añadir elemento».";
+			String message = ClientHud.elements().isEmpty() ? GuiTexts.NO_ELEMENTS.get()
+					: GuiTexts.EMPTY_HUD.get();
 			text.draw(ui.renderer(), message, (width - text.width(message)) / 2.0F, height / 2.0F - ui.px(40), Theme.FOREGROUND);
 		}
 
@@ -242,21 +243,21 @@ final class HudEditorView {
 		}
 		int edge = ui.px(EDGE);
 		int bottomLimit = height - ui.px(TOOLBAR_BOTTOM + TOOLBAR_HEIGHT) - ui.px(DIALOG_GAP);
-		SettingsSheet.Header header = new SettingsSheet.Header(element.element().name(),
-			element.element().description(), null, screen::closeDialog);
+		SettingsSheet.Header header = new SettingsSheet.Header(element.name(),
+			element.description(), null, screen::closeDialog);
 		List<SheetRow> rows = ElementSettings.rows(element);
 		dialogWidth = Math.min(ui.px(DIALOG_WIDTH), width - 2 * edge);
 		dialogHeight = Math.min(SettingsSheet.naturalHeight(ui, form, header, rows, dialogWidth), bottomLimit - edge);
 		dialogX = screen.dialogOnLeft() ? edge : width - edge - dialogWidth;
 		dialogY = edge;
 
-		List<SettingsSheet.Action> leading = List.of(new SettingsSheet.Action("Restablecer", null, false, () -> {
+		List<SettingsSheet.Action> leading = List.of(new SettingsSheet.Action(GuiTexts.RESET.get(), null, false, () -> {
 			ElementSettings.resetLook(element);
 			ClientHud.setPlacement(element, element.element().defaultPlacement().withVisible(true));
 		}));
 		List<SettingsSheet.Action> trailing = List.of(
-			new SettingsSheet.Action("Centrar", null, false, () -> screen.center(element)),
-			new SettingsSheet.Action("Ocultar", null, false, () -> screen.hide(element)));
+			new SettingsSheet.Action(GuiTexts.CENTER.get(), null, false, () -> screen.center(element)),
+			new SettingsSheet.Action(GuiTexts.HIDE.get(), null, false, () -> screen.hide(element)));
 		maxDialogScroll = SettingsSheet.paint(ui, form, element.key(), header, rows, leading, trailing,
 			new SettingsSheet.Bounds(dialogX, dialogY, dialogWidth, dialogHeight), screen.dialogScroll(), mouseX, mouseY);
 	}
@@ -265,11 +266,11 @@ final class HudEditorView {
 		int inset = ui.px(6);
 		int buttonHeight = ui.px(32);
 		int gap = ui.px(4);
-		String modules = "Módulos";
-		String snap = "Imán a guías";
-		String add = "Añadir elemento";
-		String reset = "Restablecer";
-		String done = "Hecho";
+		String modules = GuiTexts.MODULES.get();
+		String snap = GuiTexts.SNAP.get();
+		String add = GuiTexts.ADD_ELEMENT.get();
+		String reset = GuiTexts.RESET.get();
+		String done = GuiTexts.FINISHED.get();
 		int dividerSpace = ui.px(9);
 		int total = 2 * inset + ui.buttonWidth(modules, Icon.SLIDERS, false) + ui.buttonWidth(snap, Icon.GUIDES, false)
 			+ ui.buttonWidth(add, Icon.PLUS, false) + ui.buttonWidth(reset, Icon.RESET, false)
@@ -314,7 +315,7 @@ final class HudEditorView {
 		ui.onClick(x, y, width, height, () -> { });
 		UiFont font = ui.font(Face.MEDIUM, 13);
 		if (hidden.isEmpty()) {
-			font.drawCentered(ui.renderer(), "Todos los elementos están en el HUD", x + ui.px(12), y + inset, row,
+			font.drawCentered(ui.renderer(), GuiTexts.ALL_SHOWN.get(), x + ui.px(12), y + inset, row,
 				Theme.MUTED_FOREGROUND);
 			return;
 		}
@@ -326,7 +327,7 @@ final class HudEditorView {
 			}
 			int iconSize = ui.px(14);
 			ui.icon(Icon.PLUS, x + ui.px(12), top + (row - iconSize) / 2, iconSize, Theme.MUTED_FOREGROUND);
-			font.drawCentered(ui.renderer(), element.element().name(), x + ui.px(34), top, row, Theme.FOREGROUND);
+			font.drawCentered(ui.renderer(), element.name(), x + ui.px(34), top, row, Theme.FOREGROUND);
 			ui.onClick(x + inset, top, width - 2 * inset, row, () -> screen.add(element));
 			top += row;
 		}

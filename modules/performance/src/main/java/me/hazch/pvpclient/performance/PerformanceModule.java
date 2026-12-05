@@ -41,8 +41,8 @@ public final class PerformanceModule implements ClientModule {
 				"Muestra cuánto tarda cada parte del frame. La segunda tecla graba 30 segundos.",
 				FeatureCategory.HUD, ProfilerControls::keyNames)
 				.withKeys(
-					new FeatureKey("Mostrar u ocultar", ProfilerControls::overlayBinding),
-					new FeatureKey("Grabar 30 s", ProfilerControls::recordBinding)),
+					new FeatureKey("overlay", "Mostrar u ocultar", ProfilerControls::overlayBinding),
+					new FeatureKey("record", "Grabar 30 s", ProfilerControls::recordBinding)),
 			Feature.toggle("entityCulling", "Ocultar entidades tapadas",
 				"No dibuja jugadores ni mobs que quedan detrás de bloques.",
 				FeatureCategory.PERFORMANCE, PerformanceOptions.ENTITY_CULLING),

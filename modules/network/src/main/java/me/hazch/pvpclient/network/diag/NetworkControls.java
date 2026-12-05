@@ -1,7 +1,9 @@
 package me.hazch.pvpclient.network.diag;
 
 import me.hazch.pvpclient.core.hud.ClientHud;
+import me.hazch.pvpclient.core.lang.KeyNames;
 import me.hazch.pvpclient.core.module.FeatureKeys;
+import me.hazch.pvpclient.network.NetworkTexts;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.KeyBinding;
 import net.ornithemc.osl.keybinds.api.KeybindEvents;
@@ -11,7 +13,6 @@ import net.ornithemc.osl.lifecycle.api.client.MinecraftClientEvents;
 /** F8 (rebindable under Controls → "Orbit client") shows or hides the connection diagnostics. */
 public final class NetworkControls {
 
-	private static final String CATEGORY = "Orbit client";
 	/** LWJGL key code of F8 (unused by vanilla 1.8.9). */
 	private static final int KEY_F8 = 66;
 
@@ -22,7 +23,8 @@ public final class NetworkControls {
 
 	public static void install() {
 		KeybindEvents.REGISTER_KEYBINDS.register(() ->
-			overlayKey = KeybindRegistry.register("Diagnóstico de red", KEY_F8, CATEGORY));
+			overlayKey = KeybindRegistry.register(
+				KeyNames.register("Diagnóstico de red", NetworkTexts.KEY_DIAGNOSTICS), KEY_F8, KeyNames.CATEGORY));
 		MinecraftClientEvents.TICK_END.register(NetworkControls::tick);
 	}
 

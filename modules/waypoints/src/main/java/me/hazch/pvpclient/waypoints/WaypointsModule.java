@@ -39,9 +39,9 @@ public final class WaypointsModule implements ClientModule {
 				Setting.of(WaypointOptions.BACKGROUND, "Fondo"),
 				Setting.of(WaypointOptions.SIZE, "Tamaño", "%"))
 			.withKeys(
-				new FeatureKey("Añadir waypoint", WaypointControls::addBinding),
-				new FeatureKey("Lista y perfiles", WaypointControls::listBinding),
-				new FeatureKey("Siguiente perfil", WaypointControls::profileBinding)));
+				new FeatureKey("add", "Añadir waypoint", WaypointControls::addBinding),
+				new FeatureKey("list", "Lista y perfiles", WaypointControls::listBinding),
+				new FeatureKey("nextProfile", "Siguiente perfil", WaypointControls::profileBinding)));
 	}
 
 	@Override
