@@ -1,5 +1,6 @@
 package me.hazch.pvpclient.gui.mixin;
 
+import me.hazch.pvpclient.gui.GuiTexts;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.menu.GameMenuScreen;
 import net.minecraft.client.gui.screen.menu.multiplayer.MultiplayerScreen;
@@ -27,7 +28,7 @@ abstract class GameMenuScreenMixin extends Screen {
 	@Inject(method = "init", at = @At("TAIL"))
 	private void pvpclient$addServerListButton(CallbackInfo ci) {
 		buttons.add(new ButtonWidget(PVPCLIENT$SERVERS_BUTTON, width / 2 - 100, height / 4 + PVPCLIENT$ROW_OFFSET,
-			"Server List"));
+			GuiTexts.SERVER_LIST.get()));
 	}
 
 	@Inject(method = "buttonClicked", at = @At("HEAD"), cancellable = true)

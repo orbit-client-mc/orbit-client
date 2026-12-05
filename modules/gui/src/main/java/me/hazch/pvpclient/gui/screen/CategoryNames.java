@@ -1,6 +1,7 @@
 package me.hazch.pvpclient.gui.screen;
 
 import me.hazch.pvpclient.core.module.FeatureCategory;
+import me.hazch.pvpclient.gui.GuiTexts;
 import me.hazch.pvpclient.gui.render.Icon;
 
 /** How each {@link FeatureCategory} is labelled and drawn on the module screen. */
@@ -15,12 +16,12 @@ final class CategoryNames {
 			return all;
 		}
 		return switch (category) {
-			case PERFORMANCE -> "Rendimiento";
-			case PVP -> "PvP";
-			case VISUAL -> "Visual";
-			case HUD -> "HUD";
-			case NETWORK -> "Red";
-			case OTHER -> "Otros";
+			case PERFORMANCE -> GuiTexts.PERFORMANCE.get();
+			case PVP -> GuiTexts.PVP.get();
+			case VISUAL -> GuiTexts.VISUAL.get();
+			case HUD -> GuiTexts.HUD.get();
+			case NETWORK -> GuiTexts.NETWORK.get();
+			case OTHER -> GuiTexts.OTHER.get();
 		};
 	}
 

@@ -13,6 +13,7 @@ import me.hazch.pvpclient.core.hud.HudRainbow;
 import me.hazch.pvpclient.core.hud.ModuleHudElement;
 import me.hazch.pvpclient.core.hud.RainbowSync;
 import me.hazch.pvpclient.core.module.Setting;
+import me.hazch.pvpclient.gui.GuiTexts;
 
 /** The settings sheet of a HUD element, the same from its card and in the HUD editor. */
 final class ElementSettings {
@@ -26,7 +27,7 @@ final class ElementSettings {
 	static List<SheetRow> rows(ModuleHudElement element) {
 		float range = HudPlacement.MAX_SCALE - HudPlacement.MIN_SCALE;
 		float scale = ClientHud.placement(element).scale();
-		SheetRow.Slider size = new SheetRow.Slider("Tamaño", times(scale), times(HudPlacement.MAX_SCALE),
+		SheetRow.Slider size = new SheetRow.Slider(GuiTexts.SIZE.get(), times(scale), times(HudPlacement.MAX_SCALE),
 			(scale - HudPlacement.MIN_SCALE) / range,
 			fraction -> rescale(element, (float) (HudPlacement.MIN_SCALE + fraction * range)));
 		List<Setting> general = element.element().generalSettings();
@@ -38,7 +39,7 @@ final class ElementSettings {
 			shared.addAll(HudRainbow.sharedSettings(sync.get()));
 			note = RainbowNote.of(sync.get(), namesFollowing(sync.get(), element));
 		}
-		return SheetRow.forElement(element.element().name(), size, shared, note, element.element().settings());
+		return SheetRow.forElement(element.name(), size, shared, note, element.element().settings());
 	}
 
 	/** Whose rainbow settings the element follows; empty while its rainbow is off or when it has none. */
@@ -56,7 +57,7 @@ final class ElementSettings {
 		return ClientHud.elements().stream()
 			.filter(other -> !other.key().equals(except.key()))
 			.filter(other -> rainbowSync(other.element().generalSettings()).filter(sync::equals).isPresent())
-			.map(other -> other.element().name())
+			.map(ModuleHudElement::name)
 			.toList();
 	}
 

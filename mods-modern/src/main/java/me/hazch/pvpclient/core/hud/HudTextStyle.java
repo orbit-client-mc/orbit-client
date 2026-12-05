@@ -62,11 +62,14 @@ public final class HudTextStyle {
 		return List.copyOf(options);
 	}
 
+	/** The same rows on every element, so each is translated once. */
+	private static final String KEY = "setting.hudText.";
+
 	public List<Setting> settings() {
 		List<Setting> settings = new ArrayList<>(List.of(
-			Setting.of(color, "Color del texto"),
-			Setting.of(shadow, "Sombra del texto"),
-			Setting.of(chroma, "Arcoíris")));
+			Setting.of(color, "Color del texto").withLabelKey(KEY + "color"),
+			Setting.of(shadow, "Sombra del texto").withLabelKey(KEY + "shadow"),
+			Setting.of(chroma, "Arcoíris").withLabelKey(KEY + "chroma")));
 		settings.addAll(rainbow.settings(chroma));
 		return List.copyOf(settings);
 	}

@@ -2,6 +2,8 @@ package me.hazch.pvpclient.cosmetics.cape;
 
 import java.util.Arrays;
 
+import me.hazch.pvpclient.cosmetics.CosmeticsTexts;
+
 /**
  * A look through a JPG before ImageIO is given it. A progressive one is decoded over the whole picture once for each of
  * its scans, so a small file with thousands of them takes hours; and each of its parts costs memory to read. The same
@@ -52,10 +54,10 @@ final class JpegStructure {
 				continue;
 			}
 			if (++segments > MAX_SEGMENTS) {
-				throw new CapeRejectedException("el JPG tiene demasiadas partes");
+				throw new CapeRejectedException(CosmeticsTexts.JPEG_PARTS);
 			}
 			if (marker == START_OF_SCAN && ++scans > MAX_SCANS) {
-				throw new CapeRejectedException("el JPG tiene demasiadas pasadas");
+				throw new CapeRejectedException(CosmeticsTexts.JPEG_SCANS);
 			}
 			int body = at + 2 * LENGTH_BYTES;
 			if (body > jpeg.length) {

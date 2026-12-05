@@ -2,6 +2,7 @@ package me.hazch.pvpclient.visual.post;
 
 import java.util.List;
 import java.util.Objects;
+import me.hazch.pvpclient.visual.VisualTexts;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 
@@ -37,7 +38,6 @@ public final class ShaderPacksScreen extends Screen {
 	private static final int RED = 0xFF5555;
 	private static final int YELLOW = 0xFFFF55;
 
-	private static final String NONE_LABEL = "Ninguno";
 	private static final String SELECTED_MARK = "§e";
 
 	private final Screen parent;
@@ -79,12 +79,14 @@ public final class ShaderPacksScreen extends Screen {
 		buttons.add(next = new ButtonWidget(NEXT, x + LIST_WIDTH - PAGE_BUTTON_WIDTH, pagesY, PAGE_BUTTON_WIDTH, BUTTON_HEIGHT, ">"));
 		int settingsX = x + PAGE_BUTTON_WIDTH + GAP;
 		buttons.add(settings = new ButtonWidget(SETTINGS, settingsX, pagesY, LIST_WIDTH - 2 * (PAGE_BUTTON_WIDTH + GAP), BUTTON_HEIGHT,
-			"Ajustes del pack..."));
+			VisualTexts.PACK_SETTINGS.get()));
 		int actionsY = pagesY + BUTTON_HEIGHT + GAP * 2;
 		int third = (LIST_WIDTH - 2 * GAP) / 3;
-		buttons.add(new ButtonWidget(APPLY, x, actionsY, third, BUTTON_HEIGHT, "Aplicar"));
-		buttons.add(reload = new ButtonWidget(RELOAD, x + third + GAP, actionsY, third, BUTTON_HEIGHT, "Recargar"));
-		buttons.add(new ButtonWidget(DONE, x + 2 * (third + GAP), actionsY, third, BUTTON_HEIGHT, "Hecho"));
+		buttons.add(new ButtonWidget(APPLY, x, actionsY, third, BUTTON_HEIGHT, VisualTexts.APPLY.get()));
+		buttons.add(reload = new ButtonWidget(RELOAD, x + third + GAP, actionsY, third, BUTTON_HEIGHT,
+			VisualTexts.RELOAD.get()));
+		buttons.add(new ButtonWidget(DONE, x + 2 * (third + GAP), actionsY, third, BUTTON_HEIGHT,
+			VisualTexts.DONE.get()));
 		refresh();
 	}
 
@@ -114,7 +116,8 @@ public final class ShaderPacksScreen extends Screen {
 			if (rows[i].visible) {
 				String name = nameAt(entry);
 				boolean inUse = Objects.equals(name, current) && (name == null || PackBridge.packRunning());
-				String label = (name == null ? NONE_LABEL : name) + (inUse ? " (en uso)" : "");
+				String shown = name == null ? VisualTexts.NO_PACK_ROW.get() : name;
+				String label = inUse ? VisualTexts.ROW_IN_USE.format(shown) : shown;
 				label = textRenderer.trim(label, LIST_WIDTH - TEXT_MARGIN * 2);
 				rows[i].message = Objects.equals(name, selected) ? SELECTED_MARK + "> " + label + " <" : label;
 			}
@@ -157,7 +160,7 @@ public final class ShaderPacksScreen extends Screen {
 		renderBackground();
 		int center = width / 2;
 		int top = listTop();
-		drawCenteredString(textRenderer, "Shader packs", center, top - TEXT_LINE - 2, WHITE);
+		drawCenteredString(textRenderer, VisualTexts.PACKS_TITLE.get(), center, top - TEXT_LINE - 2, WHITE);
 		super.render(mouseX, mouseY, tickDelta);
 		int y = top + rowCount * ROW_HEIGHT + BUTTON_HEIGHT * 2 + GAP * 3;
 		drawStatus(center, y);
@@ -166,25 +169,28 @@ public final class ShaderPacksScreen extends Screen {
 	private void drawStatus(int center, int y) {
 		String chosen = PackBridge.chosenPack(minecraft);
 		String problem = PackBridge.packProblem();
-		int maxWidth = width - TEXT_MARGIN * 2;
 		if (chosen == null) {
-			drawCenteredString(textRenderer, "Sin pack: el juego se dibuja como siempre", center, y, GREY);
+			drawLine(VisualTexts.NO_PACK.get(), center, y, GREY);
 		} else if (PackBridge.packRunning()) {
-			drawCenteredString(textRenderer, textRenderer.trim("En uso: " + chosen, maxWidth), center, y, GREEN);
+			drawLine(VisualTexts.IN_USE.format(chosen), center, y, GREEN);
 		} else if (problem != null) {
-			drawCenteredString(textRenderer, textRenderer.trim("No se pudo usar '" + chosen + "'", maxWidth), center, y, RED);
-			drawCenteredString(textRenderer, textRenderer.trim(problem, maxWidth), center, y + TEXT_LINE, RED);
+			drawLine(VisualTexts.NOT_USABLE.format(chosen), center, y, RED);
+			drawLine(problem, center, y + TEXT_LINE, RED);
 		} else {
-			drawCenteredString(textRenderer, textRenderer.trim("'" + chosen + "' se carga al entrar en un mundo", maxWidth), center, y, GREY);
+			drawLine(VisualTexts.LOADS_IN_WORLD.format(chosen), center, y, GREY);
 		}
 		int line = problem != null && chosen != null && !PackBridge.packRunning() ? 2 : 1;
 		if (packs.isEmpty()) {
-			drawCenteredString(textRenderer, "Pon los packs (.zip o carpeta) en la carpeta shaderpacks", center, y + TEXT_LINE * line, YELLOW);
+			drawLine(VisualTexts.EMPTY_FOLDER.get(), center, y + TEXT_LINE * line, YELLOW);
 			line++;
 		}
 		if (PackBridge.javaOptionPresent()) {
-			drawCenteredString(textRenderer, textRenderer.trim("La opcion de Java -Dpvpclient.shaderpack manda al arrancar sobre esta eleccion",
-				width - TEXT_MARGIN * 2), center, y + TEXT_LINE * line, YELLOW);
+			drawLine(VisualTexts.JAVA_OPTION.get(), center, y + TEXT_LINE * line, YELLOW);
 		}
+	}
+
+	/** One centred line of the status, cut to the width of the screen. */
+	private void drawLine(String text, int center, int y, int color) {
+		drawCenteredString(textRenderer, textRenderer.trim(text, width - TEXT_MARGIN * 2), center, y, color);
 	}
 }

@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.Optional;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import me.hazch.pvpclient.core.CoreTexts;
+import me.hazch.pvpclient.core.lang.LangText;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -18,20 +20,19 @@ import net.minecraft.client.input.KeyEvent;
  */
 public final class FeatureKeys {
 
-	private static final String MOUSE_PREFIX = "Ratón ";
-
-	private static final Map<InputConstants.Key, String> NAMES = Map.ofEntries(
-		Map.entry(InputConstants.UNKNOWN, "Sin tecla"),
-		Map.entry(keyboard(InputConstants.KEY_LCONTROL), "Ctrl izq."),
-		Map.entry(keyboard(InputConstants.KEY_RCONTROL), "Ctrl der."),
-		Map.entry(keyboard(InputConstants.KEY_LSHIFT), "Shift izq."),
-		Map.entry(keyboard(InputConstants.KEY_RSHIFT), "Shift der."),
-		Map.entry(keyboard(InputConstants.KEY_LALT), "Alt izq."),
-		Map.entry(keyboard(InputConstants.KEY_RALT), "Alt der."),
-		Map.entry(keyboard(InputConstants.KEY_SPACE), "Espacio"),
-		Map.entry(mouse(InputConstants.MOUSE_BUTTON_LEFT), "Clic izq."),
-		Map.entry(mouse(InputConstants.MOUSE_BUTTON_RIGHT), "Clic der."),
-		Map.entry(mouse(InputConstants.MOUSE_BUTTON_MIDDLE), "Clic central"));
+	/** Resolved when asked, so they follow the game's language. */
+	private static final Map<InputConstants.Key, LangText> NAMES = Map.ofEntries(
+		Map.entry(InputConstants.UNKNOWN, CoreTexts.KEY_NONE),
+		Map.entry(keyboard(InputConstants.KEY_LCONTROL), CoreTexts.KEY_LEFT_CTRL),
+		Map.entry(keyboard(InputConstants.KEY_RCONTROL), CoreTexts.KEY_RIGHT_CTRL),
+		Map.entry(keyboard(InputConstants.KEY_LSHIFT), CoreTexts.KEY_LEFT_SHIFT),
+		Map.entry(keyboard(InputConstants.KEY_RSHIFT), CoreTexts.KEY_RIGHT_SHIFT),
+		Map.entry(keyboard(InputConstants.KEY_LALT), CoreTexts.KEY_LEFT_ALT),
+		Map.entry(keyboard(InputConstants.KEY_RALT), CoreTexts.KEY_RIGHT_ALT),
+		Map.entry(keyboard(InputConstants.KEY_SPACE), CoreTexts.KEY_SPACE),
+		Map.entry(mouse(InputConstants.MOUSE_BUTTON_LEFT), CoreTexts.KEY_LEFT_CLICK),
+		Map.entry(mouse(InputConstants.MOUSE_BUTTON_RIGHT), CoreTexts.KEY_RIGHT_CLICK),
+		Map.entry(mouse(InputConstants.MOUSE_BUTTON_MIDDLE), CoreTexts.KEY_MIDDLE_CLICK));
 
 	private FeatureKeys() {
 	}
@@ -57,11 +58,11 @@ public final class FeatureKeys {
 
 	/** The names the client writes itself; empty for the keys the game names. */
 	static Optional<String> fixedName(InputConstants.Key key) {
-		String name = NAMES.get(key);
+		LangText name = NAMES.get(key);
 		if (name == null && key.getType() == InputConstants.Type.MOUSE) {
-			return Optional.of(MOUSE_PREFIX + (key.getValue() + 1));
+			return Optional.of(CoreTexts.KEY_MOUSE_BUTTON.format(key.getValue() + 1));
 		}
-		return Optional.ofNullable(name);
+		return name == null ? Optional.empty() : Optional.of(name.get());
 	}
 
 	public static String name(InputConstants.Key key) {

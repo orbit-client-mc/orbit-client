@@ -1,6 +1,7 @@
 package me.hazch.pvpclient.waypoints;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
+import me.hazch.pvpclient.core.lang.KeyNames;
 import me.hazch.pvpclient.waypoints.screen.WaypointsScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.KeyBinding;
@@ -12,7 +13,6 @@ import net.ornithemc.osl.lifecycle.api.client.MinecraftClientEvents;
 /** The waypoint keys: add one here, open the list, and switch profile (unbound until the player sets it). */
 final class WaypointControls {
 
-	private static final String CATEGORY = "Orbit client";
 	/** LWJGL key codes, free in vanilla 1.8.9 and in the rest of the client. */
 	private static final int KEY_NONE = 0;
 	private static final int KEY_B = 48;
@@ -27,9 +27,13 @@ final class WaypointControls {
 
 	static void install() {
 		KeybindEvents.REGISTER_KEYBINDS.register(() -> {
-			addKey = KeybindRegistry.register("Añadir waypoint", KEY_B, CATEGORY);
-			listKey = KeybindRegistry.register("Waypoints", KEY_N, CATEGORY);
-			profileKey = KeybindRegistry.register("Siguiente perfil de waypoints", KEY_NONE, CATEGORY);
+			addKey = KeybindRegistry.register(KeyNames.register("Añadir waypoint", WaypointsTexts.KEY_ADD), KEY_B,
+				KeyNames.CATEGORY);
+			listKey = KeybindRegistry.register(KeyNames.register("Waypoints", WaypointsTexts.KEY_LIST), KEY_N,
+				KeyNames.CATEGORY);
+			profileKey = KeybindRegistry.register(
+				KeyNames.register("Siguiente perfil de waypoints", WaypointsTexts.KEY_NEXT_PROFILE), KEY_NONE,
+				KeyNames.CATEGORY);
 		});
 		MinecraftClientEvents.TICK_END.register(WaypointControls::tick);
 	}
@@ -65,7 +69,7 @@ final class WaypointControls {
 			if (minecraft.screen == null && WaypointSession.context(minecraft).isPresent()) {
 				WaypointBook next = WaypointSession.book(minecraft).cycle(1);
 				WaypointSession.update(minecraft, next);
-				tell(minecraft, "Perfil de waypoints: " + next.active());
+				tell(minecraft, WaypointsTexts.ACTIVE_PROFILE.format(next.active()));
 			}
 		}
 	}

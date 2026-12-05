@@ -5,6 +5,7 @@ import java.util.Objects;
 
 import me.hazch.pvpclient.core.profile.ProfileNames;
 import me.hazch.pvpclient.core.profile.ProfileStore;
+import me.hazch.pvpclient.gui.GuiTexts;
 
 /**
  * What the profiles sheet is doing: listing them, typing a name (a new profile or a rename) or asking before a
@@ -19,7 +20,6 @@ final class ProfilesPanel {
 	private static final int KEY_RETURN = 28;
 	private static final int KEY_NUMPAD_ENTER = 156;
 
-	private static final String NOT_SAVED = "No se pudo guardar el cambio. Mira el registro del juego.";
 
 	enum Mode {
 		LIST, CREATE, RENAME, DELETE
@@ -81,7 +81,7 @@ final class ProfilesPanel {
 	void select(String name) {
 		list();
 		if (!name.equals(store.active()) && !store.switchTo(name)) {
-			error = NOT_SAVED;
+			error = GuiTexts.NOT_SAVED.get();
 		}
 	}
 
@@ -119,7 +119,7 @@ final class ProfilesPanel {
 				String name = target;
 				list();
 				if (!store.delete(name)) {
-					error = NOT_SAVED;
+					error = GuiTexts.NOT_SAVED.get();
 				}
 			}
 			case LIST -> { }
@@ -175,7 +175,7 @@ final class ProfilesPanel {
 		boolean isSaved = renaming == null ? store.create(draft) : store.rename(renaming, draft);
 		list();
 		if (!isSaved) {
-			error = NOT_SAVED;
+			error = GuiTexts.NOT_SAVED.get();
 		}
 	}
 
@@ -197,10 +197,10 @@ final class ProfilesPanel {
 
 	private static String message(ProfileNames.Problem problem) {
 		return switch (problem) {
-			case EMPTY -> "Escribe un nombre.";
-			case TOO_LONG -> "Máximo " + ProfileNames.MAX_LENGTH + " caracteres.";
-			case INVALID -> "Ese nombre tiene caracteres no permitidos.";
-			case TAKEN -> "Ya hay un perfil con ese nombre.";
+			case EMPTY -> GuiTexts.NAME_EMPTY.get();
+			case TOO_LONG -> GuiTexts.NAME_TOO_LONG.format(ProfileNames.MAX_LENGTH);
+			case INVALID -> GuiTexts.NAME_INVALID.get();
+			case TAKEN -> GuiTexts.NAME_TAKEN.get();
 		};
 	}
 }

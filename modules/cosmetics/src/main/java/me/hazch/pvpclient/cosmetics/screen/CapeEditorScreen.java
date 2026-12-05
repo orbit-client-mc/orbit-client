@@ -5,12 +5,13 @@ import java.io.IOException;
 import java.nio.file.Path;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
+import me.hazch.pvpclient.core.lang.LangText;
 import me.hazch.pvpclient.cosmetics.CapeFeature;
 import me.hazch.pvpclient.cosmetics.CosmeticsOptions;
+import me.hazch.pvpclient.cosmetics.CosmeticsTexts;
 import me.hazch.pvpclient.cosmetics.cape.CapeFolder;
 import me.hazch.pvpclient.cosmetics.cape.CapeFraming;
 import me.hazch.pvpclient.cosmetics.cape.CapePreview;
-import me.hazch.pvpclient.cosmetics.cape.link.LinkRules;
 import me.hazch.pvpclient.gui.render.Theme;
 import me.hazch.pvpclient.gui.render.UiFonts.Face;
 import net.minecraft.client.gui.screen.Screen;
@@ -64,7 +65,8 @@ public final class CapeEditorScreen extends Screen {
 	private int previewY;
 	private int previewWidth;
 	private int previewHeight;
-	private volatile String folderProblem = "";
+	/** What went wrong with the folder; null when nothing did. */
+	private volatile LangText folderProblem;
 
 	public CapeEditorScreen(CapeFeature feature, Screen parent) {
 		this.feature = feature;
@@ -109,7 +111,7 @@ public final class CapeEditorScreen extends Screen {
 		// The shape of a cape, 5 by 8, whatever the height.
 		previewWidth = previewHeight * 5 / 8;
 		pane.draw(ui, framing(), previewX, previewY, previewWidth, previewHeight);
-		ui.text("Arrastra para mover · rueda para el zoom", Face.REGULAR, 11, previewX,
+		ui.text(CosmeticsTexts.DRAG_HINT.get(), Face.REGULAR, 11, previewX,
 			previewY + previewHeight + ui.px(GAP), ui.px(PREVIEW_WIDTH), Theme.MUTED_FOREGROUND);
 
 		int column = previewX + ui.px(PREVIEW_WIDTH + COLUMN_GAP);
@@ -123,7 +125,7 @@ public final class CapeEditorScreen extends Screen {
 
 	private void header(int x, int y, int width) {
 		int left = x + ui.px(PADDING);
-		ui.text("Tu capa", Face.SEMIBOLD, 18, left, y + ui.px(14), width, Theme.FOREGROUND);
+		ui.text(CosmeticsTexts.TITLE.get(), Face.SEMIBOLD, 18, left, y + ui.px(14), width, Theme.FOREGROUND);
 		ui.text(subtitle(), Face.REGULAR, 12, left, y + ui.px(40), width - ui.px(2 * PADDING), Theme.MUTED_FOREGROUND);
 	}
 
@@ -131,21 +133,22 @@ public final class CapeEditorScreen extends Screen {
 		return feature.source().map(source -> {
 			boolean isLinked = CapeFolder.LINK_PREFIX.regionMatches(0, String.valueOf(source.file().getFileName()), 0,
 				CapeFolder.LINK_PREFIX.length());
-			return (isLinked ? "Imagen de un enlace" : String.valueOf(source.file().getFileName()))
-				+ " · solo tú la ves";
-		}).orElse("Pega un enlace o pon una imagen en la carpeta. Solo tú la ves.");
+			return isLinked ? CosmeticsTexts.SUBTITLE_LINKED.get()
+				: CosmeticsTexts.SUBTITLE_FILE.format(source.file().getFileName());
+		}).orElseGet(CosmeticsTexts.SUBTITLE_EMPTY::get);
 	}
 
 	/** Returns where the next section starts. */
 	private int linkSection(int x, int y, int width) {
-		ui.text("Desde un enlace", Face.SEMIBOLD, 13, x, y, width, Theme.FOREGROUND);
+		ui.text(CosmeticsTexts.FROM_LINK.get(), Face.SEMIBOLD, 13, x, y, width, Theme.FOREGROUND);
 		int top = y + ui.px(24);
 		boolean isDownloading = feature.download().isRunning();
-		ui.button(isDownloading ? "Descargando…" : "Pegar enlace", x, top, ui.px(BUTTON), true, this::pasteLink);
+		String paste = isDownloading ? CosmeticsTexts.DOWNLOADING.get() : CosmeticsTexts.PASTE_LINK.get();
+		ui.button(paste, x, top, ui.px(BUTTON), true, this::pasteLink);
 		int line = top + ui.px(BUTTON + GAP);
-		ui.text("Copia el enlace y pulsa el botón (o Ctrl+V). Sitios:", Face.REGULAR, 11, x, line, width,
+		ui.text(CosmeticsTexts.PASTE_HINT.get(), Face.REGULAR, 11, x, line, width,
 			Theme.MUTED_FOREGROUND);
-		ui.text(LinkRules.SITES, Face.REGULAR, 11, x, line + ui.px(16), width, Theme.MUTED_FOREGROUND);
+		ui.text(CosmeticsTexts.SITES.get(), Face.REGULAR, 11, x, line + ui.px(16), width, Theme.MUTED_FOREGROUND);
 		ui.paragraph(feature.download().status(), Face.MEDIUM, 12, x, line + ui.px(38), width, ui.px(17), 3,
 			Theme.FOREGROUND);
 		return line + ui.px(92);
@@ -153,21 +156,23 @@ public final class CapeEditorScreen extends Screen {
 
 	private int framingSection(int x, int y, int width) {
 		CapeFraming framing = framing();
-		ui.text("Encuadre · zoom " + framing.zoomPercent() + " %", Face.SEMIBOLD, 13, x, y, width, Theme.FOREGROUND);
+		ui.text(CosmeticsTexts.FRAMING.format(framing.zoomPercent()), Face.SEMIBOLD, 13, x, y, width,
+			Theme.FOREGROUND);
 		int top = y + ui.px(24);
 		int left = x;
 		left += ui.button("–", left, top, ui.px(BUTTON), false, () -> change(framing().zoomedBy(-1))) + ui.px(GAP);
 		left += ui.button("+", left, top, ui.px(BUTTON), false, () -> change(framing().zoomedBy(1))) + ui.px(GAP);
-		left += ui.button("Rellenar", left, top, ui.px(BUTTON), false, () -> change(centered(CapeFraming.FILL)))
+		left += ui.button(CosmeticsTexts.FILL.get(), left, top, ui.px(BUTTON), false,
+			() -> change(centered(CapeFraming.FILL)))
 			+ ui.px(GAP);
-		ui.button("Ver entera", left, top, ui.px(BUTTON), false, () -> {
+		ui.button(CosmeticsTexts.WHOLE.get(), left, top, ui.px(BUTTON), false, () -> {
 			CapePreview preview = pane.preview();
 			if (preview != null) {
 				change(centered(CapeFraming.wholeZoom(preview.sourceWidth(), preview.sourceHeight())));
 			}
 		});
 		int colours = top + ui.px(BUTTON + 14);
-		ui.text("Fondo de lo que la imagen no cubra", Face.REGULAR, 11, x, colours, width, Theme.MUTED_FOREGROUND);
+		ui.text(CosmeticsTexts.BACKGROUND_HINT.get(), Face.REGULAR, 11, x, colours, width, Theme.MUTED_FOREGROUND);
 		swatches(x, colours + ui.px(20), framing);
 		return colours + ui.px(20 + SWATCH + 22);
 	}
@@ -189,38 +194,42 @@ public final class CapeEditorScreen extends Screen {
 	}
 
 	private void fileSection(int x, int y, int width) {
-		ui.text("Archivos", Face.SEMIBOLD, 13, x, y, width, Theme.FOREGROUND);
+		ui.text(CosmeticsTexts.FILES.get(), Face.SEMIBOLD, 13, x, y, width, Theme.FOREGROUND);
 		int top = y + ui.px(24);
-		int left = x + ui.button("Abrir carpeta", x, top, ui.px(BUTTON), false, this::openFolder) + ui.px(GAP);
+		int left = x + ui.button(CosmeticsTexts.OPEN_FOLDER.get(), x, top, ui.px(BUTTON), false, this::openFolder)
+			+ ui.px(GAP);
 		boolean isLinked = feature.source()
 			.map(source -> String.valueOf(source.file().getFileName()).startsWith(CapeFolder.LINK_PREFIX))
 			.orElse(false);
 		if (isLinked) {
-			ui.button("Quitar la del enlace", left, top, ui.px(BUTTON), false, this::removeLinked);
+			ui.button(CosmeticsTexts.REMOVE_LINKED.get(), left, top, ui.px(BUTTON), false, this::removeLinked);
 		}
-		ui.text(folderProblem, Face.REGULAR, 11, x, top + ui.px(BUTTON + GAP), width, Theme.SNAP);
+		LangText problem = folderProblem;
+		ui.text(problem == null ? "" : problem.get(), Face.REGULAR, 11, x, top + ui.px(BUTTON + GAP), width,
+			Theme.SNAP);
 	}
 
 	/** Whatever keeps the cape from being seen, with the button that fixes it. */
 	private void footer(int x, int y, int width) {
 		int height = ui.px(BUTTON);
-		int close = ui.buttonWidth("Cerrar");
-		ui.button("Cerrar", x + width - ui.px(PADDING) - close, y, height, false, this::close);
+		String closeLabel = CosmeticsTexts.CLOSE.get();
+		int close = ui.buttonWidth(closeLabel);
+		ui.button(closeLabel, x + width - ui.px(PADDING) - close, y, height, false, this::close);
 		int left = x + ui.px(PADDING);
 		int room = width - close - ui.px(3 * PADDING);
 		if (!ClientConfig.get(CosmeticsOptions.CAPE)) {
-			warning("La capa personalizada está desactivada.", "Activar", left, y, room,
+			warning(CosmeticsTexts.CAPE_OFF.get(), CosmeticsTexts.TURN_ON.get(), left, y, room,
 				() -> ClientConfig.set(CosmeticsOptions.CAPE, true));
 		} else if (!minecraft.options.getPlayerModelParts().contains(PlayerModelPart.CAPE)) {
-			warning("La opción de skin «Capa» está desactivada.", "Activar", left, y, room, () -> {
+			warning(CosmeticsTexts.SKIN_CAPE_OFF.get(), CosmeticsTexts.TURN_ON.get(), left, y, room, () -> {
 				minecraft.options.togglePlayerModelPart(PlayerModelPart.CAPE);
 				minecraft.options.save();
 			});
 		} else if (!feature.problem().isEmpty()) {
-			ui.paragraph("No se puede usar como capa: " + feature.problem() + ".", Face.MEDIUM, 12, left, y, room,
+			ui.paragraph(CosmeticsTexts.CANNOT_USE_AS_CAPE.format(feature.problem()), Face.MEDIUM, 12, left, y, room,
 				ui.px(16), 2, Theme.SNAP);
 		} else {
-			ui.text("Dentro de un mundo, mírala con F5.", Face.REGULAR, 12, left, y + ui.px(7), room,
+			ui.text(CosmeticsTexts.LOOK_WITH_F5.get(), Face.REGULAR, 12, left, y + ui.px(7), room,
 				Theme.MUTED_FOREGROUND);
 		}
 	}
@@ -276,7 +285,7 @@ public final class CapeEditorScreen extends Screen {
 			CapeFolder.removeLinked(feature.folder());
 		} catch (IOException e) {
 			LOGGER.warn("Could not remove the image downloaded from a link", e);
-			folderProblem = "No se pudo borrar la imagen del enlace.";
+			folderProblem = CosmeticsTexts.REMOVE_FAILED;
 		}
 	}
 
@@ -293,7 +302,7 @@ public final class CapeEditorScreen extends Screen {
 			} catch (IOException | RuntimeException e) {
 				LOGGER.warn("Could not open the cape folder {}", folder, e);
 			}
-			folderProblem = "No se pudo abrir. Está en config/pvpclient-capes.";
+			folderProblem = CosmeticsTexts.OPEN_FAILED;
 		}, "PvPClient open folder");
 		thread.setDaemon(true);
 		thread.start();

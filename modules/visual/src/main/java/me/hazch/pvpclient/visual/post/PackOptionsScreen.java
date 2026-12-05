@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import me.hazch.pvpclient.visual.VisualTexts;
 import me.hazch.pvpclient.visual.shaderpack.option.OptionValues;
 import me.hazch.pvpclient.visual.shaderpack.option.ShaderOption;
 import me.hazch.pvpclient.visual.shaderpack.settings.OptionEditor;
@@ -54,8 +55,6 @@ public final class PackOptionsScreen extends Screen {
 	private static final int STATUS_Y = 20;
 	private static final int MAX_PROBLEM = 200;
 	private static final int MAX_NAME = 60;
-	private static final String OTHERS_LABEL = "Otros ajustes";
-	private static final String OTHERS_TOOLTIP = "Ajustes que el pack no pone en ninguno de sus menus";
 
 	private static final int WHITE = 0xFFFFFF;
 	private static final int GREY = 0xA0A0A0;
@@ -66,7 +65,9 @@ public final class PackOptionsScreen extends Screen {
 	private final String packName;
 	private PackSettings initial;
 	private PackSettings settings;
+	/** Why the pack could not be read, as the error says it; null when it was read. */
 	private String loadProblem;
+	/** Why the choices could not be saved, as the error says it; null when nothing failed. */
 	private String saveProblem;
 	/** The sub-screens opened, from the main one; empty on the main screen. */
 	private final List<String> path = new ArrayList<>();
@@ -103,7 +104,7 @@ public final class PackOptionsScreen extends Screen {
 			settings = initial;
 		} catch (IOException | RuntimeException e) {
 			LOGGER.warn("Could not read the settings of shader pack '{}'", packName, e);
-			loadProblem = "No se pudo leer el pack: " + describe(e);
+			loadProblem = describe(e);
 		}
 	}
 
@@ -157,7 +158,8 @@ public final class PackOptionsScreen extends Screen {
 			case SettingsCell.Setting setting -> settingButton(id, x, y, setting.option());
 			case SettingsCell.Link link -> new ButtonWidget(id, x, y, cellWidth, BUTTON_HEIGHT, fit(screenLabel(link.screen()) + " ..."));
 			case SettingsCell.ProfileSelector profile -> new ButtonWidget(id, x, y, cellWidth, BUTTON_HEIGHT,
-				fit("Perfil: " + settings.profileLabel().orElse("Personalizado")));
+				fit(VisualTexts.PROFILE.format(settings.profileLabel()
+					.orElseGet(VisualTexts.CUSTOM_PROFILE::get))));
 			case SettingsCell.Blank blank -> null;
 		};
 	}
@@ -177,7 +179,8 @@ public final class PackOptionsScreen extends Screen {
 	}
 
 	private String screenLabel(String screen) {
-		return SettingsLayout.OTHERS.equals(screen) ? OTHERS_LABEL : PackText.display(settings.lang().screenLabel(screen), MAX_NAME);
+		return SettingsLayout.OTHERS.equals(screen) ? VisualTexts.OTHERS.get()
+			: PackText.display(settings.lang().screenLabel(screen), MAX_NAME);
 	}
 
 	private String line(ShaderOption option) {
@@ -198,17 +201,21 @@ public final class PackOptionsScreen extends Screen {
 		next.visible = pageCount > 1;
 		previous.active = page > 0;
 		next.active = page < pageCount - 1;
-		ButtonWidget back = new ButtonWidget(BACK, MARGIN, TITLE_Y - 2, BACK_WIDTH, BUTTON_HEIGHT, "< Atras");
+		ButtonWidget back = new ButtonWidget(BACK, MARGIN, TITLE_Y - 2, BACK_WIDTH, BUTTON_HEIGHT,
+			"< " + VisualTexts.BACK.get());
 		back.visible = !path.isEmpty();
-		ButtonWidget reset = new ButtonWidget(RESET, listLeft, actionsY, third, BUTTON_HEIGHT, "Restablecer");
-		ButtonWidget apply = new ButtonWidget(APPLY, listLeft + 2 * (third + GAP), actionsY, third, BUTTON_HEIGHT, "Aplicar");
+		ButtonWidget reset = new ButtonWidget(RESET, listLeft, actionsY, third, BUTTON_HEIGHT,
+			VisualTexts.RESET.get());
+		ButtonWidget apply = new ButtonWidget(APPLY, listLeft + 2 * (third + GAP), actionsY, third, BUTTON_HEIGHT,
+			VisualTexts.APPLY.get());
 		reset.active = settings != null;
 		apply.active = settings != null;
 		buttons.add(previous);
 		buttons.add(next);
 		buttons.add(back);
 		buttons.add(reset);
-		buttons.add(new ButtonWidget(CANCEL, listLeft + third + GAP, actionsY, third, BUTTON_HEIGHT, "Cancelar"));
+		buttons.add(new ButtonWidget(CANCEL, listLeft + third + GAP, actionsY, third, BUTTON_HEIGHT,
+			VisualTexts.CANCEL.get()));
 		buttons.add(apply);
 	}
 
@@ -289,7 +296,7 @@ public final class PackOptionsScreen extends Screen {
 			minecraft.openScreen(parent);
 		} catch (IOException | RuntimeException e) {
 			LOGGER.warn("Could not save the settings of shader pack '{}'", packName, e);
-			saveProblem = "No se pudieron guardar: " + describe(e);
+			saveProblem = describe(e);
 		}
 	}
 
@@ -354,7 +361,8 @@ public final class PackOptionsScreen extends Screen {
 	}
 
 	private String title() {
-		StringBuilder title = new StringBuilder("Ajustes: ").append(PackText.display(packName, MAX_NAME));
+		String name = PackText.display(packName, MAX_NAME);
+		StringBuilder title = new StringBuilder(VisualTexts.SETTINGS_TITLE.format(name));
 		if (settings != null) {
 			path.forEach(screen -> title.append(" > ").append(screenLabel(screen)));
 		}
@@ -363,19 +371,21 @@ public final class PackOptionsScreen extends Screen {
 
 	private void drawStatus() {
 		int maxWidth = width - MARGIN * 2;
-		String problem = loadProblem != null ? loadProblem : saveProblem;
+		String problem = loadProblem != null ? VisualTexts.READ_FAILED.format(loadProblem)
+			: saveProblem != null ? VisualTexts.SAVE_FAILED.format(saveProblem) : null;
 		if (problem != null) {
 			drawCenteredString(textRenderer, textRenderer.trim(problem, maxWidth), width / 2, STATUS_Y, RED);
 		} else if (discardArmed) {
-			drawCenteredString(textRenderer, "Hay cambios sin aplicar: Esc otra vez los descarta", width / 2, STATUS_Y, YELLOW);
+			drawCenteredString(textRenderer, textRenderer.trim(VisualTexts.DISCARD_ARMED.get(), maxWidth), width / 2,
+				STATUS_Y, YELLOW);
 		} else if (settings != null && settings.differsFrom(initial)) {
-			drawCenteredString(textRenderer, "Cambios sin aplicar", width / 2, STATUS_Y, YELLOW);
+			drawCenteredString(textRenderer, VisualTexts.UNAPPLIED.get(), width / 2, STATUS_Y, YELLOW);
 		} else {
-			drawCenteredString(textRenderer, textRenderer.trim("Clic izq: siguiente - Clic der: anterior - Mays+clic: valor original", maxWidth),
+			drawCenteredString(textRenderer, textRenderer.trim(VisualTexts.CLICK_HINT.get(), maxWidth),
 				width / 2, STATUS_Y, GREY);
 		}
 		if (settings != null && pageCells.isEmpty()) {
-			drawCenteredString(textRenderer, "No hay ajustes aqui", width / 2, TOP + ROW_HEIGHT, GREY);
+			drawCenteredString(textRenderer, VisualTexts.NO_SETTINGS.get(), width / 2, TOP + ROW_HEIGHT, GREY);
 		}
 	}
 
@@ -396,12 +406,12 @@ public final class PackOptionsScreen extends Screen {
 			case SettingsCell.Setting setting -> {
 				OptionText.comment(setting.option(), settings.lang()).ifPresent(text -> lines.addAll(textRenderer.split(text, TOOLTIP_WIDTH)));
 				if (!setting.option().hasChoices()) {
-					lines.add("§cEl pack lo declara de forma que no se puede cambiar");
+					lines.add("§c" + VisualTexts.LOCKED.get());
 				}
 			}
 			case SettingsCell.Link link -> {
 				if (SettingsLayout.OTHERS.equals(link.screen())) {
-					lines.addAll(textRenderer.split(OTHERS_TOOLTIP, TOOLTIP_WIDTH));
+					lines.addAll(textRenderer.split(VisualTexts.OTHERS_TOOLTIP.get(), TOOLTIP_WIDTH));
 				} else {
 					settings.lang().screenComment(link.screen())
 						.ifPresent(text -> lines.addAll(textRenderer.split(PackText.display(text, MAX_PROBLEM), TOOLTIP_WIDTH)));

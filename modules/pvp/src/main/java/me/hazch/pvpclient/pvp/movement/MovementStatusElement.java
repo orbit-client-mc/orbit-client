@@ -10,7 +10,9 @@ import me.hazch.pvpclient.core.hud.HudElement;
 import me.hazch.pvpclient.core.hud.HudFrame;
 import me.hazch.pvpclient.core.hud.HudPlacement;
 import me.hazch.pvpclient.core.hud.HudTextStyle;
+import me.hazch.pvpclient.core.lang.ClientLang;
 import me.hazch.pvpclient.core.module.Setting;
+import me.hazch.pvpclient.pvp.PvpTexts;
 import net.minecraft.client.Minecraft;
 
 /** Says when sprint or sneak is on without holding its key; empty when neither is. */
@@ -20,12 +22,9 @@ public final class MovementStatusElement implements HudElement {
 	private static final HudFrame FRAME = HudFrame.of("pvp", "movementStatus", false);
 	private static final HudTextStyle STYLE = HudTextStyle.of("pvp", "movementStatus", 0xFFFFFF);
 	private static final int MARGIN = 4;
-	private static final String SPRINT = "Sprint fijado";
-	private static final String ALWAYS_SPRINT = "Sprint automático";
-	private static final String SNEAK = "Agachado fijado";
 	private static final List<String> NONE = List.of();
 
-	/** Every text there is to show, made once for each way of writing it. */
+	/** Every text there is to show, made once for each way of writing it and again when the language changes. */
 	private record Texts(List<String> sprint, List<String> always, List<String> sneak, List<String> both,
 			List<String> alwaysAndSneak) {
 
@@ -46,9 +45,10 @@ public final class MovementStatusElement implements HudElement {
 		}
 	}
 
-	private static final Texts PLAIN = Texts.of(SPRINT, ALWAYS_SPRINT, SNEAK);
-	private static final Texts IN_BRACKETS = Texts.of("[" + SPRINT + "]", "[" + ALWAYS_SPRINT + "]", "[" + SNEAK + "]");
-
+	private Texts plain;
+	private Texts inBrackets;
+	/** The language revision {@link #plain} and {@link #inBrackets} were made for; none yet. */
+	private int textsRevision = -1;
 	private List<String> lines = NONE;
 	private int width;
 
@@ -96,7 +96,15 @@ public final class MovementStatusElement implements HudElement {
 
 	@Override
 	public void update(Minecraft minecraft, boolean preview) {
-		Texts texts = ClientConfig.get(BRACKETS) ? IN_BRACKETS : PLAIN;
+		if (textsRevision != ClientLang.revision()) {
+			textsRevision = ClientLang.revision();
+			String sprint = PvpTexts.SPRINT_LATCHED.get();
+			String always = PvpTexts.SPRINT_ALWAYS.get();
+			String sneak = PvpTexts.SNEAK_LATCHED.get();
+			plain = Texts.of(sprint, always, sneak);
+			inBrackets = Texts.of("[" + sprint + "]", "[" + always + "]", "[" + sneak + "]");
+		}
+		Texts texts = ClientConfig.get(BRACKETS) ? inBrackets : plain;
 		List<String> showing = texts.showing(ToggleMovement.sprintAlways(), ToggleMovement.sprintLatched(),
 			ToggleMovement.sneakLatched());
 		lines = showing.isEmpty() && preview ? texts.both() : showing;

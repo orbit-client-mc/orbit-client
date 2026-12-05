@@ -18,6 +18,7 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
+import me.hazch.pvpclient.cosmetics.CosmeticsTexts;
 import me.hazch.pvpclient.cosmetics.cape.CapeImageReader;
 import me.hazch.pvpclient.cosmetics.cape.CapeRejectedException;
 
@@ -48,7 +49,6 @@ public final class LinkDownloader {
 	private static final byte[] GIF87_START = {'G', 'I', 'F', '8', '7', 'a'};
 	private static final byte[] GIF89_START = {'G', 'I', 'F', '8', '9', 'a'};
 
-	private static final String TOO_LONG = "la descarga tardó demasiado";
 	/** Hangs up on a request that is still going at the deadline, whatever it is waiting for. */
 	private static final ScheduledExecutorService WATCHDOG = watchdog();
 
@@ -79,15 +79,14 @@ public final class LinkDownloader {
 				return image(answer.body());
 			}
 			URI named = imageNamedBy(answer.page())
-				.orElseThrow(() -> new CapeRejectedException("la página no ofrece una imagen que se pueda usar"));
+				.orElseThrow(() -> new CapeRejectedException(CosmeticsTexts.PAGE_WITHOUT_IMAGE));
 			Answer second = get(named, until);
 			if (second.page() != null) {
-				throw new CapeRejectedException("la página lleva a otra página, no a una imagen");
+				throw new CapeRejectedException(CosmeticsTexts.PAGE_TO_PAGE);
 			}
 			return image(second.body());
 		} catch (IOException e) {
-			throw new CapeRejectedException(isPast(until)
-				? TOO_LONG : "no se pudo descargar; revisa el enlace y tu conexión", e);
+			throw new CapeRejectedException(isPast(until) ? CosmeticsTexts.TOO_LONG : CosmeticsTexts.UNREACHABLE, e);
 		}
 	}
 
@@ -125,14 +124,14 @@ public final class LinkDownloader {
 				int status = connection.getResponseCode();
 				// Hung up on while waiting, the answer reads as nonsense.
 				if (isPast(until)) {
-					throw new CapeRejectedException(TOO_LONG);
+					throw new CapeRejectedException(CosmeticsTexts.TOO_LONG);
 				}
 				if (REDIRECTS.contains(status)) {
 					current = rules.require(redirected(current, connection.getHeaderField("Location")));
 					continue;
 				}
 				if (status != OK) {
-					throw new CapeRejectedException("el sitio respondió con el error " + status);
+					throw new CapeRejectedException(CosmeticsTexts.SITE_ERROR, status);
 				}
 				String type = String.valueOf(connection.getContentType()).toLowerCase(Locale.ROOT);
 				try (InputStream in = connection.getInputStream()) {
@@ -141,7 +140,7 @@ public final class LinkDownloader {
 					}
 					Read body = read(in, (int) CapeImageReader.MAX_FILE_BYTES, until);
 					if (!body.isWhole()) {
-						throw new CapeRejectedException("la imagen pesa más de 20 MB");
+						throw new CapeRejectedException(CosmeticsTexts.LINKED_TOO_BIG);
 					}
 					return new Answer(null, body.data());
 				}
@@ -151,17 +150,17 @@ public final class LinkDownloader {
 				connection.disconnect();
 			}
 		}
-		throw new CapeRejectedException("el enlace redirige demasiadas veces");
+		throw new CapeRejectedException(CosmeticsTexts.TOO_MANY_REDIRECTS);
 	}
 
 	private static URI redirected(URI from, String location) throws CapeRejectedException {
 		if (location == null) {
-			throw new CapeRejectedException("el sitio redirige a ninguna parte");
+			throw new CapeRejectedException(CosmeticsTexts.REDIRECT_NOWHERE);
 		}
 		try {
 			return from.resolve(location);
 		} catch (IllegalArgumentException e) {
-			throw new CapeRejectedException("el sitio redirige a una dirección que no es válida", e);
+			throw new CapeRejectedException(CosmeticsTexts.REDIRECT_INVALID, e);
 		}
 	}
 
@@ -175,7 +174,7 @@ public final class LinkDownloader {
 		while (true) {
 			// Checked between waits: each is limited too, but a trickle would never run out of those.
 			if (System.nanoTime() - until > 0) {
-				throw new CapeRejectedException(TOO_LONG);
+				throw new CapeRejectedException(CosmeticsTexts.TOO_LONG);
 			}
 			int count = in.read(block);
 			if (count < 0) {
@@ -223,7 +222,7 @@ public final class LinkDownloader {
 		if (startsWith(data, GIF89_START) || startsWith(data, GIF87_START)) {
 			return new LinkedImage(data, "gif");
 		}
-		throw new CapeRejectedException("el enlace no lleva a una imagen PNG, JPG o GIF");
+		throw new CapeRejectedException(CosmeticsTexts.LINK_NOT_IMAGE);
 	}
 
 	private static boolean startsWith(byte[] data, byte[] start) {

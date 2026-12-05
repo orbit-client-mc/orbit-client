@@ -59,7 +59,8 @@ class PublishedLangTest {
 
 	private PublishedLang source() {
 		URI folder = URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/lang/");
-		return PublishedLang.forTest(cache, LangDownloader.allowingAnyScheme(folder, Duration.ofSeconds(5)),
+		return PublishedLang.forTest(PublishedLang.Folder.CARDS, cache, LangDownloader.allowingAnyScheme(folder,
+			Duration.ofSeconds(5)),
 			Runnable::run, LogManager.getLogger("test"));
 	}
 
@@ -118,7 +119,7 @@ class PublishedLangTest {
 
 	@Test
 	void inDevelopmentOnlyTheBuiltInFilesAreUsed() {
-		LangSource source = PublishedLang.bundledOnly(LogManager.getLogger("test"));
+		LangSource source = PublishedLang.bundledOnly(LogManager.getLogger("test")).getFirst();
 
 		source.refresh("es", handed::add);
 

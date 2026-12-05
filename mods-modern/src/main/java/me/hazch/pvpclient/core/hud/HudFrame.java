@@ -64,14 +64,17 @@ public final class HudFrame {
 			options.backgroundOpacity(), options.padding(), options.border(), options.borderColor());
 	}
 
+	/** The same rows on every element, so each is translated once. */
+	private static final String KEY = "setting.hudFrame.";
+
 	public List<Setting> settings() {
 		return options == null ? List.of() : List.of(
-			Setting.of(options.background(), "Fondo"),
-			Setting.of(options.backgroundColor(), "Color del fondo"),
-			Setting.of(options.backgroundOpacity(), "Opacidad del fondo", "%"),
-			Setting.of(options.padding(), "Margen interior", "px"),
-			Setting.of(options.border(), "Borde"),
-			Setting.of(options.borderColor(), "Color del borde"));
+			Setting.of(options.background(), "Fondo").withLabelKey(KEY + "background"),
+			Setting.of(options.backgroundColor(), "Color del fondo").withLabelKey(KEY + "backgroundColor"),
+			Setting.of(options.backgroundOpacity(), "Opacidad del fondo", "%").withLabelKey(KEY + "backgroundOpacity"),
+			Setting.of(options.padding(), "Margen interior", "px").withLabelKey(KEY + "padding"),
+			Setting.of(options.border(), "Borde").withLabelKey(KEY + "border"),
+			Setting.of(options.borderColor(), "Color del borde").withLabelKey(KEY + "borderColor"));
 	}
 
 	/** The box's settings followed by the text's: what an element offers as its general settings. */

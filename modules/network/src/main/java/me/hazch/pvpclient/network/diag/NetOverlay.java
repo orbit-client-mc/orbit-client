@@ -12,8 +12,10 @@ import me.hazch.pvpclient.core.hud.HudElement;
 import me.hazch.pvpclient.core.hud.HudFrame;
 import me.hazch.pvpclient.core.hud.HudPlacement;
 import me.hazch.pvpclient.core.hud.HudTextStyle;
+import me.hazch.pvpclient.core.lang.ClientLang;
 import me.hazch.pvpclient.core.module.Setting;
 import me.hazch.pvpclient.network.NetworkOptions;
+import me.hazch.pvpclient.network.NetworkTexts;
 import me.hazch.pvpclient.network.interpolation.InterpolationSteps;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.PlayerInfo;
@@ -22,7 +24,8 @@ import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 /**
  * Connection diagnostics HUD element, top-right by default and shown or hidden with F8 (see
  * {@link NetworkControls}). The real ping comes from {@link PingSampler}; the tab value is what the server reports
- * (Hypixel always says 1). The text is rebuilt twice a second, so drawing it costs no allocations in between.
+ * (Hypixel always says 1). The text is rebuilt twice a second, and at once when the language changes, so drawing it
+ * costs no allocations in between.
  * Render thread only.
  */
 public final class NetOverlay implements HudElement {
@@ -43,9 +46,11 @@ public final class NetOverlay implements HudElement {
 	private static final double NANOS_PER_SECOND = TimeUnit.SECONDS.toNanos(1);
 	private static final int MARGIN = 4;
 
-	private List<String> lines = List.of("Ping midiendo...");
+	/** Replaced by the first {@link #update}, which always refreshes. */
+	private List<String> lines = List.of("-");
 	private int width;
 	private long lastRefresh;
+	private int builtRevision;
 	private long lastPackets;
 
 	public static List<Option<?>> options() {
@@ -100,7 +105,7 @@ public final class NetOverlay implements HudElement {
 	@Override
 	public void update(Minecraft minecraft, boolean preview) {
 		long now = System.nanoTime();
-		if (lastRefresh == 0 || now - lastRefresh >= REFRESH_NANOS) {
+		if (lastRefresh == 0 || now - lastRefresh >= REFRESH_NANOS || builtRevision != ClientLang.revision()) {
 			refresh(minecraft, now);
 			width = STYLE.width(minecraft.textRenderer, lines);
 		}
@@ -127,42 +132,44 @@ public final class NetOverlay implements HudElement {
 		double perSecond = lastRefresh == 0 ? Double.NaN : (packets - lastPackets) / ((now - lastRefresh) / NANOS_PER_SECOND);
 		lastPackets = packets;
 		lastRefresh = now;
+		builtRevision = ClientLang.revision();
 
 		DelayWindow queue = stats.queueDelay();
 		List<String> built = new ArrayList<>(6);
 		if (ClientConfig.get(SHOW_PING)) {
-			built.add("Ping " + realPing() + " (tab " + tabPing(minecraft) + ")");
+			built.add(NetworkTexts.PING.format(realPing(), tabPing(minecraft)));
 		}
 		if (ClientConfig.get(SHOW_JITTER)) {
-			built.add("Jitter " + format(stats.jitterMillis(), "%.1f ms"));
+			built.add(NetworkTexts.JITTER.format(format(stats.jitterMillis(), "%.1f ms")));
 		}
 		if (ClientConfig.get(SHOW_TPS)) {
-			built.add("TPS servidor " + format(stats.tps(), "%.1f"));
+			built.add(NetworkTexts.SERVER_TPS.format(format(stats.tps(), "%.1f")));
 		}
 		if (ClientConfig.get(SHOW_QUEUE)) {
-			built.add("Cola " + format(queue.medianMillis(), "%.1f ms") + " (máx " + format(queue.maxMillis(), "%.0f") + ")");
+			String median = format(queue.medianMillis(), "%.1f ms");
+			built.add(NetworkTexts.QUEUE.format(median, format(queue.maxMillis(), "%.0f")));
 		}
 		if (ClientConfig.get(SHOW_PACKETS)) {
-			built.add("Paquetes " + format(perSecond, "%.0f/s"));
+			built.add(NetworkTexts.PACKETS.format(format(perSecond, "%.0f/s")));
 		}
 		if (ClientConfig.get(SHOW_INTERPOLATION)) {
-			built.add("Interpolación " + interpolation(stats));
+			built.add(NetworkTexts.INTERPOLATION.format(interpolation(stats)));
 		}
-		lines = built.isEmpty() ? List.of("Red") : List.copyOf(built);
+		lines = built.isEmpty() ? List.of(NetworkTexts.NOTHING_SHOWN.get()) : List.copyOf(built);
 	}
 
 	private static String interpolation(NetStats stats) {
 		if (!ClientConfig.get(NetworkOptions.REDUCED_INTERPOLATION)) {
-			return InterpolationSteps.VANILLA + " ticks (vanilla)";
+			return NetworkTexts.TICKS_VANILLA.format(InterpolationSteps.VANILLA);
 		}
 		int steps = InterpolationSteps.forJitter(stats.jitterMillis());
-		return steps + (steps == 1 ? " tick" : " ticks") + " (adaptativa)";
+		return steps == 1 ? NetworkTexts.ONE_TICK_ADAPTIVE.get() : NetworkTexts.TICKS_ADAPTIVE.format(steps);
 	}
 
 	private static String realPing() {
 		double millis = PingSampler.medianMillis();
 		if (Double.isNaN(millis)) {
-			return PingSampler.failing() ? "sin respuesta" : "midiendo...";
+			return PingSampler.failing() ? NetworkTexts.NO_RESPONSE.get() : NetworkTexts.MEASURING.get();
 		}
 		return String.format(Locale.ROOT, "%.0f ms", millis);
 	}

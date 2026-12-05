@@ -27,7 +27,7 @@ public final class ChatCopy {
 			return;
 		}
 		Screen.setClipboard(text);
-		minecraft.gui.setOverlayMessage("Mensaje copiado", false);
+		minecraft.gui.setOverlayMessage(ChatTexts.COPIED.get(), false);
 	}
 
 	/** The message as the server sent it, as plain text: no time, repeat count or colour codes. */

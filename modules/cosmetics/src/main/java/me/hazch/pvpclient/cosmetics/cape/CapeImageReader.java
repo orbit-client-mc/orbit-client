@@ -25,6 +25,7 @@ import javax.imageio.metadata.IIOMetadataNode;
 import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 
+import me.hazch.pvpclient.cosmetics.CosmeticsTexts;
 import org.w3c.dom.NodeList;
 
 /**
@@ -81,13 +82,13 @@ public final class CapeImageReader {
 			try (ImageInputStream in = new MemoryCacheImageInputStream(new ByteArrayInputStream(data))) {
 				Iterator<ImageReader> readers = ImageIO.getImageReaders(in);
 				if (!readers.hasNext()) {
-					throw new CapeRejectedException("no es una imagen PNG, JPG o GIF");
+					throw new CapeRejectedException(CosmeticsTexts.NOT_AN_IMAGE);
 				}
 				ImageReader reader = readers.next();
 				try {
 					String format = reader.getFormatName().toLowerCase(Locale.ROOT);
 					if (!FORMATS.contains(format)) {
-						throw new CapeRejectedException("no es una imagen PNG, JPG o GIF");
+						throw new CapeRejectedException(CosmeticsTexts.NOT_AN_IMAGE);
 					}
 					int orientation = format.equals("jpeg")
 						? JpegStructure.orientationOf(data) : ExifOrientation.UPRIGHT;
@@ -101,10 +102,10 @@ public final class CapeImageReader {
 			}
 		} catch (IOException | RuntimeException e) {
 			// ImageIO reports damaged files, and the ones it cannot handle (CMYK JPG), with either kind.
-			throw new CapeRejectedException("el archivo está dañado o su formato no se puede leer", e);
+			throw new CapeRejectedException(CosmeticsTexts.DAMAGED, e);
 		} catch (OutOfMemoryError e) {
 			// Only what this image asked for was being allocated, and it is free again here. Said, rather than lost.
-			throw new CapeRejectedException("no hay memoria suficiente para abrir esta imagen", e);
+			throw new CapeRejectedException(CosmeticsTexts.NO_MEMORY, e);
 		}
 	}
 
@@ -113,7 +114,7 @@ public final class CapeImageReader {
 		try (InputStream in = Files.newInputStream(file)) {
 			byte[] data = in.readNBytes((int) MAX_FILE_BYTES + 1);
 			if (data.length > MAX_FILE_BYTES) {
-				throw new CapeRejectedException("pesa más de 20 MB");
+				throw new CapeRejectedException(CosmeticsTexts.FILE_TOO_BIG);
 			}
 			return data;
 		}
@@ -151,8 +152,7 @@ public final class CapeImageReader {
 	private static void requireStillSize(int width, int height) throws CapeRejectedException {
 		if (width < 1 || height < 1 || width > MAX_STILL_SIDE || height > MAX_STILL_SIDE
 				|| (long) width * height > MAX_STILL_PIXELS) {
-			throw new CapeRejectedException(
-				"la imagen es demasiado grande (máximo 64 megapíxeles y " + MAX_STILL_SIDE + " por lado)");
+			throw new CapeRejectedException(CosmeticsTexts.IMAGE_TOO_BIG, MAX_STILL_SIDE);
 		}
 	}
 
@@ -203,7 +203,7 @@ public final class CapeImageReader {
 		requireGifSide(screen[0], screen[1]);
 		int count = reader.getNumImages(true);
 		if (count < 1 || count > MAX_GIF_FRAMES) {
-			throw new CapeRejectedException("el GIF debe tener entre 1 y " + MAX_GIF_FRAMES + " fotogramas");
+			throw new CapeRejectedException(CosmeticsTexts.GIF_FRAMES, MAX_GIF_FRAMES);
 		}
 		requireGifFrames(reader, count, screen);
 		// With too many frames, one in every few is kept and shows for the time of those it replaces.
@@ -242,7 +242,7 @@ public final class CapeImageReader {
 
 	private static void requireGifSide(int width, int height) throws CapeRejectedException {
 		if (width < 1 || height < 1 || width > MAX_GIF_SIDE || height > MAX_GIF_SIDE) {
-			throw new CapeRejectedException("el GIF es demasiado grande (máximo " + MAX_GIF_SIDE + "x" + MAX_GIF_SIDE + ")");
+			throw new CapeRejectedException(CosmeticsTexts.GIF_TOO_BIG, MAX_GIF_SIDE, MAX_GIF_SIDE);
 		}
 	}
 
@@ -257,8 +257,7 @@ public final class CapeImageReader {
 			// A frame costs at least the whole picture it is placed on.
 			pixels += Math.max((long) screen[0] * screen[1], (long) width * height);
 			if (pixels > MAX_GIF_PIXELS) {
-				throw new CapeRejectedException(
-					"el GIF tiene demasiados píxeles entre todos sus fotogramas: hazlo más corto o más pequeño");
+				throw new CapeRejectedException(CosmeticsTexts.GIF_TOO_MANY_PIXELS);
 			}
 		}
 	}

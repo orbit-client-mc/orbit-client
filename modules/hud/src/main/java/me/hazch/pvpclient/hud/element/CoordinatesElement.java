@@ -10,6 +10,7 @@ import me.hazch.pvpclient.core.hud.HudElement;
 import me.hazch.pvpclient.core.hud.HudFrame;
 import me.hazch.pvpclient.core.hud.HudPlacement;
 import me.hazch.pvpclient.core.hud.HudTextStyle;
+import me.hazch.pvpclient.core.lang.ClientLang;
 import me.hazch.pvpclient.core.module.Setting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -37,6 +38,8 @@ public final class CoordinatesElement implements HudElement {
 	private boolean showHeight;
 	private boolean oneLine;
 	private boolean valuesOnly;
+	/** The language revision the lines were written in; they are written again when it changes. */
+	private int langRevision = -1;
 	private int width;
 
 	public static List<Option<?>> options() {
@@ -99,13 +102,16 @@ public final class CoordinatesElement implements HudElement {
 		boolean wantOneLine = ClientConfig.get(ONE_LINE);
 		boolean wantValuesOnly = ClientConfig.get(VALUES_ONLY);
 		if (player != null && minecraft.world != null) {
+			int revision = ClientLang.revision();
 			BlockPos pos = new BlockPos(player);
 			String heading = player.getHorizontalFacing().name();
 			String newFacing = wantValuesOnly ? Facing.name(heading) : Facing.label(heading);
 			String newBiome = wantBiome ? minecraft.world.getBiome(pos).name : "";
 			if (pos.getX() != x || pos.getY() != y || pos.getZ() != z || !newFacing.equals(facing)
 					|| !newBiome.equals(biome) || wantDirection != direction || wantBiome != showBiome
-					|| wantHeight != showHeight || wantOneLine != oneLine || wantValuesOnly != valuesOnly) {
+					|| wantHeight != showHeight || wantOneLine != oneLine || wantValuesOnly != valuesOnly
+					|| revision != langRevision) {
+				langRevision = revision;
 				x = pos.getX();
 				y = pos.getY();
 				z = pos.getZ();

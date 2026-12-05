@@ -1,26 +1,34 @@
 package me.hazch.pvpclient.core.lang;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 /**
  * Finds the text of a key in the game's language. For each code of the {@link LangCodes#chain chain}, most specific
- * first, the downloaded file (or the one saved from the last download) is looked in before the one in the jar. A
- * language is loaded, and asked for once per run, the first time it is needed. Safe from any thread.
+ * first, each source is asked: its downloaded file (or the one saved from the last download) before the one in the
+ * jar. A language is loaded, and asked for once per run, the first time it is needed. Safe from any thread.
+ *
+ * <p>{@link #revision()} changes whenever a lookup could give another text (the game language changed, or a file
+ * loaded or arrived), so callers can keep a resolved text until then.
  */
 public final class LangService {
 
-	/** The texts of one code: downloaded over bundled. */
+	/** The texts of one source for one code: downloaded over bundled. */
 	private record Layers(Map<String, String> downloaded, Map<String, String> bundled) {
+
+		static final Layers EMPTY = new Layers(Map.of(), Map.of());
 
 		String find(String key) {
 			String text = downloaded.get(key);
@@ -35,31 +43,45 @@ public final class LangService {
 	private static final Logger LOGGER = LogManager.getLogger("PvPClient/Lang");
 
 	private final Supplier<String> language;
-	private final LangSource source;
-	private final AtomicReference<Map<String, Layers>> byCode = new AtomicReference<>(Map.of());
+	private final List<LangSource> sources;
+	/** Per code, one layer per source, in the order of {@link #sources}. */
+	private final AtomicReference<Map<String, List<Layers>>> byCode = new AtomicReference<>(Map.of());
 	private final Set<String> requested = ConcurrentHashMap.newKeySet();
+	/** Starts above the 0 that {@link ClientLang} gives before a service is installed, so texts read then refresh. */
+	private final AtomicInteger revision = new AtomicInteger(1);
 	private volatile Resolved resolved = new Resolved(null, List.of(LangCodes.FALLBACK));
 
 	/** @param language the game's language code, such as {@code es_ES}; may give null before options load */
-	public LangService(Supplier<String> language, LangSource source) {
+	public LangService(Supplier<String> language, List<LangSource> sources) {
 		this.language = Objects.requireNonNull(language, "language");
-		this.source = Objects.requireNonNull(source, "source");
+		this.sources = List.copyOf(sources);
+	}
+
+	public LangService(Supplier<String> language, LangSource source) {
+		this(language, List.of(source));
 	}
 
 	/** The text of {@code key}, or {@code fallback} when no file of the language chain has it. */
 	public String text(String key, String fallback) {
-		Map<String, Layers> current = byCode.get();
 		for (String code : chain()) {
-			Layers layers = current.get(code);
+			List<Layers> layers = byCode.get().get(code);
 			if (layers == null) {
 				layers = load(code);
 			}
-			String text = layers.find(key);
-			if (text != null) {
-				return text;
+			for (Layers layer : layers) {
+				String text = layer.find(key);
+				if (text != null) {
+					return text;
+				}
 			}
 		}
 		return fallback;
+	}
+
+	/** Changes whenever {@link #text} could give another result than before. */
+	public int revision() {
+		chain();
+		return revision.get();
 	}
 
 	private List<String> chain() {
@@ -68,23 +90,33 @@ public final class LangService {
 		if (!Objects.equals(now, last.language())) {
 			last = new Resolved(now, LangCodes.chain(now));
 			resolved = last;
+			revision.incrementAndGet();
 		}
 		return last.chain();
 	}
 
-	private Layers load(String code) {
+	private List<Layers> load(String code) {
 		if (!requested.add(code)) {
 			// Another thread is loading it; until then only the declared text shows.
-			return byCode.get().getOrDefault(code, new Layers(Map.of(), Map.of()));
+			return byCode.get().getOrDefault(code, List.of());
 		}
-		Layers layers = new Layers(safely(() -> source.saved(code)), safely(() -> source.bundled(code)));
-		put(code, layers);
+		List<Layers> loaded = new ArrayList<>(sources.size());
+		for (LangSource source : sources) {
+			loaded.add(new Layers(safely(() -> source.saved(code)), safely(() -> source.bundled(code))));
+		}
+		putAll(code, loaded);
+		for (int index = 0; index < sources.size(); index++) {
+			refresh(code, index);
+		}
+		return List.copyOf(loaded);
+	}
+
+	private void refresh(String code, int index) {
 		try {
-			source.refresh(code, fresh -> put(code, new Layers(Map.copyOf(fresh), layers.bundled())));
+			sources.get(index).refresh(code, fresh -> replace(code, index, Map.copyOf(fresh)));
 		} catch (RuntimeException e) {
 			LOGGER.warn("Could not ask for the texts of {}", code, e);
 		}
-		return layers;
 	}
 
 	/**
@@ -100,11 +132,27 @@ public final class LangService {
 		}
 	}
 
-	private void put(String code, Layers layers) {
+	private void putAll(String code, List<Layers> layers) {
+		update(code, old -> List.copyOf(layers));
+	}
+
+	private void replace(String code, int index, Map<String, String> fresh) {
+		update(code, old -> {
+			List<Layers> next = new ArrayList<>(old == null ? List.of() : old);
+			while (next.size() <= index) {
+				next.add(Layers.EMPTY);
+			}
+			next.set(index, new Layers(fresh, next.get(index).bundled()));
+			return List.copyOf(next);
+		});
+	}
+
+	private void update(String code, UnaryOperator<List<Layers>> change) {
 		byCode.updateAndGet(old -> {
-			Map<String, Layers> next = new HashMap<>(old);
-			next.put(code, layers);
+			Map<String, List<Layers>> next = new HashMap<>(old);
+			next.put(code, change.apply(old.get(code)));
 			return Map.copyOf(next);
 		});
+		revision.incrementAndGet();
 	}
 }

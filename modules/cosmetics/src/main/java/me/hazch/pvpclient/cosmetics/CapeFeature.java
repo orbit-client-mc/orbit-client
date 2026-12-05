@@ -48,10 +48,10 @@ public final class CapeFeature {
 	});
 	private final CapeWatcher watcher;
 	private final CapeDownload download;
-	/** Why the image there is cannot be the cape; empty when it can, or there is none. */
-	private String problem = "";
-	/** Something to tell the player, kept until they are in a world to read it. */
-	private String notice;
+	/** Why the image there cannot be the cape; null when it can, or there is none. */
+	private CapeUpdate.Failed failure;
+	/** A failure to tell the player about, kept until they are in a world to read it. */
+	private CapeUpdate.Failed notice;
 
 	private CapeFeature(Path folder) {
 		this.folder = folder;
@@ -106,7 +106,13 @@ public final class CapeFeature {
 
 	/** For the editor, whose preview reads only part of a file and may show one the cape cannot be made from. */
 	public String problem() {
-		return problem;
+		CapeUpdate.Failed failed = failure;
+		return failed == null ? "" : reasonOf(failed);
+	}
+
+	/** The reason in the game's language as it is now: the exception resolves its text each time. */
+	private static String reasonOf(CapeUpdate.Failed failed) {
+		return failed.cause() instanceof CapeRejectedException rejected ? rejected.getMessage() : failed.reason();
 	}
 
 	public CapeFraming framing() {
@@ -136,21 +142,23 @@ public final class CapeFeature {
 		}
 		watcher.tick(ClientConfig.get(CosmeticsOptions.CAPE), framing()).ifPresent(this::apply);
 		if (notice != null && minecraft.player != null) {
-			minecraft.gui.getChat().addMessage(new LiteralText("§7[Capa] §f" + notice));
+			String message = CosmeticsTexts.CANNOT_USE_FILE.format(notice.fileName(), reasonOf(notice));
+			String tag = CosmeticsTexts.CHAT_TAG.get();
+			minecraft.gui.getChat().addMessage(new LiteralText("§7[" + tag + "] §f" + message));
 			notice = null;
 		}
 	}
 
 	private void apply(CapeUpdate update) {
 		notice = null;
-		problem = update instanceof CapeUpdate.Failed failed ? failed.reason() : "";
+		failure = update instanceof CapeUpdate.Failed failed ? failed : null;
 		switch (update) {
 			case CapeUpdate.Loaded loaded -> show(loaded.image());
 			case CapeUpdate.Cleared cleared -> cape.clear();
 			case CapeUpdate.Failed failed -> {
 				cape.clear();
 				LOGGER.warn("Cannot use {} as a cape: {}", failed.fileName(), failed.reason(), failed.cause());
-				notice = "No se puede usar " + failed.fileName() + ": " + failed.reason() + ".";
+				notice = failed;
 			}
 		}
 	}

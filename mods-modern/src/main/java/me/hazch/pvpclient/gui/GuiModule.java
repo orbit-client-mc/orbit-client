@@ -24,7 +24,7 @@ public final class GuiModule implements ClientModule {
 		return List.of(
 			Feature.key("menu", "Menú de Orbit", "La tecla que abre el editor del HUD; desde ahí se llega a los módulos.",
 				FeatureCategory.OTHER, GuiControls::keyName)
-				.withKeys(new FeatureKey("Abrir el menú", GuiControls::binding, true)));
+				.withKeys(new FeatureKey("open", "Abrir el menú", GuiControls::binding, true)));
 	}
 
 	@Override

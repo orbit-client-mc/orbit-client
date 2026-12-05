@@ -22,6 +22,9 @@ public final class HudRainbow {
 	/** One turn every six seconds. */
 	public static final int DEFAULT_SPEED = 5;
 	private static final String SHARED_SECTION = "rainbow";
+	/** The rainbow rows are the same on every element and group, so each is translated once. */
+	private static final String KEY = "setting.hudRainbow.";
+	static final String SYNC_KEY = KEY + "sync";
 
 	/** The three choices that make a look. */
 	private record Choices(Option.Choice<RainbowStyle> style, Option.Choice<RainbowPalette> palette, Option.IntRange speed) {
@@ -39,9 +42,9 @@ public final class HudRainbow {
 
 		List<Setting> settings() {
 			return List.of(
-				Setting.of(style, "Estilo del arcoíris", RainbowStyle::label),
-				Setting.of(palette, "Gama de colores", RainbowPalette::label),
-				Setting.of(speed, "Velocidad"));
+				Setting.of(style, "Estilo del arcoíris", RainbowStyle::label).withLabelKey(KEY + "style"),
+				Setting.of(palette, "Gama de colores", RainbowPalette::label).withLabelKey(KEY + "palette"),
+				Setting.of(speed, "Velocidad").withLabelKey(KEY + "speed"));
 		}
 
 		RainbowLook look() {
@@ -100,7 +103,8 @@ public final class HudRainbow {
 	/** Shown while the rainbow is on; the element's own choices only while it follows nobody else's. */
 	List<Setting> settings(Option.Bool on) {
 		List<Setting> settings = new ArrayList<>();
-		settings.add(Setting.of(sync, "Sincronizar", RainbowSync::label).shownWhen(() -> ClientConfig.get(on)));
+		settings.add(Setting.of(sync, "Sincronizar",
+			RainbowSync::label).withLabelKey(SYNC_KEY).shownWhen(() -> ClientConfig.get(on)));
 		own.settings().forEach(setting -> settings.add(setting.shownWhen(
 			() -> ClientConfig.get(on) && ClientConfig.get(sync) == RainbowSync.INDIVIDUAL)));
 		return List.copyOf(settings);
