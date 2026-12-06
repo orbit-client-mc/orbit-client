@@ -1,6 +1,7 @@
 package me.hazch.pvpclient.auth.mixin;
 
 import me.hazch.pvpclient.auth.AuthModule;
+import me.hazch.pvpclient.auth.AuthTexts;
 import me.hazch.pvpclient.auth.LaunchSession;
 import me.hazch.pvpclient.auth.ui.AccountScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -54,7 +55,7 @@ abstract class TitleScreenMixin extends Screen {
 
 	@Unique
 	private String pvpclient$label() {
-		return "Cuenta: " + minecraft.getSession().getUsername();
+		return AuthTexts.ACCOUNT_BUTTON.format(minecraft.getSession().getUsername());
 	}
 
 	@Inject(method = "buttonClicked", at = @At("HEAD"), cancellable = true)

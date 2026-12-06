@@ -1,8 +1,10 @@
 package me.hazch.pvpclient.visual.zoom;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
+import me.hazch.pvpclient.core.lang.KeyNames;
 import me.hazch.pvpclient.core.module.FeatureKeys;
 import me.hazch.pvpclient.visual.VisualOptions;
+import me.hazch.pvpclient.visual.VisualTexts;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.KeyBinding;
 import net.ornithemc.osl.keybinds.api.KeybindEvents;
@@ -15,7 +17,8 @@ import org.lwjgl.input.Keyboard;
  */
 public final class Zoom {
 
-	private static final String CATEGORY = "Orbit client";
+	/** Saved in {@code options.txt} as the binding's id: never changes; shown through {@link KeyNames}. */
+	private static final String NAME = KeyNames.register("Zoom", VisualTexts.KEY_ZOOM);
 	private static final ZoomState STATE = new ZoomState();
 
 	private static KeyBinding key;
@@ -26,7 +29,8 @@ public final class Zoom {
 	}
 
 	public static void install() {
-		KeybindEvents.REGISTER_KEYBINDS.register(() -> key = KeybindRegistry.register("Zoom", Keyboard.KEY_C, CATEGORY));
+		KeybindEvents.REGISTER_KEYBINDS.register(
+			() -> key = KeybindRegistry.register(NAME, Keyboard.KEY_C, KeyNames.CATEGORY));
 	}
 
 	/** Name of the bound key, for the module card. */

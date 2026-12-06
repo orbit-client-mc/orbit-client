@@ -208,11 +208,11 @@ public final class ApolloSession {
 		boolean noHitDelayRemoval = state.forbidsHitDelayRemoval();
 		ServerRestrictions.set(noHitDelayRemoval ? Set.of(ServerRestrictions.HIT_DELAY_REMOVAL) : Set.of());
 		if (noHitDelayRemoval && reported.add(ServerRestrictions.HIT_DELAY_REMOVAL)) {
-			tell("El servidor no permite «Quitar retraso de golpe»: queda sin efecto mientras estés aquí.");
+			tell(ApolloTexts.NO_HIT_DELAY_REMOVAL.get());
 		}
 		for (String restriction : state.unenforced()) {
 			if (reported.add(restriction)) {
-				tell("El servidor pide «" + restriction + "» y este cliente todavía no lo aplica.");
+				tell(ApolloTexts.UNENFORCED_RULE.format(restriction));
 			}
 		}
 	}
@@ -233,7 +233,7 @@ public final class ApolloSession {
 				return Optional.empty();
 			}
 			return WaypointSession.context(minecraft)
-				.map(context -> servers.contains(context) ? "Apollo: activado aquí" : "Activar Apollo aquí");
+				.map(context -> servers.contains(context) ? ApolloTexts.ON_HERE.get() : ApolloTexts.TURN_ON_HERE.get());
 		}
 
 		@Override
@@ -246,16 +246,15 @@ public final class ApolloSession {
 			boolean saved = servers.set(context.get(), enable);
 			if (!enable) {
 				withdraw();
-				return saved ? "Apollo desactivado en este servidor."
-					: "Apollo desactivado, pero no se pudo guardar.";
+				return saved ? ApolloTexts.TURNED_OFF.get() : ApolloTexts.TURNED_OFF_NOT_SAVED.get();
 			}
 			if (!saved) {
-				return "No se pudo añadir el servidor a la lista de Apollo.";
+				return ApolloTexts.NOT_ADDED.get();
 			}
 			if (minecraft.getNetworkHandler() != null) {
 				announce(minecraft.getNetworkHandler());
 			}
-			return "Apollo activado: este servidor te verá como Lunar Client.";
+			return ApolloTexts.TURNED_ON.get();
 		}
 	}
 }

@@ -2,8 +2,10 @@ package me.hazch.pvpclient.cosmetics.screen;
 
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 
 import me.hazch.pvpclient.cosmetics.CapeFeature;
+import me.hazch.pvpclient.cosmetics.CosmeticsTexts;
 import me.hazch.pvpclient.cosmetics.cape.CapeFraming;
 import me.hazch.pvpclient.cosmetics.cape.CapePreview;
 import me.hazch.pvpclient.cosmetics.cape.CapeRejectedException;
@@ -25,7 +27,8 @@ final class PreviewPane {
 	private CapeSource shown;
 	private CompletableFuture<CapePreview> loading;
 	private CapePreview preview;
-	private String problem = "";
+	/** Why the image cannot be shown, resolved when drawn; null when nothing is wrong. */
+	private Supplier<String> problem;
 	private int texture;
 
 	PreviewPane(CapeFeature feature) {
@@ -59,7 +62,8 @@ final class PreviewPane {
 			texture = CustomCape.texture(preview.image());
 		} catch (RuntimeException e) {
 			problem = e.getCause() instanceof CapeRejectedException rejected
-				? "No se puede usar: " + rejected.getMessage() : "No se puede leer la imagen";
+				? () -> CosmeticsTexts.PREVIEW_CANNOT_USE.format(rejected.getMessage())
+				: CosmeticsTexts.PREVIEW_UNREADABLE::get;
 		}
 	}
 
@@ -68,7 +72,8 @@ final class PreviewPane {
 		ui.renderer.rect(x - edge, y - edge, width + 2 * edge, height + 2 * edge, Theme.BORDER);
 		if (preview == null) {
 			ui.renderer.rect(x, y, width, height, Theme.MUTED);
-			String message = !problem.isEmpty() ? problem : loading != null ? "Cargando…" : "Sin imagen";
+			String message = problem != null ? problem.get()
+				: loading != null ? CosmeticsTexts.PREVIEW_LOADING.get() : CosmeticsTexts.PREVIEW_EMPTY.get();
 			ui.paragraph(message, UiFonts.Face.REGULAR, 12, x + ui.px(10), y + height / 2 - ui.px(24),
 				width - ui.px(20), ui.px(18), 4, Theme.MUTED_FOREGROUND);
 			return;
@@ -94,6 +99,6 @@ final class PreviewPane {
 		preview = null;
 		loading = null;
 		shown = null;
-		problem = "";
+		problem = null;
 	}
 }

@@ -2,6 +2,7 @@ package me.hazch.pvpclient.gui.screen;
 
 import java.util.List;
 
+import me.hazch.pvpclient.gui.GuiTexts;
 import me.hazch.pvpclient.gui.render.Icon;
 import me.hazch.pvpclient.gui.render.Theme;
 import me.hazch.pvpclient.gui.render.UiFont;
@@ -14,12 +15,6 @@ import me.hazch.pvpclient.gui.render.UiFonts.Face;
  */
 final class ProfilesSheet {
 
-	private static final String TITLE = "Perfiles";
-	private static final String DESCRIPTION = "Cada perfil guarda sus módulos, ajustes y HUD. Lo que cambias se guarda en el activo.";
-	private static final String UNAVAILABLE = "No disponibles: algún archivo de ajustes es de una versión más nueva de Orbit.";
-	private static final String NEW_PROFILE = "Nuevo perfil";
-	private static final String DONE = "Listo";
-	private static final String CANCEL = "Cancelar";
 
 	private static final int PADDING = 20;
 	private static final int HEADER_TOP = 16;
@@ -54,11 +49,12 @@ final class ProfilesSheet {
 		int x = bounds.x() + ui.px(PADDING);
 		int line = ui.px(CLOSE);
 		int top = bounds.y() + ui.px(HEADER_TOP);
-		ui.font(Face.SEMIBOLD, 16).drawCentered(ui.renderer(), TITLE, x, top, line, Theme.FOREGROUND);
+		ui.font(Face.SEMIBOLD, 16).drawCentered(ui.renderer(), GuiTexts.PROFILES.get(), x, top, line, Theme.FOREGROUND);
 		ui.iconButton(Icon.CLOSE, bounds.x() + bounds.width() - ui.px(12) - line, top, line, mouseX, mouseY, close);
 
 		int textY = top + line + ui.px(4);
-		textY = paintText(ui, panel.isAvailable() ? DESCRIPTION : UNAVAILABLE, x, textY,
+		textY = paintText(ui, panel.isAvailable() ? GuiTexts.PROFILES_DESCRIPTION.get()
+			: GuiTexts.PROFILES_UNAVAILABLE.get(), x, textY,
 			bounds.width() - 2 * ui.px(PADDING), panel.isAvailable() ? Theme.MUTED_FOREGROUND : Theme.WARNING);
 		int bottom = textY + ui.px(14);
 		ui.renderer().rect(bounds.x() + ui.border(), bottom - ui.border(), bounds.width() - 2 * ui.border(), ui.border(),
@@ -100,7 +96,7 @@ final class ProfilesSheet {
 			y += step;
 		}
 		if (isCreating) {
-			paintNameRow(ui, panel, "Crear", x, y, width, pointerX, mouseY);
+			paintNameRow(ui, panel, GuiTexts.CREATE.get(), x, y, width, pointerX, mouseY);
 			y += step;
 		}
 		if (panel.error() != null) {
@@ -113,7 +109,7 @@ final class ProfilesSheet {
 	private static void paintRow(Ui ui, ProfilesPanel panel, String name, int x, int y, int width, int mouseX,
 			int mouseY) {
 		if (name.equals(panel.target()) && panel.mode() == ProfilesPanel.Mode.RENAME) {
-			paintNameRow(ui, panel, "Guardar", x, y, width, mouseX, mouseY);
+			paintNameRow(ui, panel, GuiTexts.SAVE.get(), x, y, width, mouseX, mouseY);
 			return;
 		}
 		if (name.equals(panel.target()) && panel.mode() == ProfilesPanel.Mode.DELETE) {
@@ -173,11 +169,13 @@ final class ProfilesSheet {
 		int height = ui.px(ROW);
 		ui.renderer().roundRect(x, y, width, height, ui.px(8), Theme.MUTED);
 		int button = ui.px(BUTTON);
-		int right = paintConfirm(ui, panel, "Borrar", x + width - ui.px(6), y + (height - button) / 2, button, mouseX,
+		int right = paintConfirm(ui, panel, GuiTexts.DELETE.get(), x + width - ui.px(6), y + (height - button) / 2,
+			button, mouseX,
 			mouseY);
 		UiFont font = ui.font(Face.MEDIUM, 13);
 		int textX = x + ui.px(10);
-		String question = TextWrap.wrap("¿Borrar «" + name + "»?", right - ui.px(GAP) - textX, 1, font::width).get(0);
+		String question = TextWrap.wrap(GuiTexts.DELETE_QUESTION.format(name), right - ui.px(GAP) - textX, 1,
+			font::width).get(0);
 		font.drawCentered(ui.renderer(), question, textX, y, height, Theme.FOREGROUND);
 	}
 
@@ -186,8 +184,8 @@ final class ProfilesSheet {
 			int mouseY) {
 		int confirmX = end - ui.buttonWidth(confirm, null, true);
 		ui.button(confirm, null, confirmX, y, height, true, false, false, mouseX, mouseY, panel::confirm);
-		int cancelX = confirmX - ui.px(ROW_GAP) - ui.buttonWidth(CANCEL, null, false);
-		ui.button(CANCEL, null, cancelX, y, height, false, false, false, mouseX, mouseY, panel::cancel);
+		int cancelX = confirmX - ui.px(ROW_GAP) - ui.buttonWidth(GuiTexts.CANCEL.get(), null, false);
+		ui.button(GuiTexts.CANCEL.get(), null, cancelX, y, height, false, false, false, mouseX, mouseY, panel::cancel);
 		return cancelX;
 	}
 
@@ -198,10 +196,11 @@ final class ProfilesSheet {
 		int y = top + (ui.px(FOOTER) - height) / 2;
 		ui.renderer().rect(bounds.x() + ui.border(), top, bounds.width() - 2 * ui.border(), ui.border(), Theme.BORDER);
 		if (panel.canCreate()) {
-			ui.button(NEW_PROFILE, Icon.PLUS, bounds.x() + padding, y, height, false, true, false, mouseX, mouseY,
+			ui.button(GuiTexts.NEW_PROFILE.get(), Icon.PLUS, bounds.x() + padding, y, height, false, true, false,
+				mouseX, mouseY,
 				panel::startCreate);
 		}
-		int doneX = bounds.x() + bounds.width() - padding - ui.buttonWidth(DONE, null, true);
-		ui.button(DONE, null, doneX, y, height, true, false, false, mouseX, mouseY, close);
+		int doneX = bounds.x() + bounds.width() - padding - ui.buttonWidth(GuiTexts.DONE.get(), null, true);
+		ui.button(GuiTexts.DONE.get(), null, doneX, y, height, true, false, false, mouseX, mouseY, close);
 	}
 }

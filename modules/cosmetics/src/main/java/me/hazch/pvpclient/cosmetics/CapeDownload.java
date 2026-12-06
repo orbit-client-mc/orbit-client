@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.LongSupplier;
+import java.util.function.Supplier;
 
 import me.hazch.pvpclient.cosmetics.cape.CapeFolder;
 import me.hazch.pvpclient.cosmetics.cape.CapeRejectedException;
@@ -24,7 +25,6 @@ public final class CapeDownload {
 	 * old one brings is thrown away. Past the downloader's own deadline, which cannot cut short looking up a name.
 	 */
 	static final long GIVE_UP_MILLIS = 75_000;
-	private static final String TOO_LONG = "No se pudo: la descarga tardó demasiado.";
 	private static final Logger LOGGER = LogManager.getLogger("PvPClient/Cosmetics");
 
 	interface Fetch {
@@ -47,7 +47,8 @@ public final class CapeDownload {
 	private final AtomicBoolean hasArrived = new AtomicBoolean();
 	/** The download whose end is awaited; null when there is none. */
 	private volatile Run current;
-	private volatile String status = "";
+	/** What to tell the player about the last link, resolved when asked so it follows the game's language. */
+	private volatile Supplier<String> status = () -> "";
 
 	CapeDownload(Path folder) {
 		// A thread for each: one that has been given up on may still hold its own.
@@ -72,7 +73,7 @@ public final class CapeDownload {
 		}
 		Run run = new Run(clockMillis.getAsLong());
 		current = run;
-		status = "Descargando…";
+		status = CosmeticsTexts.DOWNLOADING::get;
 		background.execute(() -> perform(run, link));
 	}
 
@@ -84,7 +85,7 @@ public final class CapeDownload {
 	/** What to tell the player about the last link; empty before the first. */
 	public String status() {
 		Run run = current;
-		return run != null && isGivenUp(run) ? TOO_LONG : status;
+		return run != null && isGivenUp(run) ? CosmeticsTexts.DOWNLOAD_TOO_LONG.get() : status.get();
 	}
 
 	/** True once for each image that arrived. */
@@ -101,10 +102,10 @@ public final class CapeDownload {
 			save(run, fetch.download(link));
 		} catch (CapeRejectedException e) {
 			LOGGER.warn("Could not use a cape link: {}", e.getMessage(), e.getCause());
-			finish(run, "No se pudo: " + e.getMessage() + ".");
+			finish(run, () -> CosmeticsTexts.DOWNLOAD_FAILED.format(e.getMessage()));
 		} catch (IOException | RuntimeException e) {
 			LOGGER.warn("Could not save the image of a cape link", e);
-			finish(run, "No se pudo guardar la imagen.");
+			finish(run, CosmeticsTexts.DOWNLOAD_NOT_SAVED::get);
 		}
 	}
 
@@ -114,15 +115,15 @@ public final class CapeDownload {
 			return;
 		}
 		if (isGivenUp(run)) {
-			finish(run, TOO_LONG);
+			finish(run, CosmeticsTexts.DOWNLOAD_TOO_LONG::get);
 			return;
 		}
 		CapeFolder.saveLinked(folder, image.data(), image.extension());
 		hasArrived.set(true);
-		finish(run, "Imagen descargada.");
+		finish(run, CosmeticsTexts.DOWNLOADED::get);
 	}
 
-	private synchronized void finish(Run run, String message) {
+	private synchronized void finish(Run run, Supplier<String> message) {
 		if (current == run) {
 			status = message;
 			current = null;

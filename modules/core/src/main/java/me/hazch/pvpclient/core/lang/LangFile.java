@@ -24,10 +24,14 @@ import me.hazch.pvpclient.core.module.Feature;
  */
 public record LangFile(Map<String, String> entries, int skipped) {
 
-	public static final int MAX_BYTES = 64 * 1024;
+	public static final int MAX_BYTES = 256 * 1024;
 
-	static final int MAX_ENTRIES = 2_000;
-	static final int MAX_TEXT = 200;
+	/** What clients up to 0.1.2 accept; the card files they download must stay under it. */
+	public static final int RELEASED_MAX_BYTES = 64 * 1024;
+	public static final int RELEASED_MAX_ENTRIES = 2_000;
+
+	static final int MAX_ENTRIES = 10_000;
+	static final int MAX_TEXT = 300;
 
 	/** Two to six dot-separated parts of letters and digits. */
 	private static final Pattern KEY = Pattern.compile("[A-Za-z0-9]{1,40}(\\.[A-Za-z0-9]{1,40}){1,5}");
@@ -69,6 +73,11 @@ public record LangFile(Map<String, String> entries, int skipped) {
 			throw new IOException("A language file is not a flat JSON object of texts");
 		}
 		return new LangFile(entries, skipped);
+	}
+
+	/** Whether {@code key} has the shape every language file key must have. */
+	public static boolean isValidKey(String key) {
+		return KEY.matcher(key).matches();
 	}
 
 	private static boolean isValid(String key, String text) {

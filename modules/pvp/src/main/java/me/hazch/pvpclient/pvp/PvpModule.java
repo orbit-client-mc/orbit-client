@@ -64,8 +64,9 @@ public final class PvpModule implements ClientModule {
 					Setting.of(PvpOptions.SPRINT_MODE, "Sprint", SprintMode::label),
 					Setting.of(PvpOptions.SNEAK_MODE, "Agachado", SneakMode::label))
 				.withKeys(
-					new FeatureKey("Tecla de sprint", () -> Minecraft.getInstance().options.sprintKey, true),
-					new FeatureKey("Tecla de agacharse", () -> Minecraft.getInstance().options.sneakKey, true)),
+					new FeatureKey("sprint", "Tecla de sprint", () -> Minecraft.getInstance().options.sprintKey, true),
+					new FeatureKey("sneak", "Tecla de agacharse", () -> Minecraft.getInstance().options.sneakKey,
+						true)),
 			Feature.toggle("flySpeed", "Velocidad de vuelo",
 				"Vuela más rápido o más lento en creativo y en espectador.", FeatureCategory.PVP,
 				PvpOptions.FLY_SPEED)

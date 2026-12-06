@@ -53,12 +53,12 @@ sealed interface Card permits Card.FeatureCard, Card.HudCard {
 
 		@Override
 		public String name() {
-			return entry.feature().name();
+			return entry.name();
 		}
 
 		@Override
 		public String description() {
-			return entry.feature().description();
+			return entry.description();
 		}
 
 		@Override
@@ -78,7 +78,7 @@ sealed interface Card permits Card.FeatureCard, Card.HudCard {
 
 		@Override
 		public List<FeatureKey> keys() {
-			return entry.feature().keys();
+			return entry.keys();
 		}
 	}
 
@@ -91,12 +91,12 @@ sealed interface Card permits Card.FeatureCard, Card.HudCard {
 
 		@Override
 		public String name() {
-			return element.element().name();
+			return element.name();
 		}
 
 		@Override
 		public String description() {
-			return element.element().description();
+			return element.description();
 		}
 
 		@Override

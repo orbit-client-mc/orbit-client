@@ -11,6 +11,10 @@ import me.hazch.pvpclient.core.hud.ClientHud;
 import me.hazch.pvpclient.core.hud.HudLayoutStore;
 import me.hazch.pvpclient.core.hud.HudRainbow;
 import me.hazch.pvpclient.core.hud.HudRenderer;
+import me.hazch.pvpclient.core.lang.ClientLang;
+import me.hazch.pvpclient.core.lang.LangService;
+import me.hazch.pvpclient.core.lang.LangSource;
+import me.hazch.pvpclient.core.lang.PublishedLang;
 import me.hazch.pvpclient.core.module.ClientFeatures;
 import me.hazch.pvpclient.core.module.ClientModule;
 import me.hazch.pvpclient.core.module.ModuleRegistry;
@@ -20,6 +24,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -54,6 +59,7 @@ public final class CoreBootstrap {
 		ClientProfiles.install(ProfileStore.load(configDir.resolve(PROFILES_FILE), config, hud,
 			LogManager.getLogger("PvPClient/Profiles")));
 		ClientConfig.install(config);
+		ClientLang.install(new LangService(CoreBootstrap::gameLanguage, languageSources()));
 
 		ModuleRegistry registry = new ModuleRegistry(discovered);
 		List<String> started = registry.initializeAll();
@@ -62,5 +68,20 @@ public final class CoreBootstrap {
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("pvpclient", "hud"),
 			(graphics, delta) -> HudRenderer.renderInGame(Minecraft.getInstance(), graphics));
 		LOGGER.info("Orbit modules started: {}", started);
+	}
+
+	/** In development the local lang/26.1.2 files are what is being edited, so the copy on GitHub is not fetched. */
+	private static List<LangSource> languageSources() {
+		Logger logger = LogManager.getLogger("PvPClient/Lang");
+		return FabricLoader.getInstance().isDevelopmentEnvironment()
+			? PublishedLang.bundledOnly(logger)
+			: PublishedLang.create(FabricLoader.getInstance().getConfigDir(), logger);
+	}
+
+	/** The game's language code, such as {@code es_es}; null before the game and its options exist. */
+	private static String gameLanguage() {
+		Minecraft minecraft = Minecraft.getInstance();
+		Options options = minecraft == null ? null : minecraft.options;
+		return options == null ? null : options.languageCode;
 	}
 }

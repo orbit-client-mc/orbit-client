@@ -1,6 +1,7 @@
 package me.hazch.pvpclient.cosmetics.mixin;
 
 import me.hazch.pvpclient.cosmetics.CapeFeature;
+import me.hazch.pvpclient.cosmetics.CosmeticsTexts;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.menu.options.SkinCustomizationScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -36,7 +37,7 @@ public abstract class SkinCustomizationScreenMixin extends Screen {
 			}
 		}
 		this.buttons.add(new ButtonWidget(EDIT_CAPE_ID, this.width / 2 - WIDTH / 2, y, WIDTH, HEIGHT,
-			"Editar capa..."));
+			CosmeticsTexts.EDIT_CAPE_BUTTON.get()));
 	}
 
 	@Inject(method = "buttonClicked(Lnet/minecraft/client/gui/widget/ButtonWidget;)V", at = @At("HEAD"),

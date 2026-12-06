@@ -1,6 +1,7 @@
 package me.hazch.pvpclient.security.mixin.text;
 
 import me.hazch.pvpclient.security.SecurityLog;
+import me.hazch.pvpclient.security.SecurityTexts;
 import me.hazch.pvpclient.security.guard.TextBudget;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
@@ -18,14 +19,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Text.Serializer.class)
 abstract class TextSerializerMixin {
 
-	private static final String PLACEHOLDER = "[blocked: oversized text]";
-
 	@Inject(method = "fromJson", at = @At("RETURN"), cancellable = true)
 	private static void pvpclient$limitExpansion(String json, CallbackInfoReturnable<Text> cir) {
 		Text text = cir.getReturnValue();
 		if (text != null && TextBudget.exceeds(text, Text::iterator, TextSerializerMixin::pvpclient$hoverText, TextBudget.MAX_COMPONENTS)) {
 			SecurityLog.rejected("text", "text component expands past {} parts", TextBudget.MAX_COMPONENTS);
-			cir.setReturnValue(new LiteralText(PLACEHOLDER));
+			cir.setReturnValue(new LiteralText(SecurityTexts.BLOCKED_TEXT.get()));
 		}
 	}
 

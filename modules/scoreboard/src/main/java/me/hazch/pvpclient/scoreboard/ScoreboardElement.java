@@ -126,10 +126,10 @@ public final class ScoreboardElement implements HudElement {
 		TextRenderer text = minecraft.textRenderer;
 		if (objective == null) {
 			if (preview) {
-				title = Formatting.YELLOW + "SERVIDOR";
-				rows.add(row(text, "Equipo: Rojo", 3));
-				rows.add(row(text, "Bajas: 12", 2));
-				rows.add(row(text, "ejemplo.net", 1));
+				title = Formatting.YELLOW + ScoreboardTexts.PREVIEW_TITLE.get();
+				rows.add(row(text, ScoreboardTexts.PREVIEW_TEAM.get(), 3));
+				rows.add(row(text, ScoreboardTexts.PREVIEW_KILLS.get(), 2));
+				rows.add(row(text, ScoreboardTexts.PREVIEW_ADDRESS.get(), 1));
 			}
 			return;
 		}

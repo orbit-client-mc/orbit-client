@@ -6,6 +6,7 @@ import java.util.function.DoubleConsumer;
 
 import me.hazch.pvpclient.core.module.FeatureKey;
 import me.hazch.pvpclient.core.module.Setting;
+import me.hazch.pvpclient.gui.GuiTexts;
 
 /** One row of a settings sheet, as {@link SettingsForm} draws it. */
 sealed interface SheetRow {
@@ -34,14 +35,11 @@ sealed interface SheetRow {
 	record Slider(String label, String value, String widest, double fraction, DoubleConsumer onFraction) implements SheetRow {
 	}
 
-	String SHARED_HEADING = "General";
-	String KEYS_HEADING = "Teclas";
-
 	/** A feature card: its settings, then its keys, under a heading when there is something above them. */
 	static List<SheetRow> forFeature(List<Setting> settings, List<FeatureKey> keys) {
 		List<SheetRow> rows = new ArrayList<>(plain(settings));
 		if (!rows.isEmpty() && !keys.isEmpty()) {
-			rows.add(new Heading(KEYS_HEADING));
+			rows.add(new Heading(GuiTexts.KEYS.get()));
 		}
 		keys.forEach(key -> rows.add(new KeyBind(key)));
 		return List.copyOf(rows);
@@ -54,7 +52,7 @@ sealed interface SheetRow {
 	 */
 	static List<SheetRow> forElement(String name, Slider size, List<Setting> shared, String note, List<Setting> own) {
 		List<SheetRow> rows = new ArrayList<>(shared.size() + own.size() + 4);
-		rows.add(new Heading(SHARED_HEADING));
+		rows.add(new Heading(GuiTexts.GENERAL.get()));
 		rows.add(size);
 		rows.addAll(plain(shared));
 		if (!note.isEmpty()) {
