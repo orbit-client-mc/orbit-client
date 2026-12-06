@@ -8,6 +8,7 @@
 use std::collections::VecDeque;
 use std::future::pending;
 use std::io;
+use std::path::PathBuf;
 use std::pin::Pin;
 use std::process::{ExitStatus, Stdio};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -21,6 +22,7 @@ use tokio::time::{MissedTickBehavior, Sleep, interval, sleep};
 
 use super::GameError;
 use super::command::LaunchCommand;
+use super::crash_log::{self, Scrubbed};
 use super::java::JVM_ENV_OPTIONS;
 use super::log::{Classifier, LogLine, LogStream, Redactor};
 use super::mojang::install::InstallProgress;
@@ -265,6 +267,7 @@ impl Supervisor {
             child,
             stopped,
             redactor,
+            command.working_dir,
             command.started_marker,
             held,
         ));
@@ -385,11 +388,36 @@ fn truncated(text: String) -> String {
     }
 }
 
+/// Takes the session token out of the JVM's crash report, if it left one, before the player can
+/// open it or send it to someone. Says so in the game log when the report could not be kept.
+async fn scrub_crash_report(shared: &Shared, dir: PathBuf, pid: u32, redactor: Redactor) {
+    let outcome = tokio::task::spawn_blocking(move || crash_log::scrub(&dir, pid, &redactor)).await;
+    let note = match outcome {
+        Ok(Ok(Scrubbed::Nothing | Scrubbed::Redacted)) => return,
+        Ok(Ok(Scrubbed::Deleted)) => (
+            super::log::LogLevel::Warn,
+            "the JVM crash report was deleted: it held the session token and could not be cleaned"
+                .to_owned(),
+        ),
+        Ok(Err(error)) => (
+            super::log::LogLevel::Error,
+            format!("could not remove the session token from the JVM crash report: {error}"),
+        ),
+        Err(error) => (
+            super::log::LogLevel::Error,
+            format!("could not check the JVM crash report for the session token: {error}"),
+        ),
+    };
+    let line = shared.record(note.0, LogStream::Launcher, note.1);
+    shared.sink.logs(&[line]);
+}
+
 async fn drive(
     shared: Arc<Shared>,
     mut child: GameChild,
     stop: oneshot::Receiver<()>,
     redactor: Redactor,
+    working_dir: PathBuf,
     started_marker: &'static str,
     held: impl Send + 'static,
 ) {
@@ -474,6 +502,7 @@ async fn drive(
         Some(result) => result,
         None => child.wait().await,
     };
+    scrub_crash_report(&shared, working_dir, pid, redactor).await;
     let (code, success) = match &result {
         Ok(status) => (status.code(), status.success()),
         Err(_) => (None, false),

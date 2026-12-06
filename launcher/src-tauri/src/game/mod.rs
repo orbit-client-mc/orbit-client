@@ -8,6 +8,7 @@
 
 pub mod catalog;
 pub mod command;
+pub mod crash_log;
 pub mod error;
 pub mod fabric;
 pub mod instance;

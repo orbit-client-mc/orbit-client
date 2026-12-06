@@ -39,6 +39,8 @@ java {
 }
 
 loom {
+    // Deja el DEBUG de authlib (la petición de join, con el access token) fuera de run/logs/debug.log.
+    log4jConfigs.from(file("../tools/dev-log4j.xml"))
     runs {
         named("client") {
             // Tope de memoria para este equipo y una marca para reconocer (y cerrar) solo este cliente de desarrollo.

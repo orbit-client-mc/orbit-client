@@ -138,6 +138,32 @@ async fn scrubs_the_token_from_everything_the_game_prints() {
 }
 
 #[tokio::test]
+async fn scrubs_the_token_from_the_jvm_crash_report() {
+    let folder = tempfile::tempdir().unwrap();
+    let recorder = Recorder::new();
+    let supervisor = supervisor(&recorder);
+    let mut launch = command(&["--mode", "hs-err", "--accessToken", TOKEN], &[TOKEN]);
+    launch.working_dir = folder.path().to_path_buf();
+
+    let reservation = supervisor.begin().unwrap();
+    supervisor.launch(reservation, launch).unwrap();
+    recorder.wait_for_status(WAIT, is_exited).await;
+
+    let reports: Vec<_> = std::fs::read_dir(folder.path())
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| {
+            path.file_name()
+                .is_some_and(|name| name.to_string_lossy().starts_with("hs_err_pid"))
+        })
+        .collect();
+    assert_eq!(reports.len(), 1, "{reports:?}");
+    let text = std::fs::read_to_string(&reports[0]).unwrap();
+    assert!(!text.contains(TOKEN), "{text}");
+    assert!(text.contains("--accessToken <redacted>"), "{text}");
+}
+
+#[tokio::test]
 async fn does_not_freeze_when_stdout_and_stderr_both_fill_up() {
     let recorder = Recorder::new();
     let config = SupervisorConfig {

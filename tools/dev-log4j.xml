@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	Added to Loom's own log4j.xml for the dev runs (loom.log4jConfigs). Loom logs everything at DEBUG into
+	run/logs/debug.log, and authlib's DEBUG output includes the body of the join request:
+	{"accessToken":"eyJ...","selectedProfile":...}. Capping the whole package at INFO keeps the account's
+	token out of that file; it is merged with Loom's config, which stays in place.
+-->
+<Configuration status="WARN">
+	<Loggers>
+		<Logger name="com.mojang.authlib" level="info"/>
+	</Loggers>
+</Configuration>
