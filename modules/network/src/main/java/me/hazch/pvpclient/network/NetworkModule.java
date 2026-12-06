@@ -47,7 +47,7 @@ public final class NetworkModule implements ClientModule {
 			Feature.key("diagnosticsKey", "Tecla de diagnóstico de red",
 				"Muestra u oculta el panel de diagnóstico de red.",
 				FeatureCategory.NETWORK, NetworkControls::keyName)
-				.withKeys(new FeatureKey("Mostrar u ocultar", NetworkControls::binding)));
+				.withKeys(new FeatureKey("toggle", "Mostrar u ocultar", NetworkControls::binding)));
 	}
 
 	@Override

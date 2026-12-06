@@ -47,7 +47,7 @@ class SheetRowTest {
 
 	@Test
 	void aFeaturesKeysComeAfterItsSettingsUnderTheirOwnHeading() {
-		FeatureKey open = new FeatureKey("Abrir", () -> null);
+		FeatureKey open = new FeatureKey("open", "Abrir", () -> null);
 
 		assertThat(describe(SheetRow.forFeature(List.of(FORMAT), List.of(open))))
 			.containsExactly("Formato", "# Teclas", "Abrir");
@@ -55,7 +55,7 @@ class SheetRowTest {
 
 	@Test
 	void aFeatureWithOnlyKeysHasNoHeading() {
-		FeatureKey open = new FeatureKey("Abrir", () -> null);
+		FeatureKey open = new FeatureKey("open", "Abrir", () -> null);
 
 		assertThat(describe(SheetRow.forFeature(List.of(), List.of(open)))).containsExactly("Abrir");
 		assertThat(describe(SheetRow.forFeature(List.of(FORMAT), List.of()))).containsExactly("Formato");

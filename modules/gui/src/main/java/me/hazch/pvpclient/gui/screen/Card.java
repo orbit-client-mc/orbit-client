@@ -78,7 +78,7 @@ sealed interface Card permits Card.FeatureCard, Card.HudCard {
 
 		@Override
 		public List<FeatureKey> keys() {
-			return entry.feature().keys();
+			return entry.keys();
 		}
 	}
 

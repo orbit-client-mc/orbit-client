@@ -7,9 +7,11 @@ import java.util.function.Supplier;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
 import me.hazch.pvpclient.core.config.Option;
+import me.hazch.pvpclient.core.lang.KeyNames;
 import me.hazch.pvpclient.core.module.FeatureKey;
 import me.hazch.pvpclient.core.module.FeatureKeys;
 import me.hazch.pvpclient.core.module.Setting;
+import me.hazch.pvpclient.gui.GuiTexts;
 import me.hazch.pvpclient.gui.render.Theme;
 import me.hazch.pvpclient.gui.render.UiFont;
 import me.hazch.pvpclient.gui.render.UiFonts.Face;
@@ -48,7 +50,6 @@ final class SettingsForm {
 	private static final int KEY_BUTTON = 96;
 	private static final int KEY_BUTTON_HEIGHT = 28;
 	private static final int KEY_PADDING = 12;
-	private static final String WAITING = "Pulsa una tecla…";
 	/** The game's own bindings are named by a translation key; the client's are written as they are shown. */
 	private static final String TRANSLATED_PREFIX = "key.";
 
@@ -181,8 +182,8 @@ final class SettingsForm {
 			if (row instanceof SheetRow.Slider slider) {
 				column = Math.max(column, mono.width(slider.widest()));
 			} else if (row instanceof SheetRow.Control control && control.setting().option() instanceof Option.IntRange range) {
-				column = Math.max(column, mono.width(control.setting().valueText().apply(range.min())));
-				column = Math.max(column, mono.width(control.setting().valueText().apply(range.max())));
+				column = Math.max(column, mono.width(control.setting().displayValue(range.min())));
+				column = Math.max(column, mono.width(control.setting().displayValue(range.max())));
 			}
 		}
 		return column;
@@ -219,10 +220,10 @@ final class SettingsForm {
 	private void paintControl(Ui ui, String owner, Setting setting, int x, int y, int width, int column, int mouseX,
 			int mouseY) {
 		switch (setting.option()) {
-			case Option.Bool bool -> paintBool(ui, owner, setting.label(), bool, x, y, width);
+			case Option.Bool bool -> paintBool(ui, owner, setting.displayLabel(), bool, x, y, width);
 			case Option.IntRange range -> paintRange(ui, setting, range, x, y, width, column);
 			case Option.Choice<?> choice -> paintChoice(ui, setting, choice, x, y, width, mouseX, mouseY);
-			case Option.Rgb rgb -> paintColor(ui, setting.label(), rgb, x, y, width, mouseX, mouseY);
+			case Option.Rgb rgb -> paintColor(ui, setting.displayLabel(), rgb, x, y, width, mouseX, mouseY);
 		}
 	}
 
@@ -233,10 +234,10 @@ final class SettingsForm {
 
 	private void paintKey(Ui ui, FeatureKey key, int x, int y, int width, int mouseX, int mouseY) {
 		int line = ui.px(ROW);
-		label(ui, key.label(), x, y, line);
+		label(ui, key.displayLabel(), x, y, line);
 		KeyBinding binding = key.binding().get();
 		boolean waiting = key.equals(capturing);
-		String text = waiting ? WAITING : FeatureKeys.name(binding);
+		String text = waiting ? GuiTexts.PRESS_A_KEY.get() : FeatureKeys.name(binding);
 		UiFont font = ui.font(Face.MONO, 12);
 		int height = ui.px(KEY_BUTTON_HEIGHT);
 		int buttonWidth = Math.max(ui.px(KEY_BUTTON), font.width(text) + 2 * ui.px(KEY_PADDING));
@@ -266,8 +267,7 @@ final class SettingsForm {
 
 	private String keyNote(FeatureKey key) {
 		if (key.equals(capturing)) {
-			return key.required() ? "Esc cancela. El clic derecho y los laterales también sirven."
-				: "Esc cancela y Supr la deja sin tecla. El clic derecho y los laterales también sirven.";
+			return key.required() ? GuiTexts.KEY_HINT_REQUIRED.get() : GuiTexts.KEY_HINT.get();
 		}
 		KeyBinding binding = key.binding().get();
 		if (binding == null) {
@@ -275,12 +275,14 @@ final class SettingsForm {
 		}
 		List<String> others = FeatureKeys.sharing(bindings.get(), binding).stream().map(SettingsForm::bindingName).toList();
 		return others.isEmpty() ? ""
-			: "Repetida con " + String.join(", ", others) + ": en 1.8 solo una de ellas funciona.";
+			: GuiTexts.KEY_CONFLICT.format(String.join(", ", others));
 	}
 
 	private static String bindingName(KeyBinding binding) {
 		String name = binding.getName();
-		return "«" + (name.startsWith(TRANSLATED_PREFIX) ? I18n.translate(name) : name) + "»";
+		String client = KeyNames.display(name);
+		String shown = client != null ? client : name.startsWith(TRANSLATED_PREFIX) ? I18n.translate(name) : name;
+		return "«" + shown + "»";
 	}
 
 	private static void paintHeading(Ui ui, SheetRow.Heading heading, int x, int y, int height) {
@@ -301,7 +303,7 @@ final class SettingsForm {
 
 	private void paintRange(Ui ui, Setting setting, Option.IntRange option, int x, int y, int width, int column) {
 		int value = option.equals(draggedOption) ? draggedValue : ClientConfig.get(option);
-		paintSlider(ui, setting.label(), setting.valueText().apply(value), SettingValues.toFraction(option, value),
+		paintSlider(ui, setting.displayLabel(), setting.displayValue(value), SettingValues.toFraction(option, value),
 			fraction -> {
 				draggedOption = option;
 				draggedValue = SettingValues.fromFraction(option, fraction);
@@ -320,7 +322,8 @@ final class SettingsForm {
 	}
 
 	private boolean isStacked(Ui ui, Setting setting, Option.Choice<?> option, int width) {
-		int needed = ui.font(Face.MEDIUM, 13).width(setting.label()) + ui.px(LABEL_GAP) + segmentsWidth(ui, setting, option);
+		int needed = ui.font(Face.MEDIUM, 13).width(setting.displayLabel()) + ui.px(LABEL_GAP) + segmentsWidth(ui,
+			setting, option);
 		return needed > width;
 	}
 
@@ -328,7 +331,7 @@ final class SettingsForm {
 		UiFont font = ui.font(Face.MEDIUM, 12);
 		int total = 2 * ui.px(SEGMENTS_INSET);
 		for (Object value : option.type().getEnumConstants()) {
-			total += font.width(setting.valueText().apply(value)) + 2 * ui.px(SEGMENT_PADDING);
+			total += font.width(setting.displayValue(value)) + 2 * ui.px(SEGMENT_PADDING);
 		}
 		return total;
 	}
@@ -337,7 +340,7 @@ final class SettingsForm {
 			int mouseX, int mouseY) {
 		boolean stacked = isStacked(ui, setting, option, width);
 		int line = ui.px(ROW);
-		label(ui, setting.label(), x, y, line);
+		label(ui, setting.displayLabel(), x, y, line);
 		E[] values = option.type().getEnumConstants();
 		E current = ClientConfig.get(option);
 		int inset = ui.px(SEGMENTS_INSET);
@@ -351,11 +354,11 @@ final class SettingsForm {
 		// Stacked segments fill the row: each is as wide as its text, plus an equal share of what is left over.
 		int spare = width - 2 * inset;
 		for (E value : values) {
-			spare -= font.width(setting.valueText().apply(value));
+			spare -= font.width(setting.displayValue(value));
 		}
 		int padding = stacked ? spare / values.length : 2 * ui.px(SEGMENT_PADDING);
 		for (E value : values) {
-			String text = setting.valueText().apply(value);
+			String text = setting.displayValue(value);
 			int segment = font.width(text) + padding;
 			boolean active = value == current;
 			boolean hover = Ui.inside(mouseX, mouseY, left, boxY + inset, segment, height - 2 * inset);

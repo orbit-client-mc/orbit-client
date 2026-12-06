@@ -14,6 +14,7 @@ import me.hazch.pvpclient.waypoints.WaypointBook;
 import me.hazch.pvpclient.waypoints.WaypointContext;
 import me.hazch.pvpclient.waypoints.WaypointSession;
 import me.hazch.pvpclient.waypoints.WaypointText;
+import me.hazch.pvpclient.waypoints.WaypointsTexts;
 import net.minecraft.client.gui.screen.Screen;
 import org.lwjgl.input.Mouse;
 
@@ -88,7 +89,7 @@ public final class WaypointsScreen extends Screen {
 		ui.renderer.roundRect(x, y, width, height, ui.px(PANEL_RADIUS), ui.hairline(), Theme.BORDER, Theme.BACKGROUND);
 
 		Optional<String> context = WaypointSession.context(minecraft);
-		header(x, y, width, context.map(WaypointContext::label).orElse("Aquí no se pueden guardar waypoints."));
+		header(x, y, width, context.map(WaypointContext::label).orElseGet(WaypointsTexts.CANNOT_SAVE_HERE::get));
 		if (context.isPresent()) {
 			WaypointBook book = WaypointSession.book(minecraft);
 			profileBar(book, x, y + ui.px(HEADER), width);
@@ -101,7 +102,7 @@ public final class WaypointsScreen extends Screen {
 
 	private void header(int x, int y, int width, String subtitle) {
 		int left = x + ui.px(PADDING);
-		ui.font(Face.SEMIBOLD, 18).draw(ui.renderer, "Waypoints", left, y + ui.px(14), Theme.FOREGROUND);
+		ui.font(Face.SEMIBOLD, 18).draw(ui.renderer, WaypointsTexts.TITLE.get(), left, y + ui.px(14), Theme.FOREGROUND);
 		ui.font(Face.REGULAR, 12).draw(ui.renderer, subtitle, left, y + ui.px(40), Theme.MUTED_FOREGROUND);
 		WaypointSession.serverLink().ifPresent(link -> link.label(minecraft).ifPresent(label ->
 			rightButton(label, x + width - ui.px(PADDING), y + (ui.px(HEADER) - ui.px(BUTTON)) / 2,
@@ -125,7 +126,8 @@ public final class WaypointsScreen extends Screen {
 		int right = x + width - ui.px(PADDING);
 		if (names.size() > 1) {
 			boolean confirm = PROFILE_DELETE.equals(armed);
-			right = rightButton(confirm ? "¿Borrar con sus waypoints?" : "Borrar perfil", right, top,
+			String delete = confirm ? WaypointsTexts.CONFIRM_DELETE_PROFILE.get() : WaypointsTexts.DELETE_PROFILE.get();
+			right = rightButton(delete, right, top,
 				confirm ? ScreenWidgets.Style.DANGER : ScreenWidgets.Style.GHOST, () -> {
 					if (confirm) {
 						apply(book.deleteActive());
@@ -134,9 +136,9 @@ public final class WaypointsScreen extends Screen {
 					}
 				});
 		}
-		right = rightButton("Renombrar", right, top, ScreenWidgets.Style.GHOST,
+		right = rightButton(WaypointsTexts.RENAME.get(), right, top, ScreenWidgets.Style.GHOST,
 			() -> startEdit(Editing.RENAME_PROFILE, -1, book.active(), WaypointBook.MAX_PROFILE_NAME));
-		rightButton("Nuevo perfil", right, top, ScreenWidgets.Style.OUTLINE,
+		rightButton(WaypointsTexts.NEW_PROFILE.get(), right, top, ScreenWidgets.Style.OUTLINE,
 			() -> startEdit(Editing.NEW_PROFILE, -1, "", WaypointBook.MAX_PROFILE_NAME));
 	}
 
@@ -149,7 +151,7 @@ public final class WaypointsScreen extends Screen {
 		visibleRows = Math.max(1, height / rowHeight);
 		firstRow = Math.max(0, Math.min(firstRow, total - visibleRows));
 		if (total == 0) {
-			ui.font(Face.REGULAR, 13).draw(ui.renderer, "No hay waypoints en este perfil.", x + ui.px(PADDING),
+			ui.font(Face.REGULAR, 13).draw(ui.renderer, WaypointsTexts.EMPTY_PROFILE.get(), x + ui.px(PADDING),
 				y + ui.px(PADDING), Theme.MUTED_FOREGROUND);
 			return;
 		}
@@ -167,17 +169,19 @@ public final class WaypointsScreen extends Screen {
 	private void serverRow(ServerWaypoint waypoint, int x, int y, int width, int height) {
 		ServerWaypoints server = WaypointSession.server();
 		String where = waypoint.x() + " " + waypoint.y() + " " + waypoint.z() + "  ·  " + waypoint.world()
-			+ "  ·  del servidor" + (waypoint.hidden() ? "  ·  oculto" : "");
+			+ "  ·  " + WaypointsTexts.FROM_SERVER.get()
+			+ (waypoint.hidden() ? "  ·  " + WaypointsTexts.HIDDEN.get() : "");
 		rowText(waypoint.name(), where, waypoint.rgb(), !waypoint.hidden(), x, y, height);
 		int top = y + (height - ui.px(BUTTON)) / 2;
 		int right = x + width - ui.px(PADDING);
 		if (!waypoint.preventRemoval()) {
-			right = rightButton("Borrar", right, top, ScreenWidgets.Style.GHOST, () -> {
+			right = rightButton(WaypointsTexts.DELETE.get(), right, top, ScreenWidgets.Style.GHOST, () -> {
 				armed = null;
 				server.dismiss(waypoint.name());
 			});
 		}
-		rightButton(waypoint.hidden() ? "Mostrar" : "Ocultar", right, top, ScreenWidgets.Style.GHOST, () -> {
+		String visibility = waypoint.hidden() ? WaypointsTexts.SHOW.get() : WaypointsTexts.HIDE.get();
+		rightButton(visibility, right, top, ScreenWidgets.Style.GHOST, () -> {
 			armed = null;
 			server.setHidden(waypoint.name(), !waypoint.hidden());
 		});
@@ -203,7 +207,7 @@ public final class WaypointsScreen extends Screen {
 	private void row(WaypointBook book, int index, int x, int y, int width, int height) {
 		Waypoint waypoint = book.waypoints().get(index);
 		String where = waypoint.x() + " " + waypoint.y() + " " + waypoint.z() + "  ·  " + dimensionName(waypoint.dimension())
-			+ (waypoint.visible() ? "" : "  ·  oculto");
+			+ (waypoint.visible() ? "" : "  ·  " + WaypointsTexts.HIDDEN.get());
 		rowText(waypoint.name(), where, waypoint.rgb(), waypoint.visible(), x, y, height);
 		// Pressing the dot gives the waypoint the next colour.
 		int target = ui.px(SWATCH + 2 * GAP);
@@ -213,7 +217,8 @@ public final class WaypointsScreen extends Screen {
 		int top = y + (height - ui.px(BUTTON)) / 2;
 		String key = "waypoint:" + index;
 		boolean confirm = key.equals(armed);
-		int right = rightButton(confirm ? "¿Seguro?" : "Borrar", x + width - ui.px(PADDING), top,
+		String delete = confirm ? WaypointsTexts.CONFIRM_DELETE.get() : WaypointsTexts.DELETE.get();
+		int right = rightButton(delete, x + width - ui.px(PADDING), top,
 			confirm ? ScreenWidgets.Style.DANGER : ScreenWidgets.Style.GHOST, () -> {
 				if (confirm) {
 					apply(book.remove(index));
@@ -221,9 +226,10 @@ public final class WaypointsScreen extends Screen {
 					arm(key);
 				}
 			});
-		right = rightButton("Renombrar", right, top, ScreenWidgets.Style.GHOST,
+		right = rightButton(WaypointsTexts.RENAME.get(), right, top, ScreenWidgets.Style.GHOST,
 			() -> startEdit(Editing.RENAME_WAYPOINT, index, waypoint.name(), Waypoint.MAX_NAME));
-		rightButton(waypoint.visible() ? "Ocultar" : "Mostrar", right, top, ScreenWidgets.Style.GHOST,
+		rightButton(waypoint.visible() ? WaypointsTexts.HIDE.get() : WaypointsTexts.SHOW.get(), right, top,
+			ScreenWidgets.Style.GHOST,
 			() -> apply(book.replace(index, waypoint.shown(!waypoint.visible()))));
 		rowLine(x, y, width, height);
 	}
@@ -233,18 +239,20 @@ public final class WaypointsScreen extends Screen {
 		int height = ui.px(BUTTON);
 		int top = y + (ui.px(FOOTER) - height) / 2;
 		int left = x + ui.px(PADDING);
-		int right = rightButton("Cerrar", x + width - ui.px(PADDING), top, ScreenWidgets.Style.OUTLINE, this::close);
+		int right = rightButton(WaypointsTexts.CLOSE.get(), x + width - ui.px(PADDING), top,
+			ScreenWidgets.Style.OUTLINE,
+			this::close);
 		if (edit != null) {
 			int fieldWidth = right - left;
 			ui.renderer.roundRect(left, top, fieldWidth, height, ui.px(6), ui.hairline(), Theme.RING, Theme.MUTED);
 			boolean empty = edit.entry().text().isEmpty();
-			String shown = empty ? "Escribe un nombre · Enter guarda · Esc cancela" : edit.entry().text() + "|";
+			String shown = empty ? WaypointsTexts.NAME_HINT.get() : edit.entry().text() + "|";
 			ui.font(Face.REGULAR, 13).drawCentered(ui.renderer, shown, left + ui.px(10), top, height,
 				empty ? Theme.MUTED_FOREGROUND : Theme.FOREGROUND);
 			return;
 		}
 		if (canEdit) {
-			left += ui.button("Añadir aquí", left, top, height, ScreenWidgets.Style.PRIMARY, () -> {
+			left += ui.button(WaypointsTexts.ADD_HERE.get(), left, top, height, ScreenWidgets.Style.PRIMARY, () -> {
 				armed = null;
 				notice = WaypointSession.addHere(minecraft);
 			}) + ui.px(PADDING / 2);
@@ -274,7 +282,7 @@ public final class WaypointsScreen extends Screen {
 		armed = null;
 		notice = "";
 		if (next != WaypointSession.book(minecraft) && !WaypointSession.update(minecraft, next)) {
-			notice = "No se pudo guardar; el cambio puede perderse al cerrar el juego.";
+			notice = WaypointsTexts.NOT_SAVED.get();
 		}
 	}
 
@@ -291,7 +299,7 @@ public final class WaypointsScreen extends Screen {
 		boolean unchanged = next == book;
 		apply(next);
 		if (unchanged && done.kind() != Editing.RENAME_WAYPOINT) {
-			notice = "Ese nombre no sirve, ya existe o no caben más perfiles.";
+			notice = WaypointsTexts.BAD_PROFILE_NAME.get();
 		}
 	}
 
@@ -305,10 +313,10 @@ public final class WaypointsScreen extends Screen {
 
 	private static String dimensionName(int dimension) {
 		return switch (dimension) {
-			case 0 -> "Mundo";
-			case -1 -> "Nether";
-			case 1 -> "End";
-			default -> "Dimensión " + dimension;
+			case 0 -> WaypointsTexts.OVERWORLD.get();
+			case -1 -> WaypointsTexts.NETHER.get();
+			case 1 -> WaypointsTexts.END.get();
+			default -> WaypointsTexts.OTHER_DIMENSION.format(dimension);
 		};
 	}
 

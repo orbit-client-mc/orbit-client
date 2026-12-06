@@ -5,6 +5,8 @@ import java.io.InputStream;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -18,56 +20,86 @@ import me.hazch.pvpclient.core.config.JsonFiles;
 import org.apache.logging.log4j.Logger;
 
 /**
- * The texts of the repository's {@code lang/1.8.9} folder: the copy built into the jar, and the current one on the
- * {@code main} branch, so an edit merged on GitHub reaches released clients the next time they start. A download
+ * The texts of one folder of the repository's {@code lang/1.8.9}: the copy built into the jar, and the current one on
+ * the {@code main} branch, so an edit merged on GitHub reaches released clients the next time they start. A download
  * is kept in {@code config/pvpclient-lang} for runs without network.
  *
- * <p>Released clients keep {@link #ADDRESS} for good and refuse redirects, so neither the repository nor the
- * folder may move.
+ * <p>Released clients keep {@link #ADDRESS} and the folders for good and refuse redirects, so neither the repository
+ * nor the folders may move.
  */
 public final class PublishedLang implements LangSource {
 
-	/** The https folder holding {@code <code>.json}, ending in {@code /}. */
+	/** The folders, each holding {@code <code>.json}. */
+	public enum Folder {
+		/**
+		 * Names and descriptions of the module cards. Clients up to 0.1.2 read only this folder and reject a file over
+		 * {@link LangFile#RELEASED_MAX_BYTES} or {@link LangFile#RELEASED_MAX_ENTRIES} whole, so it must stay under
+		 * them.
+		 */
+		CARDS(""),
+		/** Every other text of the client: settings, keys, screens, HUD and messages. */
+		UI("ui/");
+
+		private final String path;
+
+		Folder(String path) {
+			this.path = path;
+		}
+
+		public String path() {
+			return path;
+		}
+	}
+
+	/** The https folder holding the folders, ending in {@code /}. */
 	static final String ADDRESS = "https://raw.githubusercontent.com/orbit-client-mc/orbit-client/main/lang/1.8.9/";
 
-	/** Where the build puts the folder inside the jar. */
+	/** Where the build puts {@code lang/1.8.9} inside the jar. */
 	static final String BUNDLED_FOLDER = "/pvpclient-lang/";
 
 	static final String CACHE_FOLDER = "pvpclient-lang";
 
+	private final Folder folder;
 	private final Path cache;
 	private final LangDownloader downloader;
 	private final Executor background;
 	private final Logger logger;
 
-	private PublishedLang(Path cache, LangDownloader downloader, Executor background, Logger logger) {
+	private PublishedLang(Folder folder, Path cache, LangDownloader downloader, Executor background, Logger logger) {
+		this.folder = Objects.requireNonNull(folder, "folder");
 		this.cache = Objects.requireNonNull(cache, "cache");
 		this.downloader = Objects.requireNonNull(downloader, "downloader");
 		this.background = Objects.requireNonNull(background, "background");
 		this.logger = Objects.requireNonNull(logger, "logger");
 	}
 
-	/** @param configDir the game's config folder; the downloads are kept in a folder of it */
-	public static PublishedLang create(Path configDir, Logger logger) {
+	/**
+	 * One source per folder, sharing one download thread.
+	 *
+	 * @param configDir the game's config folder; the downloads are kept in a folder of it
+	 */
+	public static List<LangSource> create(Path configDir, Logger logger) {
 		ExecutorService background = Executors.newSingleThreadExecutor(task -> {
 			Thread thread = new Thread(task, "PvPClient language download");
 			thread.setDaemon(true);
 			return thread;
 		});
-		return new PublishedLang(configDir.resolve(CACHE_FOLDER), new LangDownloader(URI.create(ADDRESS)), background,
-			logger);
+		return Arrays.stream(Folder.values())
+			.<LangSource>map(folder -> new PublishedLang(folder, configDir.resolve(CACHE_FOLDER).resolve(folder.path()),
+				new LangDownloader(URI.create(ADDRESS + folder.path())), background, logger))
+			.toList();
 	}
 
 	/**
-	 * Only the copy in the jar, for development: there {@code lang/1.8.9} is edited locally, and the copy on
-	 * {@code main} (or one saved from it) would hide the edits.
+	 * Only the copies in the jar, for development: there {@code lang/1.8.9} is edited locally, and the copies on
+	 * {@code main} (or ones saved from them) would hide the edits.
 	 */
-	public static LangSource bundledOnly(Logger logger) {
+	public static List<LangSource> bundledOnly(Logger logger) {
 		Objects.requireNonNull(logger, "logger");
-		return new LangSource() {
+		return Arrays.stream(Folder.values()).<LangSource>map(folder -> new LangSource() {
 			@Override
 			public Map<String, String> bundled(String code) {
-				return readBundled(code, logger);
+				return readBundled(folder, code, logger);
 			}
 
 			@Override
@@ -79,27 +111,30 @@ public final class PublishedLang implements LangSource {
 			public void refresh(String code, Consumer<Map<String, String>> onFresh) {
 				// Nothing is downloaded in development.
 			}
-		};
+		}).toList();
 	}
 
 	/** For tests: a local server and work done on the calling thread. */
-	static PublishedLang forTest(Path cache, LangDownloader downloader, Executor background, Logger logger) {
-		return new PublishedLang(cache, downloader, background, logger);
+	static PublishedLang forTest(Folder folder, Path cache, LangDownloader downloader, Executor background,
+			Logger logger) {
+		return new PublishedLang(folder, cache, downloader, background, logger);
 	}
 
 	@Override
 	public Map<String, String> bundled(String code) {
-		return readBundled(code, logger);
+		return readBundled(folder, code, logger);
 	}
 
-	private static Map<String, String> readBundled(String code, Logger logger) {
-		try (InputStream in = PublishedLang.class.getResourceAsStream(BUNDLED_FOLDER + code + ".json")) {
+	private static Map<String, String> readBundled(Folder folder, String code, Logger logger) {
+		String what = "built-in " + folder.path() + code;
+		try (InputStream in = PublishedLang.class.getResourceAsStream(BUNDLED_FOLDER + folder.path() + code
+			+ ".json")) {
 			if (in == null) {
 				return Map.of();
 			}
-			return read(LangDownloader.readBounded(in), "built-in " + code, logger);
+			return read(LangDownloader.readBounded(in), what, logger);
 		} catch (IOException e) {
-			logger.warn("Could not read the built-in texts for {}", code, e);
+			logger.warn("Could not read the {} texts", what, e);
 			return Map.of();
 		}
 	}
@@ -111,9 +146,9 @@ public final class PublishedLang implements LangSource {
 			return Map.of();
 		}
 		try (InputStream in = Files.newInputStream(file)) {
-			return read(LangDownloader.readBounded(in), "saved " + code, logger);
+			return read(LangDownloader.readBounded(in), "saved " + folder.path() + code, logger);
 		} catch (IOException e) {
-			logger.warn("Ignoring the saved texts for {} ({})", code, e.getMessage());
+			logger.warn("Ignoring the saved texts for {}{} ({})", folder.path(), code, e.getMessage());
 			return Map.of();
 		}
 	}
@@ -123,7 +158,7 @@ public final class PublishedLang implements LangSource {
 		try {
 			background.execute(() -> download(code, onFresh));
 		} catch (RejectedExecutionException e) {
-			logger.warn("Could not ask for the texts for {}", code, e);
+			logger.warn("Could not ask for the texts for {}{}", folder.path(), code, e);
 		}
 	}
 
@@ -135,14 +170,14 @@ public final class PublishedLang implements LangSource {
 				onFresh.accept(Map.of());
 				return;
 			}
-			Map<String, String> texts = read(file.get(), "downloaded " + code, logger);
+			Map<String, String> texts = read(file.get(), "downloaded " + folder.path() + code, logger);
 			JsonFiles.writeAtomically(savedFile(code), file.get());
 			onFresh.accept(texts);
 		} catch (IOException e) {
 			// Offline, or a broken edit on main: the saved and built-in texts stay.
-			logger.warn("Could not update the texts for {} ({})", code, e.getMessage());
+			logger.warn("Could not update the texts for {}{} ({})", folder.path(), code, e.getMessage());
 		} catch (RuntimeException e) {
-			logger.error("Updating the texts for {} failed", code, e);
+			logger.error("Updating the texts for {}{} failed", folder.path(), code, e);
 		}
 	}
 

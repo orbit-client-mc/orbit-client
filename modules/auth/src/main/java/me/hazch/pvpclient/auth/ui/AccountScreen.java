@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.net.URI;
 
 import me.hazch.pvpclient.auth.AuthModule;
+import me.hazch.pvpclient.auth.AuthTexts;
 import me.hazch.pvpclient.auth.LaunchSession;
 import me.hazch.pvpclient.auth.account.AccountManager;
 import me.hazch.pvpclient.auth.account.AccountManager.State;
@@ -37,6 +38,7 @@ public final class AccountScreen extends Screen {
 	private ButtonWidget openBrowser;
 	private ButtonWidget copyCode;
 	private ButtonWidget logout;
+	private ButtonWidget done;
 	private State shownState;
 
 	public AccountScreen(Screen parent) {
@@ -52,11 +54,12 @@ public final class AccountScreen extends Screen {
 		int x = width / 2 - BUTTON_WIDTH / 2;
 		int y = height / 2;
 		buttons.clear();
-		buttons.add(login = new ButtonWidget(LOGIN, x, y, BUTTON_WIDTH, 20, "Iniciar sesión con Microsoft"));
-		buttons.add(openBrowser = new ButtonWidget(OPEN_BROWSER, x, y, BUTTON_WIDTH / 2 - 2, 20, "Abrir navegador"));
-		buttons.add(copyCode = new ButtonWidget(COPY_CODE, x + BUTTON_WIDTH / 2 + 2, y, BUTTON_WIDTH / 2 - 2, 20, "Copiar código"));
-		buttons.add(logout = new ButtonWidget(LOGOUT, x, y + ROW, BUTTON_WIDTH, 20, "Cerrar sesión"));
-		buttons.add(new ButtonWidget(DONE, x, y + ROW * 3, BUTTON_WIDTH, 20, "Hecho"));
+		// The texts are set by updateButtons, every tick, so they follow the game's language.
+		buttons.add(login = new ButtonWidget(LOGIN, x, y, BUTTON_WIDTH, 20, ""));
+		buttons.add(openBrowser = new ButtonWidget(OPEN_BROWSER, x, y, BUTTON_WIDTH / 2 - 2, 20, ""));
+		buttons.add(copyCode = new ButtonWidget(COPY_CODE, x + BUTTON_WIDTH / 2 + 2, y, BUTTON_WIDTH / 2 - 2, 20, ""));
+		buttons.add(logout = new ButtonWidget(LOGOUT, x, y + ROW, BUTTON_WIDTH, 20, ""));
+		buttons.add(done = new ButtonWidget(DONE, x, y + ROW * 3, BUTTON_WIDTH, 20, ""));
 		shownState = null;
 		updateButtons();
 	}
@@ -72,7 +75,11 @@ public final class AccountScreen extends Screen {
 		login.visible = !waiting;
 		login.active = !accounts().isBusy() && !(state instanceof State.NotConfigured);
 		boolean hasAccount = state instanceof State.LoggedIn || isOnLaunchAccount(state);
-		login.message = hasAccount ? "Cambiar de cuenta" : "Iniciar sesión con Microsoft";
+		login.message = hasAccount ? AuthTexts.SWITCH_ACCOUNT.get() : AuthTexts.LOGIN.get();
+		openBrowser.message = AuthTexts.OPEN_BROWSER.get();
+		copyCode.message = AuthTexts.COPY_CODE.get();
+		logout.message = AuthTexts.LOGOUT.get();
+		done.message = AuthTexts.DONE.get();
 		openBrowser.visible = waiting;
 		copyCode.visible = waiting;
 		logout.visible = state instanceof State.LoggedIn;
@@ -114,16 +121,19 @@ public final class AccountScreen extends Screen {
 		renderBackground();
 		int center = width / 2;
 		int top = height / 2 - ROW * 3;
-		drawCenteredString(textRenderer, "Cuenta", center, top - 12, WHITE);
-		drawCenteredString(textRenderer, "Jugando como: " + minecraft.getSession().getUsername(), center, top + 4, GREY);
+		drawCenteredString(textRenderer, AuthTexts.TITLE.get(), center, top - 12, WHITE);
+		String playingAs = AuthTexts.PLAYING_AS.format(minecraft.getSession().getUsername());
+		drawCenteredString(textRenderer, playingAs, center, top + 4, GREY);
 
 		State state = accounts().state();
 		if (state instanceof State.Waiting waiting) {
-			drawCenteredString(textRenderer, "Confirma en el navegador o entra en " + waiting.code().verificationUri(), center, top + 22, WHITE);
-			drawCenteredString(textRenderer, "Código: " + waiting.code().userCode(), center, top + 38, YELLOW);
+			String confirm = AuthTexts.CONFIRM_IN_BROWSER.format(waiting.code().verificationUri());
+			drawCenteredString(textRenderer, confirm, center, top + 22, WHITE);
+			String code = AuthTexts.CODE.format(waiting.code().userCode());
+			drawCenteredString(textRenderer, code, center, top + 38, YELLOW);
 		} else {
 			boolean isOnLaunchAccount = isOnLaunchAccount(state);
-			drawCenteredString(textRenderer, isOnLaunchAccount ? "Cuenta con la que se abrió el juego" : describe(state),
+			drawCenteredString(textRenderer, isOnLaunchAccount ? AuthTexts.LAUNCH_ACCOUNT.get() : describe(state),
 				center, top + 30, isOnLaunchAccount ? GREEN : colorOf(state));
 		}
 		super.render(mouseX, mouseY, tickDelta);
@@ -136,11 +146,11 @@ public final class AccountScreen extends Screen {
 
 	private static String describe(State state) {
 		return switch (state) {
-			case State.NotConfigured ignored -> "Login de Microsoft no configurado (falta el client ID)";
-			case State.Offline ignored -> "Cuenta offline: no puedes entrar a servidores premium";
-			case State.Working ignored -> "Conectando con Microsoft...";
+			case State.NotConfigured ignored -> AuthTexts.NOT_CONFIGURED.get();
+			case State.Offline ignored -> AuthTexts.OFFLINE.get();
+			case State.Working ignored -> AuthTexts.CONNECTING.get();
 			case State.Waiting ignored -> "";
-			case State.LoggedIn loggedIn -> "Sesión de Microsoft activa: " + loggedIn.username();
+			case State.LoggedIn loggedIn -> AuthTexts.LOGGED_IN.format(loggedIn.username());
 			case State.Failed failed -> failed.message();
 		};
 	}

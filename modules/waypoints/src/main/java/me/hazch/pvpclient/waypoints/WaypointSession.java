@@ -64,23 +64,22 @@ public final class WaypointSession {
 	/** Marks where the player stands. */
 	public static String addHere(Minecraft minecraft) {
 		if (minecraft.player == null || context(minecraft).isEmpty()) {
-			return "Aquí no se pueden guardar waypoints.";
+			return WaypointsTexts.CANNOT_SAVE_HERE.get();
 		}
 		WaypointBook book = book(minecraft);
 		if (!book.canAdd()) {
-			return "El perfil «" + book.active() + "» ya está lleno.";
+			return WaypointsTexts.PROFILE_FULL.format(book.active());
 		}
 		int x = floor(minecraft.player.x);
 		int y = floor(minecraft.player.y);
 		int z = floor(minecraft.player.z);
 		if (!Waypoint.fits(x, y, z)) {
-			return "Estás demasiado lejos para guardar un waypoint aquí.";
+			return WaypointsTexts.TOO_FAR.get();
 		}
 		Waypoint waypoint = new Waypoint(book.nextName(), x, y, z, minecraft.world.dimension.getId(),
 			book.nextColor(), true);
 		boolean saved = update(minecraft, book.add(waypoint));
-		return waypoint.name() + " añadido en «" + book.active() + "»."
-			+ (saved ? "" : " No se pudo guardar.");
+		return (saved ? WaypointsTexts.ADDED : WaypointsTexts.ADDED_NOT_SAVED).format(waypoint.name(), book.active());
 	}
 
 	/**

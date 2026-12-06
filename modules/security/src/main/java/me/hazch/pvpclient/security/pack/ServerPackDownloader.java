@@ -24,6 +24,8 @@ import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
 
+import me.hazch.pvpclient.security.SecurityTexts;
+
 /**
  * Downloads a server resource pack. Replaces vanilla's {@code HttpUtil.downloadServerResourcePack}, which has no
  * timeouts (a server can stall the client on the download screen forever), never verifies the SHA-1 of what it
@@ -97,8 +99,8 @@ public final class ServerPackDownloader {
 		if (!scheme.equals("https") && !scheme.equals("http")) {
 			throw new IOException("Unsupported resource pack URL scheme: " + scheme);
 		}
-		progress.title("Downloading Resource Pack");
-		progress.stage("Making Request...");
+		progress.title(SecurityTexts.PACK_TITLE.get());
+		progress.stage(SecurityTexts.PACK_REQUEST.get());
 
 		HttpURLConnection connection = (HttpURLConnection) uri.toURL().openConnection(proxy);
 		connection.setConnectTimeout((int) connectTimeout.toMillis());
@@ -115,7 +117,8 @@ public final class ServerPackDownloader {
 			if (declared > maxBytes) {
 				throw new IOException("Resource pack is " + declared + " bytes, over the limit of " + maxBytes);
 			}
-			progress.stage(String.format(Locale.ROOT, "Downloading file (%.2f MB)...", Math.max(declared, 0) / BYTES_PER_MB));
+			String megabytes = String.format(Locale.ROOT, "%.2f", Math.max(declared, 0) / BYTES_PER_MB);
+			progress.stage(SecurityTexts.PACK_FILE.format(megabytes));
 
 			String actualSha1 = copyWithLimit(connection, partial, declared, maxBytes, progress, cancelled);
 			if (expectedSha1.isPresent() && !expectedSha1.get().equals(actualSha1)) {

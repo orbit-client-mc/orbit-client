@@ -1,7 +1,9 @@
 package me.hazch.pvpclient.visual.freelook;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
+import me.hazch.pvpclient.core.lang.KeyNames;
 import me.hazch.pvpclient.visual.VisualOptions;
+import me.hazch.pvpclient.visual.VisualTexts;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.options.KeyBinding;
@@ -18,7 +20,8 @@ import org.taumc.celeritas.impl.render.terrain.CeleritasWorldRenderer;
  */
 public final class Freelook {
 
-	private static final String CATEGORY = "Orbit client";
+	/** Saved in {@code options.txt} as the binding's id: never changes; shown through {@link KeyNames}. */
+	private static final String NAME = KeyNames.register("Freelook", VisualTexts.KEY_FREELOOK);
 	/** {@code GameOptions.perspective} with the camera behind the player. */
 	private static final int THIRD_PERSON_BACK = 1;
 	private static final FreelookState STATE = new FreelookState();
@@ -33,7 +36,7 @@ public final class Freelook {
 
 	public static void install() {
 		KeybindEvents.REGISTER_KEYBINDS.register(
-			() -> key = KeybindRegistry.register("Freelook", Keyboard.KEY_LMENU, CATEGORY));
+			() -> key = KeybindRegistry.register(NAME, Keyboard.KEY_LMENU, KeyNames.CATEGORY));
 	}
 
 	/** The binding, for the module screen to change it; null until the game registers it. */

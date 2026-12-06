@@ -1,5 +1,6 @@
 package me.hazch.pvpclient.cosmetics;
 
+import me.hazch.pvpclient.core.lang.KeyNames;
 import net.minecraft.client.options.KeyBinding;
 import net.ornithemc.osl.keybinds.api.KeybindEvents;
 import net.ornithemc.osl.keybinds.api.KeybindRegistry;
@@ -11,7 +12,6 @@ import net.ornithemc.osl.lifecycle.api.client.MinecraftClientEvents;
  */
 final class CapeControls {
 
-	private static final String CATEGORY = "Orbit client";
 	private static final int KEY_NONE = 0;
 
 	private static KeyBinding editKey;
@@ -21,7 +21,8 @@ final class CapeControls {
 
 	static void install(CapeFeature feature) {
 		KeybindEvents.REGISTER_KEYBINDS.register(
-			() -> editKey = KeybindRegistry.register("Editar capa", KEY_NONE, CATEGORY));
+			() -> editKey = KeybindRegistry.register(KeyNames.register("Editar capa", CosmeticsTexts.KEY_EDIT_CAPE),
+				KEY_NONE, KeyNames.CATEGORY));
 		MinecraftClientEvents.TICK_END.register(minecraft -> {
 			while (editKey != null && editKey.consumeClick()) {
 				if (minecraft.screen == null) {

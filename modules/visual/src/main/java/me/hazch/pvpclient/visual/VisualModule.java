@@ -63,7 +63,7 @@ public final class VisualModule implements ClientModule {
 					Setting.of(VisualOptions.ZOOM_SCROLL, "Rueda ajusta el zoom"),
 					Setting.of(VisualOptions.ZOOM_SENSITIVITY, "Menos sensibilidad con zoom"),
 					Setting.of(VisualOptions.ZOOM_CINEMATIC, "Cámara cinematográfica"))
-				.withKeys(new FeatureKey("Zoom", Zoom::binding)),
+				.withKeys(new FeatureKey("zoom", "Zoom", Zoom::binding)),
 			Feature.toggle("freelook", "Freelook",
 				"Mira alrededor en tercera persona sin girar a tu personaje.", visual,
 				VisualOptions.FREELOOK)
@@ -71,7 +71,7 @@ public final class VisualModule implements ClientModule {
 				.withSettings(
 					Setting.of(VisualOptions.FREELOOK_MODE, "Modo", FreelookMode::label),
 					Setting.of(VisualOptions.FREELOOK_INVERT_PITCH, "Invertir eje vertical"))
-				.withKeys(new FeatureKey("Freelook", Freelook::binding)),
+				.withKeys(new FeatureKey("freelook", "Freelook", Freelook::binding)),
 			Feature.toggle("grade", "Color y tono",
 				"Brillo, contraste, saturación, temperatura y más sobre toda la imagen.", visual, VisualOptions.GRADE)
 				.withSettings(

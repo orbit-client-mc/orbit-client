@@ -1,5 +1,6 @@
 package me.hazch.pvpclient.core.module;
 
+import java.util.List;
 import java.util.Objects;
 
 import me.hazch.pvpclient.core.lang.ClientLang;
@@ -15,6 +16,7 @@ public final class ModuleFeature {
 	private final String key;
 	private final String nameKey;
 	private final String descriptionKey;
+	private final List<FeatureKey> keys;
 
 	public ModuleFeature(String moduleId, Feature feature) {
 		this.moduleId = Objects.requireNonNull(moduleId, "moduleId");
@@ -22,6 +24,7 @@ public final class ModuleFeature {
 		this.key = moduleId + "." + feature.id();
 		this.nameKey = "feature." + key + ".name";
 		this.descriptionKey = "feature." + key + ".description";
+		this.keys = feature.keys().stream().map(featureKey -> featureKey.under(key)).toList();
 	}
 
 	public String moduleId() {
@@ -55,6 +58,11 @@ public final class ModuleFeature {
 	/** The description in the game's language, or as the module wrote it. */
 	public String description() {
 		return ClientLang.text(descriptionKey, feature.description());
+	}
+
+	/** Its keys, each labelled in the language files under this card. */
+	public List<FeatureKey> keys() {
+		return keys;
 	}
 
 	@Override

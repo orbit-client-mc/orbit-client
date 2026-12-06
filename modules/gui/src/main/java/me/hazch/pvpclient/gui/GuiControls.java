@@ -1,5 +1,6 @@
 package me.hazch.pvpclient.gui;
 
+import me.hazch.pvpclient.core.lang.KeyNames;
 import me.hazch.pvpclient.core.module.FeatureKeys;
 import me.hazch.pvpclient.gui.screen.HudEditorScreen;
 import net.minecraft.client.Minecraft;
@@ -15,7 +16,8 @@ import org.lwjgl.input.Keyboard;
  */
 public final class GuiControls {
 
-	private static final String CATEGORY = "Orbit client";
+	/** Saved in {@code options.txt} as the binding's id: never changes; shown through {@link KeyNames}. */
+	private static final String MODULES = KeyNames.register("Módulos", GuiTexts.KEY_MODULES);
 
 	private static KeyBinding modulesKey;
 
@@ -24,7 +26,7 @@ public final class GuiControls {
 
 	public static void install() {
 		KeybindEvents.REGISTER_KEYBINDS.register(() ->
-			modulesKey = KeybindRegistry.register("Módulos", Keyboard.KEY_RSHIFT, CATEGORY));
+			modulesKey = KeybindRegistry.register(MODULES, Keyboard.KEY_RSHIFT, KeyNames.CATEGORY));
 		MinecraftClientEvents.TICK_END.register(GuiControls::tick);
 	}
 

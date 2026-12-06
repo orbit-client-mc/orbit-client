@@ -13,7 +13,7 @@ dependencies {
 // download them from there (see PublishedLang). The jar carries the copy of this build.
 tasks.named<ProcessResources>("processResources") {
     from(rootProject.file("lang/1.8.9")) {
-        include("*.json")
+        include("*.json", "ui/*.json")
         into("pvpclient-lang")
     }
 }

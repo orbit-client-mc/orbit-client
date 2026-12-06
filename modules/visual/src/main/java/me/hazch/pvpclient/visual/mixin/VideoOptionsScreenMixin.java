@@ -1,5 +1,6 @@
 package me.hazch.pvpclient.visual.mixin;
 
+import me.hazch.pvpclient.visual.VisualTexts;
 import me.hazch.pvpclient.visual.post.ShaderPacksScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.menu.options.VideoOptionsScreen;
@@ -28,7 +29,7 @@ abstract class VideoOptionsScreenMixin extends Screen {
 	@Inject(method = "init", at = @At("TAIL"))
 	private void pvpclient$addShaderPacksButton(CallbackInfo ci) {
 		buttons.add(new ButtonWidget(PVPCLIENT$SHADER_PACKS_BUTTON, width - PVPCLIENT$BUTTON_WIDTH - PVPCLIENT$MARGIN, PVPCLIENT$TOP,
-			PVPCLIENT$BUTTON_WIDTH, PVPCLIENT$BUTTON_HEIGHT, "Shader packs..."));
+			PVPCLIENT$BUTTON_WIDTH, PVPCLIENT$BUTTON_HEIGHT, VisualTexts.OPEN_PACKS.get()));
 	}
 
 	@Inject(method = "buttonClicked", at = @At("HEAD"), cancellable = true)

@@ -2,7 +2,9 @@ package me.hazch.pvpclient.performance.profiler;
 
 import java.nio.file.Path;
 
+import me.hazch.pvpclient.core.lang.KeyNames;
 import me.hazch.pvpclient.core.module.FeatureKeys;
+import me.hazch.pvpclient.performance.PerformanceTexts;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.KeyBinding;
 import net.minecraft.text.LiteralText;
@@ -17,7 +19,6 @@ import org.lwjgl.input.Keyboard;
  */
 public final class ProfilerControls {
 
-	private static final String CATEGORY = "Orbit client";
 	private static final String PROFILES_DIR = "profiles";
 
 	private static KeyBinding overlayKey;
@@ -28,8 +29,12 @@ public final class ProfilerControls {
 
 	public static void install() {
 		KeybindEvents.REGISTER_KEYBINDS.register(() -> {
-			overlayKey = KeybindRegistry.register("Perfilador (overlay)", Keyboard.KEY_F7, CATEGORY);
-			recordKey = KeybindRegistry.register("Perfilador (grabar 30 s)", Keyboard.KEY_F6, CATEGORY);
+			overlayKey = KeybindRegistry.register(
+				KeyNames.register("Perfilador (overlay)", PerformanceTexts.KEY_PROFILER_OVERLAY), Keyboard.KEY_F7,
+				KeyNames.CATEGORY);
+			recordKey = KeybindRegistry.register(
+				KeyNames.register("Perfilador (grabar 30 s)", PerformanceTexts.KEY_PROFILER_RECORD), Keyboard.KEY_F6,
+				KeyNames.CATEGORY);
 		});
 		MinecraftClientEvents.TICK_END.register(ProfilerControls::tick);
 	}

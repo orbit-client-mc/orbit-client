@@ -62,7 +62,7 @@ public final class CosmeticsModule implements ClientModule {
 					Setting.of(CosmeticsOptions.CAPE_X, "Posición horizontal", "%"),
 					Setting.of(CosmeticsOptions.CAPE_Y, "Posición vertical", "%"),
 					Setting.of(CosmeticsOptions.CAPE_BACKGROUND, "Color de fondo"))
-				.withKeys(new FeatureKey("Abrir el editor", CapeControls::editBinding)));
+				.withKeys(new FeatureKey("edit", "Abrir el editor", CapeControls::editBinding)));
 	}
 
 	@Override
