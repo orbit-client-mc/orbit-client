@@ -17,6 +17,8 @@ export interface GameController {
   /** Cancels a download or stops the game. */
   stop(): void;
   dismissNotice(): void;
+  /** The player prepared isolation or switched it on or off. */
+  isolationChanged(): void;
 }
 
 /**
@@ -126,9 +128,10 @@ export function useGame(api: GameApi, target: PlayTarget): GameController {
   }, [api]);
 
   const dismissNotice = useCallback(() => dispatch({ type: "noticeDismissed" }), []);
+  const isolationChanged = useCallback(() => dispatch({ type: "isolationChanged" }), []);
 
   // The answer about the previous choice says nothing about this one.
   const current = state.readiness?.target === target ? state : { ...state, readiness: null };
 
-  return { state: current, phase: gamePhase(state), launch, stop, dismissNotice };
+  return { state: current, phase: gamePhase(state), launch, stop, dismissNotice, isolationChanged };
 }

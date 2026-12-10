@@ -31,6 +31,8 @@ interface PlayPageProps {
   readonly onSignIn: () => void;
   readonly onPlay: () => void;
   readonly onOpenJavaSettings: () => void;
+  /** Resolves with what to tell the player when isolation could not be prepared. */
+  readonly onPrepareIsolation: () => Promise<string | null>;
 }
 
 /** The home screen: one large Play, what a launch would find, and the game's output one click away. */
@@ -45,6 +47,7 @@ export function PlayPage({
   onSignIn,
   onPlay,
   onOpenJavaSettings,
+  onPrepareIsolation,
 }: PlayPageProps) {
   const note = targetNote(target, game.state.readiness?.instanceDir ?? null);
   const [isShowingLogs, setShowingLogs] = useState(false);
@@ -58,7 +61,12 @@ export function PlayPage({
   });
   const noticeRow =
     notice === null ? null : (
-      <LaunchNotice notice={notice} onDismiss={game.dismissNotice} onViewLogs={() => setShowingLogs(true)} />
+      <LaunchNotice
+        notice={notice}
+        onDismiss={game.dismissNotice}
+        onViewLogs={() => setShowingLogs(true)}
+        onPrepareIsolation={onPrepareIsolation}
+      />
     );
   const playButton = (layout: "hero" | "inline") => (
     <PlayButton

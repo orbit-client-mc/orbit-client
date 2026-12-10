@@ -6,6 +6,13 @@ describe("describeIsolationError", () => {
     expect(describeIsolationError({ kind: "declined" })).toContain("desactivado");
   });
 
+  it("does not call it off when the prompt is declined for a setting that is already on", () => {
+    const message = describeIsolationError({ kind: "declined" }, true);
+
+    expect(message).toContain("administrador");
+    expect(message).not.toContain("desactivado");
+  });
+
   it("keeps the backend's reason for a failed setup", () => {
     expect(describeIsolationError({ kind: "failed", message: "os error 5" })).toContain("os error 5");
   });

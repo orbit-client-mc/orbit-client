@@ -26,14 +26,19 @@ function isIsolationError(value: unknown): value is IsolationError {
   );
 }
 
-/** What to tell the player when turning isolation on or off did not happen. */
-export function describeIsolationError(error: unknown): string {
+/**
+ * What to tell the player when turning isolation on or off did not happen. `isAlreadyOn` is for
+ * preparing a PC whose setting is saved on, which a refusal leaves as it is.
+ */
+export function describeIsolationError(error: unknown, isAlreadyOn = false): string {
   if (!isIsolationError(error)) return "No se pudo cambiar el aislamiento. Inténtalo de nuevo.";
   switch (error.kind) {
     case "unsupported":
       return "El aislamiento solo está disponible en Windows.";
     case "declined":
-      return "Sin el permiso de administrador no se puede preparar el aislamiento. Sigue desactivado.";
+      return isAlreadyOn
+        ? "Sin el permiso de administrador no se puede preparar el aislamiento."
+        : "Sin el permiso de administrador no se puede preparar el aislamiento. Sigue desactivado.";
     case "failed":
       return `No se pudo preparar el aislamiento: ${error.message}`;
     case "settings":

@@ -95,6 +95,12 @@ function App(props: AppProps) {
     if (packIdOf(current.current.target) === id) changeTarget(DEFAULT_TARGET);
   }
 
+  async function changeIsolation(enabled: boolean) {
+    const failure = await settings.changeIsolation(enabled);
+    if (failure === null) game.isolationChanged();
+    return failure;
+  }
+
   function changeTarget(target: PlayTarget) {
     // A notice about the last launch is about what was played then.
     game.dismissNotice();
@@ -156,6 +162,7 @@ function App(props: AppProps) {
                 onSignIn={auth.startLogin}
                 onPlay={play}
                 onOpenJavaSettings={openJavaSettings}
+                onPrepareIsolation={() => changeIsolation(true)}
               />
             ) : null}
             {page === "mods" ? (
@@ -190,7 +197,7 @@ function App(props: AppProps) {
                 importer={importer}
                 phase={game.phase}
                 isolateGame={settings.isolateGame}
-                onChangeIsolation={settings.changeIsolation}
+                onChangeIsolation={changeIsolation}
                 loadIsolationStatus={settingsApi.isolationStatus}
               />
             ) : null}
