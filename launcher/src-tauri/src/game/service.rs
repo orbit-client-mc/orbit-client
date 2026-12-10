@@ -18,6 +18,7 @@ use crate::game::mojang::install::InstallLock;
 use crate::modrinth::{Modrinth, ModrinthEndpoints};
 
 use super::GameError;
+use super::carry_over::carry_over;
 use super::catalog::{self, GameVersions};
 use super::command::{self, LaunchCommand, LaunchInputs};
 use super::fabric::mods::{self, Identity};
@@ -692,7 +693,11 @@ impl GameService {
                         let wanted = self.base_mods_with(*target, orbit);
                         let (id, minecraft, loader) =
                             (target.id(), version.clone(), self.fabric.loader.clone());
+                        let data_dir = vanilla.data_dir.clone();
                         let (plan, returned) = tokio::task::spawn_blocking(move || {
+                            carry_over(&data_dir, &id).map_err(|error| GameError::Instance {
+                                message: error.to_string(),
+                            })?;
                             let identity = Identity {
                                 id: &id,
                                 minecraft: &minecraft,

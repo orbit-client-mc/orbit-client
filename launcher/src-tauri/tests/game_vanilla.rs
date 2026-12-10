@@ -559,6 +559,25 @@ async fn orbit_starts_fabric_with_the_base_mods_in_its_own_folder() {
 }
 
 #[tokio::test]
+async fn orbit_first_launch_brings_over_the_settings_of_the_previous_version() {
+    let world = world().await;
+    let previous = world.data().join("instances/26.1.2-orbit");
+    std::fs::create_dir_all(previous.join("mods")).unwrap();
+    std::fs::write(previous.join("options.txt"), "fov:1.0").unwrap();
+    std::fs::write(previous.join("mods/old.jar"), "old").unwrap();
+    let recorder = Recorder::new();
+    let service = world.service(&recorder, "25.0.1");
+
+    run(&service, &recorder, LaunchTarget::Orbit263).await;
+
+    let folder = world.data().join("instances/26.3-orbit");
+    let options = std::fs::read_to_string(folder.join("options.txt"));
+    assert_eq!(options.unwrap(), "fov:1.0");
+    assert!(folder.join("mods/base-1.jar").is_file());
+    assert!(!folder.join("mods/old.jar").exists());
+}
+
+#[tokio::test]
 async fn orbit_plays_the_jar_of_the_newest_release() {
     let world = world().await;
     world.publish("0.2.0", ORBIT_A, None).await;

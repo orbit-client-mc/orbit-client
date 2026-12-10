@@ -6,6 +6,7 @@
 //! downloaded for it. The other versions are installed from Mojang by [`mojang`], with Fabric and
 //! mods on top from [`fabric`].
 
+pub mod carry_over;
 pub mod catalog;
 pub mod command;
 pub mod crash_log;

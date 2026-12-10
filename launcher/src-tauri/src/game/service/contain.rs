@@ -4,6 +4,7 @@
 use std::path::Path;
 
 use crate::game::GameError;
+use crate::game::carry_over::previous_of;
 use crate::game::java::JavaRuntime;
 use crate::game::sandbox::{self, Container, Containment, Isolation};
 
@@ -21,8 +22,13 @@ pub fn container_for(
     match isolation {
         Isolation::Off => Ok((None, java)),
         Isolation::Unchosen => {
-            let was_contained =
-                sandbox::was_contained(instance_dir).map_err(|error| GameError::Isolation {
+            // A folder copied from an isolated one holds what that game wrote.
+            let was_contained = sandbox::was_contained(instance_dir)
+                .and_then(|was| match previous_of(instance_dir)? {
+                    Some(previous) if !was => sandbox::was_contained(&previous),
+                    _ => Ok(was),
+                })
+                .map_err(|error| GameError::Isolation {
                     step: WAS_ISOLATED_STEP.to_owned(),
                     message: error.to_string(),
                 })?;

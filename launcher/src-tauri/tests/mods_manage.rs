@@ -1032,3 +1032,18 @@ async fn vanilla_takes_no_mods_on_any_version() {
 
     assert_eq!(listed, Err(ModsOpError::NoModsForTarget));
 }
+
+#[tokio::test]
+async fn adding_a_mod_to_orbit_first_brings_over_the_previous_folder() {
+    let world = world().await;
+    world.simple("AAA", json!([])).await;
+    let previous = world.dir(ORBIT).with_file_name("26.1.2-orbit");
+    std::fs::create_dir_all(&previous).unwrap();
+    std::fs::write(previous.join("options.txt"), "fov:1.0").unwrap();
+
+    world.service.mods_install(ORBIT, "AAA").await.unwrap();
+
+    let options = std::fs::read_to_string(world.dir(ORBIT).join("options.txt"));
+    assert_eq!(options.unwrap(), "fov:1.0");
+    assert_eq!(world.files(ORBIT), ["AAA.jar"]);
+}

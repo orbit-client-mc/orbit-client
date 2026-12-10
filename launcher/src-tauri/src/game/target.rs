@@ -15,7 +15,7 @@ const ORBIT_VERSION: GameVersion = GameVersion::release(26, 3);
 pub(crate) const ORBIT_189_ID: &str = "1.8.9-orbit";
 const ORBIT_263_ID: &str = "26.3-orbit";
 /// What the choice of Orbit on the previous modern version was saved as: it moves to the current one.
-const PREVIOUS_ORBIT_ID: &str = "26.1.2-orbit";
+pub(super) const PREVIOUS_ORBIT_ID: &str = "26.1.2-orbit";
 
 /// A fixed choice. Its id is `<version>-<mode>`.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
