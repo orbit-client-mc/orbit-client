@@ -1,0 +1,6 @@
+{
+	"feature.gui.menu.description": "La tecla que abre el editor del HUD; desde ahí se llega a los módulos.",
+	"feature.gui.menu.name": "Menú de Orbit",
+	"feature.performance.nameTagCache.description": "Reutiliza el texto ya preparado de los nombres para dibujarlos en menos tiempo.",
+	"feature.performance.nameTagCache.name": "Caché de nombres"
+}
