@@ -2,8 +2,8 @@ package me.hazch.pvpclient.visual.mixin.pack;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import me.hazch.pvpclient.shader.gbuffer.GeometryStage;
 import me.hazch.pvpclient.visual.post.PackBridge;
-import me.hazch.pvpclient.visual.shaderpack.gbuffers.GeometryStage;
 import net.minecraft.client.render.entity.layer.AbstractArmorLayer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.entity.living.LivingEntity;

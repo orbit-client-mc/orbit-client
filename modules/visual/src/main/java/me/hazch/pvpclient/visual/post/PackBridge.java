@@ -1,8 +1,8 @@
 package me.hazch.pvpclient.visual.post;
 
 import java.io.IOException;
-import me.hazch.pvpclient.visual.shaderpack.gbuffers.GeometryStage;
-import me.hazch.pvpclient.visual.shaderpack.settings.PackSettings;
+import me.hazch.pvpclient.shader.gbuffer.GeometryStage;
+import me.hazch.pvpclient.shader.setting.PackSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.world.WorldRenderer;

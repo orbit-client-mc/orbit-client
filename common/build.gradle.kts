@@ -48,3 +48,8 @@ subprojects {
         isReproducibleFileOrder = true
     }
 }
+
+// What the 1.8.9 build depends on, so a new project here cannot be left out of its check.
+tasks.register("checkAll") {
+    dependsOn(subprojects.map { "${it.path}:check" })
+}

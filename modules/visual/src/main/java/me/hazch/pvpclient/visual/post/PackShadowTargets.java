@@ -1,7 +1,7 @@
 package me.hazch.pvpclient.visual.post;
 
 import java.nio.ByteBuffer;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.DrawBuffers;
+import me.hazch.pvpclient.shader.buffer.DrawBuffers;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL14;

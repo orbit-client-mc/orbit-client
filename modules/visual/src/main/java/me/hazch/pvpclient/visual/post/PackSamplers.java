@@ -1,7 +1,7 @@
 package me.hazch.pvpclient.visual.post;
 
-import me.hazch.pvpclient.visual.shaderpack.pipeline.SamplerNames;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.UniformKind;
+import me.hazch.pvpclient.shader.program.SamplerNames;
+import me.hazch.pvpclient.shader.uniform.UniformKind;
 
 /**
  * What the game's own draws and the pack's geometry programs agree on for textures: the texture of the thing being drawn is where

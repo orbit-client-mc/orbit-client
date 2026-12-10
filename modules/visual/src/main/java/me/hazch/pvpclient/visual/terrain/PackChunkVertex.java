@@ -1,6 +1,6 @@
 package me.hazch.pvpclient.visual.terrain;
 
-import me.hazch.pvpclient.visual.shaderpack.geometry.QuadFrame;
+import me.hazch.pvpclient.shader.geometry.QuadFrame;
 import org.embeddedt.embeddium.impl.gl.attribute.GlVertexAttributeFormat;
 import org.embeddedt.embeddium.impl.gl.attribute.GlVertexFormat;
 import org.embeddedt.embeddium.impl.render.chunk.terrain.material.Material;
