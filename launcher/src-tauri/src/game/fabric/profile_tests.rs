@@ -115,7 +115,7 @@ async fn refuses_a_profile_that_asks_for_anything_unexpected() {
             "/mainClass",
             json!("net.fabricmc.loader.launch.knot.KnotClient"),
         ),
-        ("/inheritsFrom", json!("26.1.2")),
+        ("/inheritsFrom", json!("26.3")),
         ("/mainClass", json!("evil.Main")),
         ("/arguments/jvm/0", json!("-javaagent:evil.jar")),
         ("/arguments/game", json!(["--demo"])),
@@ -185,7 +185,7 @@ async fn a_saved_profile_that_was_changed_or_damaged_is_not_used() {
         ("/mainClass", json!("evil.Main")),
         ("/libraries/0/path", json!("../../evil.jar")),
         ("/libraries/0/url", json!("https://evil.test/asm.jar")),
-        ("/minecraft", json!("26.1.2")),
+        ("/minecraft", json!("26.3")),
     ];
 
     for (pointer, value) in breakages {

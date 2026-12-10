@@ -247,15 +247,13 @@ mod tests {
         let dir = TempDir::new().unwrap();
         let mut store = SettingsStore::load(dir.path()).unwrap();
 
-        store
-            .save_target(LaunchTarget::VANILLA_2612.into())
-            .unwrap();
+        store.save_target(LaunchTarget::VANILLA_263.into()).unwrap();
         store.save_jvm(settings(5)).unwrap();
 
         let reloaded = SettingsStore::load(dir.path()).unwrap();
         assert_eq!(
             reloaded.saved().target,
-            Some(PlayTarget::Fixed(LaunchTarget::VANILLA_2612))
+            Some(PlayTarget::Fixed(LaunchTarget::VANILLA_263))
         );
         assert_eq!(reloaded.saved().jvm, Some(settings(5)));
     }

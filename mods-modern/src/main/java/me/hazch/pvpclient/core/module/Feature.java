@@ -12,7 +12,7 @@ import me.hazch.pvpclient.core.config.Option;
  * {@link Setting settings} and the {@link FeatureKey keys} it uses, opened from the card. Third-party modules list theirs the same way. Names and
  * descriptions are shown as written (keep them short: one line, two lines) unless a language file of the client has
  * {@code feature.<module>.<id>.name} or {@code .description}; the built-in modules' texts live in the repository's
- * {@code lang/26.1.2} files, and what is written here is only the fallback.
+ * {@code lang/26.3} files, and what is written here is only the fallback.
  */
 public sealed interface Feature permits Feature.Toggle, Feature.Key {
 

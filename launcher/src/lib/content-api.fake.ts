@@ -63,9 +63,9 @@ const version = (
 ): ProjectVersion => ({ id, number, name: `${number} para ${minecraft.join(", ")}`, channel, minecraft, published, downloads });
 
 const VERSIONS: readonly ProjectVersion[] = [
-  version("v5", "0.10.0-beta.1", "beta", ["26.1.2"], "2026-11-25T10:00:00Z", 12_400),
-  version("v4", "0.9.2", "release", ["26.1.2"], "2026-11-02T10:00:00Z", 1_840_000),
-  version("v3", "0.9.1", "release", ["26.1.2"], "2026-09-14T10:00:00Z", 920_000),
+  version("v5", "0.10.0-beta.1", "beta", ["26.3"], "2026-11-25T10:00:00Z", 12_400),
+  version("v4", "0.9.2", "release", ["26.3"], "2026-11-02T10:00:00Z", 1_840_000),
+  version("v3", "0.9.1", "release", ["26.3"], "2026-09-14T10:00:00Z", 920_000),
   version("v2", "0.8.15-beta.2", "beta", ["1.21.11"], "2026-08-30T10:00:00Z", 55_300),
   version("v1", "0.8.14", "release", ["1.21.11"], "2026-07-01T10:00:00Z", 2_300_000),
   version("v0", "0.7.4", "release", ["1.20", "1.20.1"], "2025-12-01T10:00:00Z", 3_100_000),

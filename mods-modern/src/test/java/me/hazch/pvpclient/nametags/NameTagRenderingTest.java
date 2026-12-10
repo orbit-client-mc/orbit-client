@@ -6,7 +6,9 @@ import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.gui.font.TextRenderable;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.client.resources.language.FormattedBidiReorder;
 import net.minecraft.network.chat.Component;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
@@ -15,8 +17,6 @@ import org.junit.jupiter.api.Test;
 
 /** What reaches the buffers through the cache has to be what the vanilla call would have sent. */
 class NameTagRenderingTest {
-	private static final MultiBufferSource BUFFERS = renderType -> null;
-
 	private final RecordingFont recording = new RecordingFont();
 
 	/** The arguments of one vanilla draw call, besides the text. */
@@ -47,17 +47,36 @@ class NameTagRenderingTest {
 		NameTagRendering.beginPass();
 	}
 
-	private List<String> vanilla(Component name, Call call) {
+	/** Visits the prepared text the way the game draws it: with the pose, light and mode of the submit. */
+	private List<String> draw(Font.PreparedText prepared, Call call) {
 		recording.drawn.clear();
-		recording.font.drawInBatch(name, call.x(), call.y(), call.color(), call.shadow(), call.pose(), BUFFERS,
-				call.mode(), call.backgroundColor(), call.light());
+		prepared.visit(new Font.GlyphVisitor() {
+			@Override
+			public void acceptRenderable(TextRenderable renderable) {
+				renderable.renderType(call.mode());
+				renderable.render(call.pose(), null, call.light(), false);
+			}
+		});
 		return List.copyOf(recording.drawn);
 	}
 
-	private boolean ours(Component name, Call call) {
-		recording.drawn.clear();
-		return NameTagRendering.draw(recording.font, name, call.x(), call.y(), call.color(), call.shadow(),
-				call.pose(), BUFFERS, call.mode(), call.backgroundColor(), call.light());
+	private static FormattedCharSequence visualOrder(Component name) {
+		return FormattedBidiReorder.reorder(name, false);
+	}
+
+	private List<String> vanilla(Component name, Call call) {
+		return draw(recording.font.prepareText(visualOrder(name), call.x(), call.y(), call.color(), call.shadow(),
+				false, call.backgroundColor()), call);
+	}
+
+	/** What the game does with a name tag: the sequence is tagged when submitted and prepared later. */
+	private List<String> ours(Component name, Call call) {
+		FormattedCharSequence sequence = NameTagRendering.tagged(name, visualOrder(name));
+		Font.PreparedText prepared = NameTagRendering.prepare(recording.font, sequence, call.x(), call.y(),
+				call.color(), call.shadow(), call.backgroundColor(),
+				() -> recording.font.prepareText(sequence, call.x(), call.y(), call.color(), call.shadow(), false,
+						call.backgroundColor()));
+		return draw(prepared, call);
 	}
 
 	@Test
@@ -66,11 +85,9 @@ class NameTagRenderingTest {
 			for (Call call : List.of(SEE_THROUGH, NORMAL)) {
 				List<String> expected = vanilla(name.get(), call);
 
-				assertThat(ours(name.get(), call)).isTrue();
-				assertThat(recording.drawn).as("primer dibujo").isEqualTo(expected);
+				assertThat(ours(name.get(), call)).as("primer dibujo").isEqualTo(expected);
 				int lookups = recording.glyphLookups;
-				assertThat(ours(name.get(), call)).isTrue();
-				assertThat(recording.drawn).as("reutilizado").isEqualTo(expected);
+				assertThat(ours(name.get(), call)).as("reutilizado").isEqualTo(expected);
 				assertThat(recording.glyphLookups).as("sin volver a preparar").isEqualTo(lookups);
 			}
 		}
@@ -174,11 +191,29 @@ class NameTagRenderingTest {
 	}
 
 	@Test
-	void offModeLeavesTheDrawingToVanilla() {
+	void offModePreparesTheTextEveryTime() {
 		NameTagRendering.setMode(NameTagRendering.Mode.OFF);
+		ours(NAMES.get(0).get(), NORMAL);
+		int lookups = recording.glyphLookups;
 
-		assertThat(ours(NAMES.get(0).get(), NORMAL)).isFalse();
-		assertThat(recording.drawn).isEmpty();
-		assertThat(recording.glyphLookups).isZero();
+		List<String> second = ours(NAMES.get(0).get(), NORMAL);
+
+		assertThat(recording.glyphLookups).isGreaterThan(lookups);
+		assertThat(second).isEqualTo(vanilla(NAMES.get(0).get(), NORMAL));
+	}
+
+	@Test
+	void aTextThatIsNotANameTagIsLeftToVanilla() {
+		FormattedCharSequence plain = visualOrder(NAMES.get(0).get());
+		Font.PreparedText prepared = NameTagRendering.prepare(recording.font, plain, -30, -10, -1, true, 0,
+				() -> recording.font.prepareText(plain, -30, -10, -1, true, false, 0));
+		int lookups = recording.glyphLookups;
+
+		NameTagRendering.prepare(recording.font, plain, -30, -10, -1, true, 0,
+				() -> recording.font.prepareText(plain, -30, -10, -1, true, false, 0));
+
+		assertThat(prepared).isNotNull();
+		assertThat(recording.glyphLookups).isGreaterThan(lookups);
+		assertThat(NameTagRendering.counters()).startsWith("dibujos=0 ");
 	}
 }

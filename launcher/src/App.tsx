@@ -8,10 +8,12 @@ import { SettingsPage, type SettingsTab } from "@/components/SettingsPage";
 import { type PageId, Sidebar } from "@/components/Sidebar";
 import { TitleBar } from "@/components/TitleBar";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { UpdateNotice } from "@/components/UpdateNotice";
 import { useAuth } from "@/hooks/use-auth";
 import { useGame } from "@/hooks/use-game";
 import { GameVersionsContext, useLoadedGameVersions } from "@/hooks/use-game-versions";
 import { useImport } from "@/hooks/use-import";
+import { useLauncherUpdate } from "@/hooks/use-launcher-update";
 import { useMods } from "@/hooks/use-mods";
 import { usePacks } from "@/hooks/use-packs";
 import { useSettings } from "@/hooks/use-settings";
@@ -26,6 +28,7 @@ import type { ModsApi } from "@/lib/mods-api";
 import type { PacksApi } from "@/lib/packs-api";
 import type { LoadedSettings, SettingsApi } from "@/lib/settings-api";
 import { DEFAULT_TARGET, packIdOf, packTarget, type PlayTarget } from "@/lib/targets";
+import type { UpdateApi } from "@/lib/update-api";
 import type { VersionsApi } from "@/lib/versions-api";
 
 interface AppProps {
@@ -36,13 +39,15 @@ interface AppProps {
   readonly modsApi: ModsApi;
   readonly packsApi: PacksApi;
   readonly settingsApi: SettingsApi;
+  readonly updateApi: UpdateApi;
   readonly versionsApi: VersionsApi;
   /** The saved settings, read before the first screen. */
   readonly savedSettings: LoadedSettings;
 }
 
 function App(props: AppProps) {
-  const { authApi, contentApi, gameApi, importApi, modsApi, packsApi, settingsApi, savedSettings } = props;
+  const { authApi, contentApi, gameApi, importApi, modsApi, packsApi, settingsApi, updateApi, savedSettings } = props;
+  const newerLauncher = useLauncherUpdate(updateApi);
   const gameVersions = useLoadedGameVersions(props.versionsApi);
   const auth = useAuth(authApi);
   const importer = useImport(importApi);
@@ -115,6 +120,20 @@ function App(props: AppProps) {
             <Sidebar
               page={page}
               onNavigate={setPage}
+              notice={
+                newerLauncher === null ? null : (
+                  <UpdateNotice
+                    version={newerLauncher}
+                    isGameOpen={game.phase !== "idle"}
+                    onUpdate={updateApi.install}
+                    onDownload={() => {
+                      updateApi.openDownload().catch((error: unknown) => {
+                        console.error("could not open the release page", error);
+                      });
+                    }}
+                  />
+                )
+              }
               footer={
                 <AccountMenu
                   state={auth.state}

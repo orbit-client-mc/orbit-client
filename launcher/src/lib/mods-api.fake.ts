@@ -41,12 +41,12 @@ export function createFakeModsApi(params: URLSearchParams): ModsApi {
   const base = (file: string, projectId: string, dependency = false) =>
     entry(file, { source: "base", projectId, dependency, removable: false });
   let installed: InstalledMod[] = [
-    base("fabric-api-0.155.3+26.1.2.jar", "P7dR8mSH", true),
-    base("sodium-fabric-0.9.2+mc26.1.2.jar", "AANobbMI"),
+    base("fabric-api-0.155.3+26.3.jar", "P7dR8mSH", true),
+    base("sodium-fabric-0.9.2+mc26.3.jar", "AANobbMI"),
     entry("my-own-mod.jar", { source: "local", toggleable: false, removable: false }),
   ];
   const wait = () => new Promise((resolve) => setTimeout(resolve, 350));
-  const forTarget = (target: string) => (target === "26.1.2-orbit" ? installed : installed.filter((m) => m.source !== "base"));
+  const forTarget = (target: string) => (target === "26.3-orbit" ? installed : installed.filter((m) => m.source !== "base"));
 
   return {
     search: async (_target, query, offset) => {

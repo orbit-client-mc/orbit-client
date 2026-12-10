@@ -5,14 +5,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.stream.Stream;
-import com.mojang.blaze3d.systems.RenderSystem;
 import me.hazch.pvpclient.probe.BareStandState;
 import me.hazch.pvpclient.probe.BaseEntityRendering;
-import net.minecraft.client.gui.Gui;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.font.FontManager;
 import net.minecraft.client.renderer.entity.ArmorStandRenderer;
 import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
-import net.minecraft.client.renderer.feature.NameTagFeatureRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollection;
+import net.minecraft.client.renderer.feature.TextFeatureRenderer;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -26,15 +27,16 @@ class MixinApplicationTest {
 
 	@Test
 	void theNameTagRendererIsHooked() {
-		assertThat(methodNames(NameTagFeatureRenderer.class))
-				.anyMatch(name -> name.contains("pvpclient$drawName"))
+		assertThat(methodNames(SubmitNodeCollection.class)).anyMatch(name -> name.contains("pvpclient$tagName"));
+		assertThat(methodNames(TextFeatureRenderer.class))
+				.anyMatch(name -> name.contains("pvpclient$prepareName"))
 				.anyMatch(name -> name.contains("pvpclient$beginPass"))
 				.anyMatch(name -> name.contains("pvpclient$endPass"));
 	}
 
 	@Test
 	void theMeterCanLeaveTheHudOut() {
-		assertThat(methodNames(Gui.class)).anyMatch(name -> name.contains("pvpclient$skipForTheMeter"));
+		assertThat(methodNames(Hud.class)).anyMatch(name -> name.contains("pvpclient$skipForTheMeter"));
 	}
 
 	@Test
@@ -48,7 +50,7 @@ class MixinApplicationTest {
 
 	@Test
 	void theMeterHearsAboutEveryFrame() {
-		assertThat(methodNames(RenderSystem.class)).anyMatch(name -> name.contains("pvpclient$frameEnd"));
+		assertThat(methodNames(Minecraft.class)).anyMatch(name -> name.contains("pvpclient$frameEnd"));
 	}
 
 	@Test

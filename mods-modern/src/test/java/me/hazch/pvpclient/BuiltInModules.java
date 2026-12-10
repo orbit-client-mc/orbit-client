@@ -22,7 +22,7 @@ import me.hazch.pvpclient.core.module.ModuleRegistry;
 final class BuiltInModules {
 
 	/** The tests run in {@code mods-modern}; the texts live at the root of the repository. */
-	static final Path LANG_FOLDER = Path.of("..", "lang", "26.1.2");
+	static final Path LANG_FOLDER = Path.of("..", "lang", "26.3");
 	static final Path UI_FOLDER = LANG_FOLDER.resolve("ui");
 	static final Path SOURCES = Path.of("src", "main", "java");
 	private static final Path MANIFEST = Path.of("src", "main", "resources", "fabric.mod.json");

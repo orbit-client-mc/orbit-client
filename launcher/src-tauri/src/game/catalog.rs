@@ -21,7 +21,7 @@ const MAX_SAVED_BYTES: u64 = 64 * 1024;
 /// How long the window waits for the network before the saved list does.
 const WAIT: Duration = Duration::from_secs(8);
 /// For a launcher that has never had a network.
-const FALLBACK: &[&str] = &["26.1.2", "1.21.11"];
+const FALLBACK: &[&str] = &["26.3", "1.21.11"];
 
 /// The versions, newest first.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

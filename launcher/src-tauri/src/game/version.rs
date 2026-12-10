@@ -15,12 +15,12 @@ pub struct GameVersion {
 }
 
 impl GameVersion {
-    /// For the versions written in the code.
-    pub(crate) const fn release(major: u8, minor: u8, patch: u8) -> Self {
+    /// For the versions written in the code: `major.minor`, with no patch.
+    pub(crate) const fn release(major: u8, minor: u8) -> Self {
         Self {
             major,
             minor,
-            patch: Some(patch),
+            patch: None,
         }
     }
 

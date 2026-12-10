@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.Bootstrap;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -39,7 +39,7 @@ class EntityNameShapeTest {
 				.append(Component.literal(new String(name)))
 				.withStyle(style -> style
 						.withClickEvent(new ClickEvent.SuggestCommand("/tell " + name + " "))
-						.withHoverEvent(new HoverEvent.ShowEntity(new HoverEvent.EntityTooltipInfo(EntityType.PLAYER,
+						.withHoverEvent(new HoverEvent.ShowEntity(new HoverEvent.EntityTooltipInfo(EntityTypes.PLAYER,
 								new UUID(uuid.getMostSignificantBits(), uuid.getLeastSignificantBits()),
 								Component.literal(new String(name)))))
 						.withInsertion(uuid.toString()));

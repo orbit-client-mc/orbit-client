@@ -1,4 +1,4 @@
-# Textos del cliente 26.1.2
+# Textos del cliente 26.3
 
 Todo texto que ve el jugador sale de estos archivos, uno por idioma (`es.json`, `en.json`…):
 

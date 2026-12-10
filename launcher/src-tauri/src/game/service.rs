@@ -147,7 +147,7 @@ impl GameService {
             java: Mutex::new(HashMap::new()),
             changing_folder: AtomicBool::new(false),
             vanilla: None,
-            fabric: FabricPack::for_26_1_2(),
+            fabric: FabricPack::for_26_3(),
             legacy: LegacyPack::for_1_8_9(),
             fabric_endpoints: FabricEndpoints::production(),
             modrinth: Modrinth::new(ModrinthEndpoints::production()),
@@ -205,7 +205,7 @@ impl GameService {
     /// The same with `orbit` as Orbit's own jar.
     fn base_mods_with(&self, target: LaunchTarget, orbit: Option<PackMod>) -> Vec<PackMod> {
         match target {
-            LaunchTarget::Orbit2612 => {
+            LaunchTarget::Orbit263 => {
                 let mut mods = self.fabric.mods.clone();
                 mods.extend(orbit);
                 mods
@@ -664,7 +664,7 @@ impl GameService {
                 .map_err(task_failed)??;
             let newest = match &choice {
                 Downloaded::Fixed {
-                    target: LaunchTarget::Orbit2612,
+                    target: LaunchTarget::Orbit263,
                     ..
                 } => {
                     let minecraft = &self.fabric.minecraft;

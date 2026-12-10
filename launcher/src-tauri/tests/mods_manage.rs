@@ -21,8 +21,8 @@ use serde_json::{Value, json};
 use wiremock::matchers::{method, path, query_param};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
-const ORBIT: LaunchTarget = LaunchTarget::Orbit2612;
-const FABRIC: LaunchTarget = LaunchTarget::FABRIC_2612;
+const ORBIT: LaunchTarget = LaunchTarget::Orbit263;
+const FABRIC: LaunchTarget = LaunchTarget::FABRIC_263;
 
 struct World {
     root: tempfile::TempDir,
@@ -65,7 +65,7 @@ impl World {
             .await;
         json!({
             "id": id, "project_id": project, "version_number": "1.0", "version_type": "release",
-            "game_versions": ["26.1.2"], "loaders": ["fabric"], "dependencies": deps,
+            "game_versions": ["26.3"], "loaders": ["fabric"], "dependencies": deps,
             "files": [{
                 "primary": true, "filename": file, "size": body.len(),
                 "url": format!("{}/cdn/{id}/{file}", self.server.uri()),
@@ -74,12 +74,12 @@ impl World {
         })
     }
 
-    /// Publishes `versions` as what `project` has for Fabric on 26.1.2, newest first.
+    /// Publishes `versions` as what `project` has for Fabric on 26.3, newest first.
     async fn publish(&self, project: &str, versions: &[Value]) {
         Mock::given(method("GET"))
             .and(path(format!("/v2/project/{project}/version")))
             .and(query_param("loaders", r#"["fabric"]"#))
-            .and(query_param("game_versions", r#"["26.1.2"]"#))
+            .and(query_param("game_versions", r#"["26.3"]"#))
             .respond_with(ResponseTemplate::new(200).set_body_json(versions))
             .mount(&self.server)
             .await;
@@ -117,7 +117,7 @@ async fn world() -> World {
     let root = tempfile::tempdir().unwrap();
     let data = root.path().join("data");
     let pack = FabricPack {
-        minecraft: "26.1.2".to_owned(),
+        minecraft: "26.3".to_owned(),
         loader: "0.20.1".to_owned(),
         main_class: "Knot".to_owned(),
         jvm_args: Vec::new(),
@@ -174,7 +174,7 @@ async fn adds_a_mod_with_what_it_requires_and_records_both() {
     let record: Value =
         serde_json::from_slice(&std::fs::read(world.dir(FABRIC).join("instance.json")).unwrap())
             .unwrap();
-    assert_eq!(record["id"], "26.1.2-fabric");
+    assert_eq!(record["id"], "26.3-fabric");
     assert_eq!(record["mods"][0]["source"], "modrinth");
     assert_eq!(record["mods"][0]["dependency"], false);
     assert_eq!(record["mods"][1]["dependency"], true);
@@ -445,7 +445,7 @@ async fn looks_at_the_place_itself_before_moving_a_file_into_it() {
 
 const PACK: Identity<'static> = Identity {
     id: "pack-PACKID",
-    minecraft: "26.1.2",
+    minecraft: "26.3",
     mode: "modpack",
     loader: "0.19.2",
 };
@@ -682,7 +682,7 @@ async fn says_when_something_it_needs_is_disabled() {
 #[tokio::test]
 async fn only_the_fabric_targets_take_mods() {
     let world = world().await;
-    for target in [LaunchTarget::VANILLA_2612, LaunchTarget::Orbit189] {
+    for target in [LaunchTarget::VANILLA_263, LaunchTarget::Orbit189] {
         assert_eq!(
             world.service.mods_install(target, "AAA").await,
             Err(ModsOpError::NoModsForTarget)
@@ -705,7 +705,7 @@ async fn searches_fabric_mods_for_the_version_and_drops_foreign_icons() {
         .and(path("/v2/search"))
         .and(query_param(
             "facets",
-            r#"[["project_type:mod"],["categories:fabric"],["versions:26.1.2"],["client_side:required","client_side:optional"]]"#,
+            r#"[["project_type:mod"],["categories:fabric"],["versions:26.3"],["client_side:required","client_side:optional"]]"#,
         ))
         .and(query_param("query", "so"))
         .respond_with(ResponseTemplate::new(200).set_body_json(hits))

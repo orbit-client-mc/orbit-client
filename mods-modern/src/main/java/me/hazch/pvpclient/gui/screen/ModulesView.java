@@ -114,8 +114,8 @@ final class ModulesView {
 		return form.isCapturingKey();
 	}
 
-	boolean captureKey(int key, int scancode) {
-		return form.captureKey(key, scancode);
+	boolean captureKey(int key) {
+		return form.captureKey(key);
 	}
 
 	boolean captureButton(int button) {

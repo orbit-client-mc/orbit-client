@@ -121,13 +121,13 @@ impl World {
         .await;
     }
 
-    /// Publishes a release that lists only a 26.1.2 jar.
+    /// Publishes a release that lists only a 26.3 jar.
     async fn publish_without_1_8_9(&self, version: &str) {
         let manifest = serde_json::to_vec(&json!({
             "schema": 1, "version": version, "commit": "abc",
             "files": [{
-                "kind": "client", "minecraft": "26.1.2", "name": "orbit-client-mc26.1.2.jar",
-                "url": format!("{}/releases/download/v{version}/orbit-client-mc26.1.2.jar", self.server.uri()),
+                "kind": "client", "minecraft": "26.3", "name": "orbit-client-mc26.3.jar",
+                "url": format!("{}/releases/download/v{version}/orbit-client-mc26.3.jar", self.server.uri()),
                 "size": 1, "sha256": "x", "sha512": "a".repeat(128),
             }],
         }))

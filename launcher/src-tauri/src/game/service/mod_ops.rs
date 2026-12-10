@@ -288,7 +288,7 @@ mod tests {
             service.with_vanilla(data.path().to_owned(), Endpoints::mojang())
         });
         let _reservation = service.supervisor.begin().unwrap();
-        let target = LaunchTarget::FABRIC_2612;
+        let target = LaunchTarget::FABRIC_263;
 
         let install = service.mods_install(target, "AAA").await.map(|_| ());
         let toggle = service.mods_set_enabled(target, "a.jar", false).await;

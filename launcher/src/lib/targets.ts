@@ -4,7 +4,7 @@ import type { PackSummary } from "./packs";
  * What can be played, as one string. Mirrors `PlayTarget` in `src-tauri/src/game/target.rs`: a
  * version and mode the launcher knows (only the combinations that work), or a Modrinth modpack.
  */
-export type FixedTarget = "1.8.9-orbit" | "26.1.2-orbit" | `${string}-vanilla` | `${string}-fabric`;
+export type FixedTarget = "1.8.9-orbit" | "26.3-orbit" | `${string}-vanilla` | `${string}-fabric`;
 export type PackTarget = `pack:${string}`;
 export type PlayTarget = FixedTarget | PackTarget;
 
@@ -17,7 +17,7 @@ export interface TargetChoice {
 }
 
 /** The Minecraft Orbit's mods are built for. */
-export const ORBIT_MODS_VERSION = "26.1.2";
+export const ORBIT_MODS_VERSION = "26.3";
 /** The versions Orbit comes in, newest first. */
 export const ORBIT_VERSIONS: readonly string[] = [ORBIT_MODS_VERSION, "1.8.9"];
 export const MODES: readonly GameMode[] = ["vanilla", "orbit", "fabric", "modpack"];
@@ -100,7 +100,7 @@ export function modeOfTarget(target: PlayTarget): GameMode {
   return isFixed(target) ? fixedChoice(target).mode : "modpack";
 }
 
-/** "Minecraft 26.1.2 · Orbit", or a modpack's Minecraft and name. */
+/** "Minecraft 26.3 · Orbit", or a modpack's Minecraft and name. */
 export function describeTarget(target: PlayTarget, packs: readonly PackSummary[] | null): string {
   if (isFixed(target)) {
     const { version, mode } = fixedChoice(target);

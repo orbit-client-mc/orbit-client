@@ -11,9 +11,11 @@ use crate::modrinth::is_id;
 const PACK_PREFIX: &str = "pack:";
 
 /// The one downloaded version Orbit's own mods are built for.
-const ORBIT_VERSION: GameVersion = GameVersion::release(26, 1, 2);
+const ORBIT_VERSION: GameVersion = GameVersion::release(26, 3);
 pub(crate) const ORBIT_189_ID: &str = "1.8.9-orbit";
-const ORBIT_2612_ID: &str = "26.1.2-orbit";
+const ORBIT_263_ID: &str = "26.3-orbit";
+/// What the choice of Orbit on the previous modern version was saved as: it moves to the current one.
+const PREVIOUS_ORBIT_ID: &str = "26.1.2-orbit";
 
 /// A fixed choice. Its id is `<version>-<mode>`.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -24,19 +26,19 @@ pub enum LaunchTarget {
     Orbit189,
     Vanilla(GameVersion),
     /// Fabric with the launcher's base mods and whatever the player adds.
-    Orbit2612,
+    Orbit263,
     /// Fabric with only what the player adds.
     Fabric(GameVersion),
 }
 
 impl LaunchTarget {
-    pub const VANILLA_2612: Self = Self::Vanilla(ORBIT_VERSION);
-    pub const FABRIC_2612: Self = Self::Fabric(ORBIT_VERSION);
+    pub const VANILLA_263: Self = Self::Vanilla(ORBIT_VERSION);
+    pub const FABRIC_263: Self = Self::Fabric(ORBIT_VERSION);
 
     pub fn parse(text: &str) -> Option<Self> {
         match text {
             ORBIT_189_ID => Some(Self::Orbit189),
-            ORBIT_2612_ID => Some(Self::Orbit2612),
+            ORBIT_263_ID | PREVIOUS_ORBIT_ID => Some(Self::Orbit263),
             _ => {
                 let (version, mode) = text.rsplit_once('-')?;
                 let version = GameVersion::parse(version)?;
@@ -57,7 +59,7 @@ impl LaunchTarget {
     fn version(self) -> Option<GameVersion> {
         match self {
             Self::Orbit189 => None,
-            Self::Orbit2612 => Some(ORBIT_VERSION),
+            Self::Orbit263 => Some(ORBIT_VERSION),
             Self::Vanilla(version) | Self::Fabric(version) => Some(version),
         }
     }
@@ -66,7 +68,7 @@ impl LaunchTarget {
     pub fn fabric_mode(self) -> Option<&'static str> {
         match self {
             Self::Orbit189 | Self::Vanilla(_) => None,
-            Self::Orbit2612 => Some("orbit"),
+            Self::Orbit263 => Some("orbit"),
             Self::Fabric(_) => Some("fabric"),
         }
     }
@@ -75,7 +77,7 @@ impl LaunchTarget {
     pub fn id(self) -> String {
         match self {
             Self::Orbit189 => ORBIT_189_ID.to_owned(),
-            Self::Orbit2612 => ORBIT_2612_ID.to_owned(),
+            Self::Orbit263 => ORBIT_263_ID.to_owned(),
             Self::Vanilla(version) => format!("{version}-vanilla"),
             Self::Fabric(version) => format!("{version}-fabric"),
         }
@@ -187,9 +189,9 @@ mod tests {
 
     const SAMPLES: [LaunchTarget; 4] = [
         LaunchTarget::Orbit189,
-        LaunchTarget::VANILLA_2612,
-        LaunchTarget::Orbit2612,
-        LaunchTarget::FABRIC_2612,
+        LaunchTarget::VANILLA_263,
+        LaunchTarget::Orbit263,
+        LaunchTarget::FABRIC_263,
     ];
 
     #[test]
@@ -199,8 +201,8 @@ mod tests {
             r#""1.8.9-orbit""#
         );
         assert_eq!(
-            serde_json::to_string(&LaunchTarget::VANILLA_2612).unwrap(),
-            r#""26.1.2-vanilla""#
+            serde_json::to_string(&LaunchTarget::VANILLA_263).unwrap(),
+            r#""26.3-vanilla""#
         );
     }
 
@@ -217,7 +219,7 @@ mod tests {
     #[test]
     fn a_choice_is_one_string_for_the_fixed_targets_and_for_packs() {
         for (text, choice) in [
-            ("26.1.2-orbit", PlayTarget::Fixed(LaunchTarget::Orbit2612)),
+            ("26.3-orbit", PlayTarget::Fixed(LaunchTarget::Orbit263)),
             (
                 "pack:AbC123",
                 PlayTarget::Pack(PackId::new("AbC123").unwrap()),
@@ -228,6 +230,15 @@ mod tests {
             assert_eq!(serde_json::from_str::<PlayTarget>(&json).unwrap(), choice);
             assert_eq!(serde_json::to_string(&choice).unwrap(), json);
         }
+    }
+
+    #[test]
+    fn the_orbit_choice_saved_for_the_previous_version_moves_to_the_current_one() {
+        assert_eq!(
+            LaunchTarget::parse("26.1.2-orbit"),
+            Some(LaunchTarget::Orbit263)
+        );
+        assert_eq!(LaunchTarget::Orbit263.id(), "26.3-orbit");
     }
 
     #[test]
@@ -329,7 +340,7 @@ mod tests {
             data.join("instances").join("default")
         );
         assert_ne!(
-            LaunchTarget::VANILLA_2612.instance_dir(data),
+            LaunchTarget::VANILLA_263.instance_dir(data),
             LaunchTarget::Orbit189.instance_dir(data)
         );
     }

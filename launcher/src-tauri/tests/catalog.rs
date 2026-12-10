@@ -62,7 +62,7 @@ async fn publish(server: &MockServer) {
         json!([
             game("26.4-snapshot-1", false),
             game("26.3", true),
-            game("26.1.2", true),
+            game("26.3", true),
             game("1.99", true),
             game("../1.20", true),
             game("1.14", true),
@@ -73,7 +73,7 @@ async fn publish(server: &MockServer) {
     let listed: Vec<_> = [
         "26.4-snapshot-1",
         "26.3",
-        "26.1.2",
+        "26.3",
         "../1.20",
         "1.14",
         "1.13.2",
@@ -92,7 +92,7 @@ async fn offers_the_stable_fabric_versions_mojang_publishes_from_1_14_on() {
 
     let found = service(root.path(), &server.uri()).game_versions().await;
 
-    assert_eq!(found.versions, ["26.3", "26.1.2", "1.14"]);
+    assert_eq!(found.versions, ["26.3", "26.3", "1.14"]);
     assert!(found.is_complete);
 }
 
@@ -106,7 +106,7 @@ async fn without_a_network_offers_the_list_it_saved() {
 
     let found = service(root.path(), &server.uri()).game_versions().await;
 
-    assert_eq!(found.versions, ["26.3", "26.1.2", "1.14"]);
+    assert_eq!(found.versions, ["26.3", "26.3", "1.14"]);
     assert!(found.is_complete);
 }
 
@@ -134,7 +134,7 @@ async fn without_a_network_or_a_saved_list_offers_a_few_and_says_there_are_more(
 
     let found = service(root.path(), &server.uri()).game_versions().await;
 
-    assert_eq!(found.versions, ["26.1.2", "1.21.11"]);
+    assert_eq!(found.versions, ["26.3", "1.21.11"]);
     assert!(!found.is_complete);
 }
 
@@ -153,7 +153,7 @@ async fn a_network_that_hangs_gives_way_to_the_saved_list() {
 
     let found = service(root.path(), &server.uri()).game_versions().await;
 
-    assert_eq!(found.versions, ["26.3", "26.1.2", "1.14"]);
+    assert_eq!(found.versions, ["26.3", "26.3", "1.14"]);
     assert!(
         asked.elapsed() < Duration::from_secs(15),
         "{:?}",

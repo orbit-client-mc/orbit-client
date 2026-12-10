@@ -17,9 +17,11 @@ interface SidebarProps {
   readonly onNavigate: (page: PageId) => void;
   /** The account row, rendered at the foot of the sidebar. */
   readonly footer: ReactNode;
+  /** Shown just above the account row, when there is something to say. */
+  readonly notice?: ReactNode;
 }
 
-export function Sidebar({ page, onNavigate, footer }: SidebarProps) {
+export function Sidebar({ page, onNavigate, footer, notice }: SidebarProps) {
   return (
     <aside className="flex h-full flex-col border-r border-border px-3 pt-1.5 pb-4">
       <div className="flex items-center gap-3 px-3 pb-6">
@@ -45,7 +47,10 @@ export function Sidebar({ page, onNavigate, footer }: SidebarProps) {
         ))}
       </nav>
 
-      <div className="mt-auto border-t border-border pt-3">{footer}</div>
+      <div className="mt-auto">
+        {notice}
+        <div className="border-t border-border pt-3">{footer}</div>
+      </div>
     </aside>
   );
 }

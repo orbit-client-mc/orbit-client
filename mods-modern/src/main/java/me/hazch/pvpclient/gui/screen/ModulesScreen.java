@@ -127,7 +127,7 @@ public final class ModulesScreen extends Screen {
 	public boolean keyPressed(KeyEvent event) {
 		int key = event.key();
 		// Before anything else: Escape and the key that closes the screen are answers while choosing a key.
-		if (view.captureKey(key, event.scancode())) {
+		if (view.captureKey(key)) {
 			return true;
 		}
 		if (profiles != null) {
@@ -191,7 +191,7 @@ public final class ModulesScreen extends Screen {
 	}
 
 	void close() {
-		minecraft.setScreen(parent);
+		minecraft.gui.setScreen(parent);
 	}
 
 	private void setQuery(String value) {
@@ -314,9 +314,9 @@ public final class ModulesScreen extends Screen {
 	void editHud(String selectedKey) {
 		if (parent instanceof HudEditorScreen editor) {
 			editor.focus(selectedKey);
-			minecraft.setScreen(editor);
+			minecraft.gui.setScreen(editor);
 		} else {
-			minecraft.setScreen(new HudEditorScreen(this, selectedKey, closeKey));
+			minecraft.gui.setScreen(new HudEditorScreen(this, selectedKey, closeKey));
 		}
 	}
 }

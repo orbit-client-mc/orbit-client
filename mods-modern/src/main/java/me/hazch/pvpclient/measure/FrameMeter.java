@@ -53,7 +53,7 @@ public final class FrameMeter {
 			LOGGER.info("[medir] cancelada: se salió del mundo");
 			return;
 		}
-		boolean isCountable = minecraft.screen == null && minecraft.isWindowActive();
+		boolean isCountable = minecraft.gui.screen() == null && minecraft.isWindowActive();
 		if (session.frameEnd(System.nanoTime(), isCountable)) {
 			MeasureSession finished = session;
 			session = null;
@@ -75,6 +75,6 @@ public final class FrameMeter {
 
 	private static void say(Minecraft minecraft, String line) {
 		LOGGER.info("[medir] {}", line);
-		minecraft.gui.getChat().addClientSystemMessage(Component.literal(line));
+		minecraft.gui.hud.getChat().addClientSystemMessage(Component.literal(line));
 	}
 }

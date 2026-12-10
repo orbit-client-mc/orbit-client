@@ -32,7 +32,7 @@ final class Pointer {
 	}
 
 	static boolean isDown(Minecraft minecraft, int key) {
-		return InputConstants.isKeyDown(minecraft.getWindow(), key);
+		return InputConstants.isKeyDown(key);
 	}
 
 	static boolean isShiftDown(Minecraft minecraft) {

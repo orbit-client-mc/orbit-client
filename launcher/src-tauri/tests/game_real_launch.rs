@@ -31,20 +31,20 @@ use launcher_lib::game::sources::LocalLayout;
 use launcher_lib::game::supervisor::{EventSink, GameStatus};
 use launcher_lib::game::target::{LaunchTarget, PackId, PlayTarget};
 
-/// Downloads 26.1.2 from Mojang and starts it. `ORBIT_SMOKE_DIR` keeps the download between runs;
+/// Downloads 26.3 from Mojang and starts it. `ORBIT_SMOKE_DIR` keeps the download between runs;
 /// without it a throwaway folder is used.
 ///
 /// `cargo test --test game_real_launch starts_real_vanilla -- --ignored --nocapture`
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "downloads about 600 MB from Mojang, needs Java 25 and opens a game window"]
-async fn starts_real_vanilla_26_1_2() {
-    smoke(LaunchTarget::VANILLA_2612).await;
+async fn starts_real_vanilla_26_3() {
+    smoke(LaunchTarget::VANILLA_263).await;
 }
 
 #[tokio::test]
 #[ignore = "downloads about 600 MB from Mojang, Fabric and Modrinth, and opens a window"]
-async fn starts_real_orbit_26_1_2_with_its_base_mods() {
-    let lines = smoke(LaunchTarget::Orbit2612).await;
+async fn starts_real_orbit_26_3_with_its_base_mods() {
+    let lines = smoke(LaunchTarget::Orbit263).await;
     assert!(
         lines
             .iter()
@@ -81,7 +81,7 @@ async fn reads_the_real_list_of_versions() {
 
     println!("{} versions: {:?}", listed.versions.len(), listed.versions);
     assert!(listed.is_complete);
-    for wanted in ["1.14", "1.16.5", "1.18.2", "1.20.1", "1.21.11", "26.1.2"] {
+    for wanted in ["1.14", "1.16.5", "1.18.2", "1.20.1", "1.21.11", "26.3"] {
         assert!(listed.versions.iter().any(|v| v == wanted), "{wanted}");
     }
 }
@@ -366,7 +366,7 @@ fn make_pack_folder(data: &std::path::Path, pack: &PackId) {
 /// Asks the real Modrinth for Zoomify, which brings requirements of its own, and adds it to Orbit.
 async fn add_real_zoomify(service: &Arc<GameService>) -> Vec<String> {
     let page = service
-        .mods_search(LaunchTarget::Orbit2612, "zoomify", 0)
+        .mods_search(LaunchTarget::Orbit263, "zoomify", 0)
         .await
         .expect("the real search");
     let hit = page
@@ -379,11 +379,11 @@ async fn add_real_zoomify(service: &Arc<GameService>) -> Vec<String> {
         "its icon is on Modrinth's file server"
     );
     let added = service
-        .mods_install(LaunchTarget::Orbit2612, &hit.project_id)
+        .mods_install(LaunchTarget::Orbit263, &hit.project_id)
         .await
         .expect("the real install");
     println!("added {added:?}");
-    for listed in service.mods_list(LaunchTarget::Orbit2612).await.unwrap() {
+    for listed in service.mods_list(LaunchTarget::Orbit263).await.unwrap() {
         println!(
             "listed {} {:?} present={}",
             listed.file, listed.source, listed.present
@@ -493,7 +493,7 @@ async fn adds_a_real_mod_from_modrinth() {
 
     assert!(files.len() > 1, "its requirements came with it: {files:?}");
     for file in files {
-        let path = folder.path().join("instances/26.1.2-orbit/mods").join(file);
+        let path = folder.path().join("instances/26.3-orbit/mods").join(file);
         assert!(path.is_file(), "{path:?}");
     }
 }

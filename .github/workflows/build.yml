@@ -59,7 +59,7 @@ jobs:
       VERSION_ARG: -Pmod_version=${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
-      # The 1.8.9 client compiles with Java 21; Gradle and the 26.1.2 client need 25, the default here.
+      # The 1.8.9 client compiles with Java 21; Gradle and the 26.3 client need 25, the default here.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -77,7 +77,7 @@ jobs:
           python3 launcher/scripts/pin_1_8_9.py
           git diff --exit-code -- launcher/src-tauri/src/game/sources/pack-1.8.9.json \
             || { echo "::error::pack-1.8.9.json no coincide con el build: ejecuta launcher/scripts/pin_1_8_9.py"; exit 1; }
-      - name: Cliente 26.1.2
+      - name: Cliente 26.3
         if: ${{ !cancelled() }}
         working-directory: mods-modern
         run: ./gradlew build --continue $VERSION_ARG -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
