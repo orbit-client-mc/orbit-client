@@ -97,8 +97,13 @@ final class SettingsForm {
 		return code.isPresent();
 	}
 
+	/** The game's binding behind a key; {@link FeatureKey} holds it untyped so the shared code needs no game class. */
+	private static KeyBinding gameBinding(FeatureKey key) {
+		return (KeyBinding) key.binding().get();
+	}
+
 	private void bind(OptionalInt code) {
-		KeyBinding binding = capturing.binding().get();
+		KeyBinding binding = gameBinding(capturing);
 		capturing = null;
 		if (binding != null) {
 			code.ifPresent(value -> FeatureKeys.rebind(Minecraft.getInstance(), binding, value));
@@ -108,7 +113,7 @@ final class SettingsForm {
 	/** Every key back to its default. */
 	static void resetKeys(List<FeatureKey> keys) {
 		for (FeatureKey key : keys) {
-			KeyBinding binding = key.binding().get();
+			KeyBinding binding = gameBinding(key);
 			if (binding != null) {
 				FeatureKeys.rebind(Minecraft.getInstance(), binding, binding.getDefaultKeyCode());
 			}
@@ -235,7 +240,7 @@ final class SettingsForm {
 	private void paintKey(Ui ui, FeatureKey key, int x, int y, int width, int mouseX, int mouseY) {
 		int line = ui.px(ROW);
 		label(ui, key.displayLabel(), x, y, line);
-		KeyBinding binding = key.binding().get();
+		KeyBinding binding = gameBinding(key);
 		boolean waiting = key.equals(capturing);
 		String text = waiting ? GuiTexts.PRESS_A_KEY.get() : FeatureKeys.name(binding);
 		UiFont font = ui.font(Face.MONO, 12);
@@ -269,7 +274,7 @@ final class SettingsForm {
 		if (key.equals(capturing)) {
 			return key.required() ? GuiTexts.KEY_HINT_REQUIRED.get() : GuiTexts.KEY_HINT.get();
 		}
-		KeyBinding binding = key.binding().get();
+		KeyBinding binding = gameBinding(key);
 		if (binding == null) {
 			return "";
 		}

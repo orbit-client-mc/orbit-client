@@ -27,6 +27,9 @@ dependencies {
     implementation(libs.fastutil)
     include(libs.fastutil)
 
+    // Shared code (common/), a plain jar: Loom nests it with a generated fabric.mod.json.
+    include("me.hazch.pvpclient.common:core")
+
     featureModules.forEach { module ->
         implementation(project(module.path, "namedElements"))
         include(project(module.path))
@@ -87,4 +90,9 @@ loom {
 tasks.test {
     // CardTextFitTest measures the menu font with Java2D; no display needed.
     systemProperty("java.awt.headless", "true")
+}
+
+// An included build only runs what this one depends on: without this, `build` here would skip common's tests.
+tasks.check {
+    dependsOn(gradle.includedBuild("common").task(":core:check"))
 }

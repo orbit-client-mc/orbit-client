@@ -24,7 +24,8 @@ final class BuiltInModules {
 	/** The tests run in {@code mods-modern}; the texts live at the root of the repository. */
 	static final Path LANG_FOLDER = Path.of("..", "lang", "26.3");
 	static final Path UI_FOLDER = LANG_FOLDER.resolve("ui");
-	static final Path SOURCES = Path.of("src", "main", "java");
+	private static final Path SOURCES = Path.of("src", "main", "java");
+	private static final Path SHARED = Path.of("..", "common");
 	private static final Path MANIFEST = Path.of("src", "main", "resources", "fabric.mod.json");
 	/** Languages whose files must have every text; others may be partial and fall back to English. */
 	static final List<String> COMPLETE_LANGUAGES = List.of("es", "en");
@@ -40,6 +41,16 @@ final class BuiltInModules {
 		}
 		assertThat(modules).as("built-in modules").isNotEmpty();
 		return modules;
+	}
+
+	/** The Java sources this client ships: its own, then the shared code's in {@code common/}. */
+	static List<Path> sourceFolders() throws IOException {
+		List<Path> sources = new ArrayList<>();
+		sources.add(SOURCES);
+		try (Stream<Path> shared = Files.list(SHARED)) {
+			shared.map(project -> project.resolve(SOURCES)).filter(Files::isDirectory).sorted().forEach(sources::add);
+		}
+		return sources;
 	}
 
 	private static List<String> entrypoints() throws IOException {

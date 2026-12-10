@@ -21,6 +21,9 @@ dependencies {
     implementation("net.fabricmc:fabric-loader:$loaderVersion")
     // Solo para el comando /orbit. La misma versión que fija el paquete base del launcher.
     implementation("net.fabricmc.fabric-api:fabric-api:$fabricApiVersion")
+    // Config, idiomas, perfiles y el modelo de módulos, compartidos con 1.8.9 (common/core). Va dentro del jar.
+    implementation("me.hazch.pvpclient.common:core")
+    include("me.hazch.pvpclient.common:core")
 
     testImplementation(platform("org.junit:junit-bom:5.12.2"))
     testImplementation("org.junit.jupiter:junit-jupiter")

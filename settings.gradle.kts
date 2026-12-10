@@ -10,6 +10,9 @@ pluginManagement {
 
 rootProject.name = "PvPClient"
 
+// Code shared with the modern client (no Minecraft classes); resolves me.hazch.pvpclient.common:*.
+includeBuild("common")
+
 // Each module is its own mod (own fabric.mod.json + mixins) bundled into the root jar via jar-in-jar.
 // Adding a module = add its path here; the root build picks it up automatically.
 include(
