@@ -12,7 +12,8 @@
 		"client": ["me.hazch.pvpclient.OrbitClient"],
 		"pvpclient:module": [
 			"me.hazch.pvpclient.gui.GuiModule",
-			"me.hazch.pvpclient.performance.PerformanceModule"
+			"me.hazch.pvpclient.performance.PerformanceModule",
+			"me.hazch.pvpclient.visual.VisualModule"
 		]
 	},
 	"mixins": ["pvpclient.mixins.json"],

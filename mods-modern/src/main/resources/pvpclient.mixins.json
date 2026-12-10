@@ -10,7 +10,9 @@
 		"HudCostMixin",
 		"LivingEntityRendererMixin",
 		"SubmitNodeCollectionMixin",
-		"TextFeatureRendererMixin"
+		"TextFeatureRendererMixin",
+		"TooltipPlacementMixin",
+		"TooltipScrollMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
