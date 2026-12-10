@@ -20,7 +20,7 @@ import me.hazch.pvpclient.core.config.JsonFiles;
 import org.apache.logging.log4j.Logger;
 
 /**
- * The texts of one folder of the repository's {@code lang/26.1.2}: the copy built into the jar, and the current one on
+ * The texts of one folder of the repository's {@code lang/26.3}: the copy built into the jar, and the current one on
  * the {@code main} branch, so an edit merged on GitHub reaches released clients the next time they start. A download
  * is kept in {@code config/pvpclient-lang-26} for runs without network; the 1.8.9 client keeps its own in
  * {@code config/pvpclient-lang}.
@@ -49,9 +49,9 @@ public final class PublishedLang implements LangSource {
 	}
 
 	/** The https folder holding the folders, ending in {@code /}. */
-	static final String ADDRESS = "https://raw.githubusercontent.com/orbit-client-mc/orbit-client/main/lang/26.1.2/";
+	static final String ADDRESS = "https://raw.githubusercontent.com/orbit-client-mc/orbit-client/main/lang/26.3/";
 
-	/** Where the build puts {@code lang/26.1.2} inside the jar. */
+	/** Where the build puts {@code lang/26.3} inside the jar. */
 	static final String BUNDLED_FOLDER = "/pvpclient-lang/";
 
 	/** Not the 1.8.9 client's folder: both may share a config folder, and their texts differ. */
@@ -89,7 +89,7 @@ public final class PublishedLang implements LangSource {
 	}
 
 	/**
-	 * Only the copies in the jar, for development: there {@code lang/26.1.2} is edited locally, and the copies on
+	 * Only the copies in the jar, for development: there {@code lang/26.3} is edited locally, and the copies on
 	 * {@code main} (or ones saved from them) would hide the edits.
 	 */
 	public static List<LangSource> bundledOnly(Logger logger) {

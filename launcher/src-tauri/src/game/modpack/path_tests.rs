@@ -3,7 +3,7 @@ use super::*;
 #[test]
 fn accepts_the_kinds_of_names_real_packs_use() {
     for path in [
-        "mods/sodium-fabric-0.9.2+mc26.1.2.jar",
+        "mods/sodium-fabric-0.9.2+mc26.3.jar",
         "mods/[Fabric 1.21] Better Mod (v2).jar",
         "resourcepacks/§d§lGlowy Nether Portals.zip",
         "resourcepacks/Chat Reporting Helper.zip",

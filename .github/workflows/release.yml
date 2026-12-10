@@ -77,7 +77,7 @@ jobs:
             local file
             case "$1" in
               1.8.9) file=source/launcher/src-tauri/src/game/sources/pack-1.8.9.json ;;
-              26.1.2) file=source/launcher/src-tauri/src/game/fabric/pack-26.1.2.json ;;
+              26.3) file=source/launcher/src-tauri/src/game/fabric/pack-26.3.json ;;
               *) echo "::error::el launcher no fija archivos para Minecraft $1" >&2; return 1 ;;
             esac
             tr -d '\r' < "$file" | sha256sum | cut -d' ' -f1

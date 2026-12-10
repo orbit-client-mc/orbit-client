@@ -106,6 +106,38 @@ impl Redactor {
             text.replace(secret.as_str(), REDACTED)
         })
     }
+
+    /// [`Self::redact`] for a file that need not be UTF-8 (a JVM crash report is in the system's code
+    /// page). `None` when no secret is in it, so a clean file is never rewritten.
+    pub fn redact_bytes(&self, bytes: &[u8]) -> Option<Vec<u8>> {
+        let mut redacted: Option<Vec<u8>> = None;
+        for secret in &self.secrets {
+            let source = redacted.as_deref().unwrap_or(bytes);
+            if let Some(next) = replace_all(source, secret.as_bytes(), REDACTED.as_bytes()) {
+                redacted = Some(next);
+            }
+        }
+        redacted
+    }
+}
+
+/// `haystack` with every `needle` replaced, or `None` when there is none. `needle` is never empty:
+/// secrets shorter than [`MIN_SECRET_LEN`] are dropped when the redactor is built.
+fn replace_all(haystack: &[u8], needle: &[u8], with: &[u8]) -> Option<Vec<u8>> {
+    let mut out = Vec::with_capacity(haystack.len());
+    let mut found = false;
+    let mut at = 0;
+    while at < haystack.len() {
+        if haystack[at..].starts_with(needle) {
+            out.extend_from_slice(with);
+            at += needle.len();
+            found = true;
+        } else {
+            out.push(haystack[at]);
+            at += 1;
+        }
+    }
+    found.then_some(out)
 }
 
 #[cfg(test)]
@@ -202,6 +234,17 @@ mod tests {
         let redactor = Redactor::new(["0".to_owned(), "abc".to_owned()]);
 
         assert_eq!(redactor.redact("0 abc 0abc"), "0 abc 0abc");
+    }
+
+    #[test]
+    fn redacts_bytes_that_are_not_utf8_and_reports_none_when_clean() {
+        let redactor = Redactor::new(["supersecretvalue".to_owned()]);
+
+        assert_eq!(
+            redactor.redact_bytes(b"a\xffsupersecretvalue b supersecretvalue"),
+            Some(b"a\xff<redacted> b <redacted>".to_vec())
+        );
+        assert_eq!(redactor.redact_bytes(b"nothing\xff"), None);
     }
 
     #[test]

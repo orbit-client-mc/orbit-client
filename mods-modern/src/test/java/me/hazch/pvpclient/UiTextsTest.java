@@ -37,7 +37,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * Ties {@code lang/26.1.2/ui} to every other text of the client: setting labels, their units and choices, key labels,
+ * Ties {@code lang/26.3/ui} to every other text of the client: setting labels, their units and choices, key labels,
  * and the {@link LangText} constants of each {@code *Texts} catalog. The shipped languages have them all, no file
  * keeps texts that are gone, translations keep the {@code {0}} markers of the Spanish, and labels fit.
  *

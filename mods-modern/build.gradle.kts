@@ -3,7 +3,7 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
 plugins {
-    // Minecraft 26.1.2 llega sin ofuscar: este plugin no remapea y el jar que se distribuye es el de `jar`.
+    // Minecraft 26.x llega sin ofuscar: este plugin no remapea y el jar que se distribuye es el de `jar`.
     id("net.fabricmc.fabric-loom") version "1.19.6"
 }
 
@@ -39,6 +39,8 @@ java {
 }
 
 loom {
+    // Deja el DEBUG de authlib (la petición de join, con el access token) fuera de run/logs/debug.log.
+    log4jConfigs.from(file("../tools/dev-log4j.xml"))
     runs {
         named("client") {
             // Tope de memoria para este equipo y una marca para reconocer (y cerrar) solo este cliente de desarrollo.
@@ -60,9 +62,9 @@ tasks.processResources {
     )
     inputs.properties(properties)
     filesMatching("fabric.mod.json") { expand(properties) }
-    // Los textos viven en lang/26.1.2 del repositorio, donde se editan en GitHub; los clientes publicados también
+    // Los textos viven en lang/26.3 del repositorio, donde se editan en GitHub; los clientes publicados también
     // los descargan de ahí (ver PublishedLang). El jar lleva la copia de esta build.
-    from(file("../lang/26.1.2")) {
+    from(file("../lang/26.3")) {
         include("*.json", "ui/*.json")
         into("pvpclient-lang")
     }

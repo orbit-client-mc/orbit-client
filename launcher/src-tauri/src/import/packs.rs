@@ -114,7 +114,8 @@ pub fn copy_new(packs: &[Pack], target_dir: &Path, staging_dir: &Path) -> io::Re
     Ok(result)
 }
 
-fn copy_tree(source: &Path, target: &Path, depth: u32) -> io::Result<()> {
+/// Links are skipped, not followed.
+pub(crate) fn copy_tree(source: &Path, target: &Path, depth: u32) -> io::Result<()> {
     let metadata = fs::symlink_metadata(source)?;
     if metadata.is_file() {
         return fs::copy(source, target).map(drop);
@@ -123,7 +124,7 @@ fn copy_tree(source: &Path, target: &Path, depth: u32) -> io::Result<()> {
         return Ok(());
     }
     if depth >= MAX_DEPTH {
-        return Err(io::Error::other("the pack's folders are nested too deeply"));
+        return Err(io::Error::other("the folders are nested too deeply"));
     }
     fs::create_dir(target)?;
     for entry in fs::read_dir(source)? {
@@ -133,7 +134,7 @@ fn copy_tree(source: &Path, target: &Path, depth: u32) -> io::Result<()> {
     Ok(())
 }
 
-fn remove(path: &Path) -> io::Result<()> {
+pub(crate) fn remove(path: &Path) -> io::Result<()> {
     match fs::symlink_metadata(path) {
         Ok(metadata) if metadata.is_dir() => fs::remove_dir_all(path),
         Ok(_) => fs::remove_file(path),

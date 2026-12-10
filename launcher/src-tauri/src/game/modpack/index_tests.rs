@@ -22,12 +22,12 @@ fn index(files: Vec<Value>) -> Value {
     json!({
         "formatVersion": 1, "game": "minecraft", "versionId": "1.0", "name": "A Pack",
         "files": files,
-        "dependencies": {"minecraft": "26.1.2", "fabric-loader": "0.19.2"},
+        "dependencies": {"minecraft": "26.3", "fabric-loader": "0.19.2"},
     })
 }
 
 fn read(value: &Value) -> Result<PackIndex, IndexError> {
-    parse(value.to_string().as_bytes(), "26.1.2", CDN)
+    parse(value.to_string().as_bytes(), "26.3", CDN)
 }
 
 fn with(mut value: Value, pointer: &str, replacement: Value) -> Value {
@@ -66,20 +66,16 @@ fn refuses_anything_but_a_fabric_pack_for_the_chosen_version() {
             json!("0.19.2/../x"),
         ),
         with(good.clone(), "/dependencies/fabric-loader", json!("")),
+        with(good.clone(), "/dependencies", json!({"minecraft": "26.3"})),
         with(
             good.clone(),
             "/dependencies",
-            json!({"minecraft": "26.1.2"}),
+            json!({"minecraft": "26.3", "quilt-loader": "1.0"}),
         ),
         with(
             good.clone(),
             "/dependencies",
-            json!({"minecraft": "26.1.2", "quilt-loader": "1.0"}),
-        ),
-        with(
-            good.clone(),
-            "/dependencies",
-            json!({"minecraft": "26.1.2", "fabric-loader": "0.19.2", "forge": "1"}),
+            json!({"minecraft": "26.3", "fabric-loader": "0.19.2", "forge": "1"}),
         ),
     ] {
         assert!(
@@ -88,7 +84,7 @@ fn refuses_anything_but_a_fabric_pack_for_the_chosen_version() {
         );
     }
     assert!(matches!(
-        parse(b"not json", "26.1.2", CDN),
+        parse(b"not json", "26.3", CDN),
         Err(IndexError::Invalid(_))
     ));
 }

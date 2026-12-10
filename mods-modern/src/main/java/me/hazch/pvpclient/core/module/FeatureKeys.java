@@ -11,10 +11,9 @@ import me.hazch.pvpclient.core.lang.LangText;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.input.KeyEvent;
 
 /**
- * Keys as the game stores them (a keyboard key, a scancode or a mouse button): reading a new one, naming it and
+ * Keys as the game stores them (a keyboard key or a mouse button): reading a new one, naming it and
  * applying it. Two bindings on the same key may get in each other's way, so {@link #sharing} finds them to warn
  * about it.
  */
@@ -39,16 +38,16 @@ public final class FeatureKeys {
 
 	/**
 	 * What a key press means while choosing a key: the new key, {@link InputConstants#UNKNOWN} to leave the binding
-	 * without one (Delete or Backspace), or empty to keep what it had (Escape, or removing a required key).
+	 * without one (Delete or Backspace), or empty to keep what it had (Escape, a key without a code, or removing a required key).
 	 */
-	public static Optional<InputConstants.Key> captured(int key, int scancode, boolean required) {
-		if (key == InputConstants.KEY_ESCAPE) {
+	public static Optional<InputConstants.Key> captured(int key, boolean required) {
+		if (key == InputConstants.KEY_ESCAPE || key <= 0) {
 			return Optional.empty();
 		}
 		if (key == InputConstants.KEY_DELETE || key == InputConstants.KEY_BACKSPACE) {
 			return required ? Optional.empty() : Optional.of(InputConstants.UNKNOWN);
 		}
-		return Optional.of(InputConstants.getKey(new KeyEvent(key, scancode, 0)));
+		return Optional.of(keyboard(key));
 	}
 
 	/** The same for a mouse button: the left one cancels, so that clicking elsewhere never binds it. */
@@ -60,7 +59,7 @@ public final class FeatureKeys {
 	static Optional<String> fixedName(InputConstants.Key key) {
 		LangText name = NAMES.get(key);
 		if (name == null && key.getType() == InputConstants.Type.MOUSE) {
-			return Optional.of(CoreTexts.KEY_MOUSE_BUTTON.format(key.getValue() + 1));
+			return Optional.of(CoreTexts.KEY_MOUSE_BUTTON.format(key.getValue()));
 		}
 		return name == null ? Optional.empty() : Optional.of(name.get());
 	}
@@ -95,7 +94,7 @@ public final class FeatureKeys {
 	}
 
 	private static InputConstants.Key keyboard(int code) {
-		return InputConstants.Type.KEYSYM.getOrCreate(code);
+		return InputConstants.Type.KEYBOARD.getOrCreate(code);
 	}
 
 	private static InputConstants.Key mouse(int button) {

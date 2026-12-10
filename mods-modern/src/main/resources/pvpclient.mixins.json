@@ -9,7 +9,8 @@
 		"FrameEndMixin",
 		"HudCostMixin",
 		"LivingEntityRendererMixin",
-		"NameTagFeatureRendererMixin"
+		"SubmitNodeCollectionMixin",
+		"TextFeatureRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

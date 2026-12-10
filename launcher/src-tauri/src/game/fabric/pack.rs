@@ -2,7 +2,7 @@
 //! address, size and hash. Nothing is looked up when playing, and nothing updates by itself; the
 //! one exception is Orbit's own jar, which follows the repository's releases (see `game::release`).
 //!
-//! `pack-26.1.2.json` comes from Fabric's profile JSON and Modrinth's version records. The loader
+//! `pack-26.3.json` comes from Fabric's profile JSON and Modrinth's version records. The loader
 //! jar has no published size or hash in the profile; its SHA-1 was checked against Maven's `.sha1`.
 
 use std::path::Path;
@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::game::mojang::fetch::{Checksum, Download};
 use crate::game::mojang::install::{InstallError, safe_relative};
 
-pub(crate) const PACK_26_1_2: &str = include_str!("pack-26.1.2.json");
+pub(crate) const PACK_26_3: &str = include_str!("pack-26.3.json");
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -49,8 +49,8 @@ pub struct PackMod {
 }
 
 impl FabricPack {
-    pub fn for_26_1_2() -> Self {
-        serde_json::from_str(PACK_26_1_2).expect("the embedded pack is valid, a test parses it")
+    pub fn for_26_3() -> Self {
+        serde_json::from_str(PACK_26_3).expect("the embedded pack is valid, a test parses it")
     }
 }
 
@@ -85,11 +85,11 @@ mod tests {
 
     #[test]
     fn every_pinned_file_has_a_safe_place_a_hash_and_an_allowed_origin() {
-        let pack = FabricPack::for_26_1_2();
+        let pack = FabricPack::for_26_3();
         let origins = Endpoints::mojang().origins;
         let allowed = |url: &str| origins.iter().any(|o| url.starts_with(&format!("{o}/")));
 
-        assert_eq!(pack.minecraft, "26.1.2");
+        assert_eq!(pack.minecraft, "26.3");
         assert!(!pack.libraries.is_empty() && !pack.mods.is_empty());
         for library in &pack.libraries {
             assert!(safe_relative(&library.path).is_ok(), "{}", library.path);
@@ -106,7 +106,7 @@ mod tests {
 
     #[test]
     fn iris_comes_with_the_sodium_version_it_asks_for() {
-        let pack = FabricPack::for_26_1_2();
+        let pack = FabricPack::for_26_3();
         let version_of = |project: &str| {
             pack.mods
                 .iter()
@@ -115,6 +115,6 @@ mod tests {
         };
 
         assert!(version_of("YL57xq9U").is_some(), "Iris is in the pack");
-        assert_eq!(version_of("AANobbMI"), Some("tZQ3jqnf"));
+        assert_eq!(version_of("AANobbMI"), Some("tFcTKXDx"));
     }
 }

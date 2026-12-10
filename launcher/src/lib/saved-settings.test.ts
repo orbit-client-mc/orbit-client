@@ -5,7 +5,7 @@ import { NOTHING_SAVED, startingJvm, startingTarget } from "./saved-settings";
 describe("startingTarget", () => {
   it("is the 1.8.9 client until something else was picked", () => {
     expect(startingTarget(NOTHING_SAVED)).toBe("1.8.9-orbit");
-    expect(startingTarget({ target: "26.1.2-vanilla" })).toBe("26.1.2-vanilla");
+    expect(startingTarget({ target: "26.3-vanilla" })).toBe("26.3-vanilla");
     expect(startingTarget({ target: "pack:1KVo5zza" })).toBe("pack:1KVo5zza");
   });
 });

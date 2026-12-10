@@ -4,6 +4,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use super::{Changing, FolderBusy, GameService};
+use crate::game::carry_over::carry_over;
 use crate::game::fabric::manage::{Added, InstalledMod, ModFolder, ModsOpError, Removed};
 use crate::game::fabric::mods::Identity;
 use crate::game::modpack::INSTANCE_MODE;
@@ -148,7 +149,7 @@ impl GameService {
     /// The right to change the target's mods, held until it is dropped. Never waits: another copy
     /// of the launcher installing or starting a game is `Busy`, and so is editing the mods of an
     /// instance a game is using.
-    fn claim(&self, target: &Target, change: Change) -> Result<InstallLock, ModsOpError> {
+    async fn claim(&self, target: &Target, change: Change) -> Result<InstallLock, ModsOpError> {
         let vanilla = self.vanilla.as_ref().ok_or(ModsOpError::NoModsForTarget)?;
         let lock = vanilla.installer.try_lock()?.ok_or(ModsOpError::Busy)?;
         // After the lock: a launch keeps it until its game has had time to open the log.
@@ -160,6 +161,15 @@ impl GameService {
             self.pack_record(pack)
                 .map_err(|_| ModsOpError::NoModsForTarget)?;
         }
+        // Under the lock and before the change writes anything in the folder.
+        // The copy can be long: worlds come with it.
+        let (data_dir, id) = (vanilla.data_dir.clone(), target.id.clone());
+        tokio::task::spawn_blocking(move || carry_over(&data_dir, &id))
+            .await
+            .map_err(failed)?
+            .map_err(|error| ModsOpError::Storage {
+                message: error.to_string(),
+            })?;
         Ok(lock)
     }
 
@@ -219,7 +229,7 @@ impl GameService {
         let _changing = self
             .begin_change_unless(forbids_mod_changes)
             .map_err(|_| ModsOpError::Busy)?;
-        let _lock = self.claim(&target, Change::Adds)?;
+        let _lock = self.claim(&target, Change::Adds).await?;
         let resolution = target
             .folder
             .resolve(&self.modrinth, &target.minecraft, project, version)
@@ -240,7 +250,7 @@ impl GameService {
         let _changing = self
             .begin_change_unless(forbids_mod_changes)
             .map_err(|_| ModsOpError::Busy)?;
-        let _lock = self.claim(&target, Change::Edits)?;
+        let _lock = self.claim(&target, Change::Edits).await?;
         let file = file.to_owned();
         tokio::task::spawn_blocking(move || {
             target.folder.set_enabled(target.identity(), &file, enabled)
@@ -258,7 +268,7 @@ impl GameService {
         let _changing = self
             .begin_change_unless(forbids_mod_changes)
             .map_err(|_| ModsOpError::Busy)?;
-        let _lock = self.claim(&target, Change::Edits)?;
+        let _lock = self.claim(&target, Change::Edits).await?;
         let file = file.to_owned();
         tokio::task::spawn_blocking(move || target.folder.remove(target.identity(), &file))
             .await
@@ -288,7 +298,7 @@ mod tests {
             service.with_vanilla(data.path().to_owned(), Endpoints::mojang())
         });
         let _reservation = service.supervisor.begin().unwrap();
-        let target = LaunchTarget::FABRIC_2612;
+        let target = LaunchTarget::FABRIC_263;
 
         let install = service.mods_install(target, "AAA").await.map(|_| ());
         let toggle = service.mods_set_enabled(target, "a.jar", false).await;

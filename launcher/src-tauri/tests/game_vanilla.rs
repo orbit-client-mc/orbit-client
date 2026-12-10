@@ -26,7 +26,7 @@ use serde_json::json;
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
-const TARGET: LaunchTarget = LaunchTarget::VANILLA_2612;
+const TARGET: LaunchTarget = LaunchTarget::VANILLA_263;
 const LOADER: &[u8] = b"the loader";
 const BASE_MOD: &[u8] = b"a base mod";
 /// Where the local server publishes the newest release's manifest.
@@ -84,17 +84,17 @@ impl World {
             manifest_url: format!("{}{RELEASED}", self.server.uri()),
             download_prefix: format!("{}/releases/download/", self.server.uri()),
             origins: vec![self.server.uri()],
-            packs: vec![("26.1.2".to_owned(), TEST_PACK.to_owned())],
+            packs: vec![("26.3".to_owned(), TEST_PACK.to_owned())],
         });
         Arc::new(service)
     }
 
-    /// A release manifest listing Orbit's 26.1.2 jar at `url`.
+    /// A release manifest listing Orbit's 26.3 jar at `url`.
     fn release_manifest(version: &str, jar: &[u8], url: &str) -> Vec<u8> {
         serde_json::to_vec(&json!({
             "schema": 1, "version": version, "commit": "abc",
             "files": [{
-                "kind": "client", "minecraft": "26.1.2", "name": "orbit-client-mc26.1.2.jar",
+                "kind": "client", "minecraft": "26.3", "name": "orbit-client-mc26.3.jar",
                 "url": url, "size": jar.len(), "sha256": "x", "sha512": sha512_hex(jar),
                 "pack": TEST_PACK,
             }],
@@ -105,7 +105,7 @@ impl World {
     /// Publishes a release with `jar`; with `times`, its manifest is only served that many times
     /// and wins over the ones published after it until then.
     async fn publish(&self, version: &str, jar: &[u8], times: Option<u64>) {
-        let at = format!("/releases/download/v{version}/orbit-client-mc26.1.2.jar");
+        let at = format!("/releases/download/v{version}/orbit-client-mc26.3.jar");
         serve(&self.server, &at, jar.to_vec()).await;
         let url = format!("{}{at}", self.server.uri());
         let manifest = Mock::given(method("GET")).and(path(RELEASED)).respond_with(
@@ -122,7 +122,7 @@ impl World {
     /// The file names in the Orbit mode's mods folder, sorted.
     fn orbit_mods(&self) -> Vec<String> {
         let mut names: Vec<String> =
-            std::fs::read_dir(self.data().join("instances/26.1.2-orbit/mods"))
+            std::fs::read_dir(self.data().join("instances/26.3-orbit/mods"))
                 .unwrap()
                 .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
                 .collect();
@@ -131,7 +131,7 @@ impl World {
     }
 
     fn orbit_mod(&self, name: &str) -> Vec<u8> {
-        std::fs::read(self.data().join("instances/26.1.2-orbit/mods").join(name)).unwrap()
+        std::fs::read(self.data().join("instances/26.3-orbit/mods").join(name)).unwrap()
     }
 }
 
@@ -139,7 +139,7 @@ impl World {
     fn pack(&self) -> FabricPack {
         let url = |at: &str| format!("{}{at}", self.server.uri());
         FabricPack {
-            minecraft: "26.1.2".to_owned(),
+            minecraft: "26.3".to_owned(),
             loader: "0.20.1".to_owned(),
             main_class: "net.fabricmc.loader.impl.launch.knot.KnotClient".to_owned(),
             jvm_args: vec!["-DFabricMcEmu= net.minecraft.client.main.Main ".to_owned()],
@@ -170,7 +170,7 @@ async fn serve(server: &MockServer, at: &str, body: Vec<u8>) {
         .await;
 }
 
-/// A version besides 26.1.2: what it asks of Java, and its libraries.
+/// A version besides 26.3: what it asks of Java, and its libraries.
 fn version_json(
     server: &MockServer,
     id: &str,
@@ -253,7 +253,7 @@ async fn world() -> World {
     let index = br#"{"objects":{}}"#.to_vec();
     let client = b"client".to_vec();
     let version = serde_json::to_vec(&json!({
-        "id": "26.1.2", "type": "release", "mainClass": "net.minecraft.client.main.Main",
+        "id": "26.3", "type": "release", "mainClass": "net.minecraft.client.main.Main",
         "javaVersion": {"majorVersion": 25},
         "assetIndex": {"id": "30", "sha1": sha1_hex(&index), "size": index.len(), "url": url("/index.json")},
         "downloads": {"client": {"sha1": sha1_hex(&client), "size": client.len(), "url": url("/client.jar")}},
@@ -266,7 +266,7 @@ async fn world() -> World {
     }))
     .unwrap();
     let mut listed =
-        vec![json!({"id": "26.1.2", "url": url("/version.json"), "sha1": sha1_hex(&version)})];
+        vec![json!({"id": "26.3", "url": url("/version.json"), "sha1": sha1_hex(&version)})];
     let natives = libraries_with_natives(&server).await;
     for (id, java, libraries) in [
         ("1.16.5", 8, natives),
@@ -311,7 +311,7 @@ async fn session() -> Result<MinecraftSession, AuthError> {
 }
 
 const PACK_LOADER: &[u8] = b"the pack's loader";
-const PROFILE_PATH: &str = "/v2/versions/loader/26.1.2/0.19.2/profile/json";
+const PROFILE_PATH: &str = "/v2/versions/loader/26.3/0.19.2/profile/json";
 
 impl World {
     /// A modpack's folder as an install leaves it.
@@ -340,7 +340,7 @@ impl World {
 
     /// Fabric's profile for the pack's loader, whose jar it gives no size for.
     async fn publish_loader(&self) {
-        self.publish_profile("26.1.2", "0.19.2").await;
+        self.publish_profile("26.3", "0.19.2").await;
     }
 
     async fn publish_profile(&self, minecraft: &str, loader: &str) {
@@ -375,7 +375,7 @@ impl World {
 async fn a_modpack_starts_with_its_own_loader_in_its_own_folder() {
     let world = world().await;
     world.publish_loader().await;
-    let pack = world.install_pack("26.1.2");
+    let pack = world.install_pack("26.3");
     let recorder = Recorder::new();
     let service = world.service(&recorder, "25.0.1");
     let readiness = service.readiness_for(pack.clone()).await;
@@ -414,7 +414,7 @@ async fn a_modpack_starts_with_its_own_loader_in_its_own_folder() {
 async fn a_saved_loader_is_not_asked_for_again() {
     let world = world().await;
     world.publish_loader().await;
-    let pack = world.install_pack("26.1.2");
+    let pack = world.install_pack("26.3");
 
     for _ in 0..2 {
         let recorder = Recorder::new();
@@ -484,7 +484,7 @@ async fn a_version_that_is_not_downloaded_yet_is_not_a_problem() {
     assert_eq!(readiness.problems, []);
     assert_eq!(readiness.installed, Some(false));
     assert_eq!(readiness.jar, None);
-    assert!(readiness.instance_dir.ends_with("26.1.2-vanilla"));
+    assert!(readiness.instance_dir.ends_with("26.3-vanilla"));
 }
 
 #[tokio::test]
@@ -505,14 +505,14 @@ async fn installs_then_launches_in_its_own_folder_without_leaking_the_token() {
         .find(|line| line.text.contains("(fake) args:"))
         .expect("the fake echoed its arguments");
     assert!(args.text.contains("--username EnzoL_"), "{}", args.text);
-    assert!(args.text.contains("26.1.2-vanilla"), "{}", args.text);
+    assert!(args.text.contains("26.3-vanilla"), "{}", args.text);
     assert!(args.text.contains("-XX:+UseZGC"));
     // Java 25 no longer has the switch.
     assert!(!args.text.contains("ZGenerational"), "{}", args.text);
     assert!(!lines.iter().any(|line| line.text.contains(TOKEN)));
     assert_eq!(service.readiness_for(TARGET).await.installed, Some(true));
     // Vanilla gets no mods, and the 1.8.9 folder is not touched.
-    assert!(!world.data().join("instances/26.1.2-vanilla/mods").exists());
+    assert!(!world.data().join("instances/26.3-vanilla/mods").exists());
     assert!(!world.data().join("instances/default").exists());
 }
 
@@ -537,7 +537,7 @@ async fn orbit_starts_fabric_with_the_base_mods_in_its_own_folder() {
     let recorder = Recorder::new();
     let service = world.service(&recorder, "25.0.1");
 
-    let args = run(&service, &recorder, LaunchTarget::Orbit2612).await;
+    let args = run(&service, &recorder, LaunchTarget::Orbit263).await;
 
     let main = args
         .find("net.fabricmc.loader.impl.launch.knot.KnotClient")
@@ -548,14 +548,33 @@ async fn orbit_starts_fabric_with_the_base_mods_in_its_own_folder() {
         "{args}"
     );
     assert!(args.contains("fabric-loader-0.20.1.jar"), "{args}");
-    let folder = world.data().join("instances/26.1.2-orbit");
+    let folder = world.data().join("instances/26.3-orbit");
     assert_eq!(
         std::fs::read(folder.join("mods/base-1.jar")).unwrap(),
         BASE_MOD
     );
     assert!(folder.join("instance.json").is_file());
-    let readiness = service.readiness_for(LaunchTarget::Orbit2612).await;
+    let readiness = service.readiness_for(LaunchTarget::Orbit263).await;
     assert_eq!(readiness.installed, Some(true));
+}
+
+#[tokio::test]
+async fn orbit_first_launch_brings_over_the_settings_of_the_previous_version() {
+    let world = world().await;
+    let previous = world.data().join("instances/26.1.2-orbit");
+    std::fs::create_dir_all(previous.join("mods")).unwrap();
+    std::fs::write(previous.join("options.txt"), "fov:1.0").unwrap();
+    std::fs::write(previous.join("mods/old.jar"), "old").unwrap();
+    let recorder = Recorder::new();
+    let service = world.service(&recorder, "25.0.1");
+
+    run(&service, &recorder, LaunchTarget::Orbit263).await;
+
+    let folder = world.data().join("instances/26.3-orbit");
+    let options = std::fs::read_to_string(folder.join("options.txt"));
+    assert_eq!(options.unwrap(), "fov:1.0");
+    assert!(folder.join("mods/base-1.jar").is_file());
+    assert!(!folder.join("mods/old.jar").exists());
 }
 
 #[tokio::test]
@@ -565,14 +584,14 @@ async fn orbit_plays_the_jar_of_the_newest_release() {
     let recorder = Recorder::new();
     let service = world.service(&recorder, "25.0.1");
 
-    run(&service, &recorder, LaunchTarget::Orbit2612).await;
+    run(&service, &recorder, LaunchTarget::Orbit263).await;
 
     assert_eq!(
         world.orbit_mods(),
-        ["base-1.jar", "orbit-client-0.2.0+mc26.1.2.jar"]
+        ["base-1.jar", "orbit-client-0.2.0+mc26.3.jar"]
     );
-    assert_eq!(world.orbit_mod("orbit-client-0.2.0+mc26.1.2.jar"), ORBIT_A);
-    let readiness = service.readiness_for(LaunchTarget::Orbit2612).await;
+    assert_eq!(world.orbit_mod("orbit-client-0.2.0+mc26.3.jar"), ORBIT_A);
+    let readiness = service.readiness_for(LaunchTarget::Orbit263).await;
     assert_eq!(readiness.installed, Some(true));
 }
 
@@ -585,7 +604,7 @@ async fn a_newer_release_replaces_the_jar_on_the_next_launch() {
     run(
         &world.service(&first, "25.0.1"),
         &first,
-        LaunchTarget::Orbit2612,
+        LaunchTarget::Orbit263,
     )
     .await;
 
@@ -593,15 +612,15 @@ async fn a_newer_release_replaces_the_jar_on_the_next_launch() {
     run(
         &world.service(&second, "25.0.1"),
         &second,
-        LaunchTarget::Orbit2612,
+        LaunchTarget::Orbit263,
     )
     .await;
 
     assert_eq!(
         world.orbit_mods(),
-        ["base-1.jar", "orbit-client-0.3.0+mc26.1.2.jar"]
+        ["base-1.jar", "orbit-client-0.3.0+mc26.3.jar"]
     );
-    assert_eq!(world.orbit_mod("orbit-client-0.3.0+mc26.1.2.jar"), ORBIT_B);
+    assert_eq!(world.orbit_mod("orbit-client-0.3.0+mc26.3.jar"), ORBIT_B);
 }
 
 #[tokio::test]
@@ -617,17 +636,17 @@ async fn without_the_newest_release_the_kept_jar_is_played_and_the_log_says_why(
     run(
         &world.service(&first, "25.0.1"),
         &first,
-        LaunchTarget::Orbit2612,
+        LaunchTarget::Orbit263,
     )
     .await;
 
     let second = Recorder::new();
     let service = world.service(&second, "25.0.1");
-    run(&service, &second, LaunchTarget::Orbit2612).await;
+    run(&service, &second, LaunchTarget::Orbit263).await;
 
     assert_eq!(
         world.orbit_mods(),
-        ["base-1.jar", "orbit-client-0.2.0+mc26.1.2.jar"]
+        ["base-1.jar", "orbit-client-0.2.0+mc26.3.jar"]
     );
     let logs = service.logs();
     assert!(
@@ -645,7 +664,7 @@ async fn a_release_whose_jar_never_arrived_does_not_replace_the_one_kept() {
     world.publish("0.2.0", ORBIT_A, Some(1)).await;
     // 0.3.0's manifest is out, its jar is not.
     let missing = format!(
-        "{}/releases/download/v0.3.0/orbit-client-mc26.1.2.jar",
+        "{}/releases/download/v0.3.0/orbit-client-mc26.3.jar",
         world.server.uri()
     );
     Mock::given(method("GET"))
@@ -667,23 +686,23 @@ async fn a_release_whose_jar_never_arrived_does_not_replace_the_one_kept() {
     run(
         &world.service(&first, "25.0.1"),
         &first,
-        LaunchTarget::Orbit2612,
+        LaunchTarget::Orbit263,
     )
     .await;
     let second = Recorder::new();
     let failed = world
         .service(&second, "25.0.1")
-        .launch_target(LaunchTarget::Orbit2612, settings(), session)
+        .launch_target(LaunchTarget::Orbit263, settings(), session)
         .await;
     assert!(failed.is_err(), "the jar could not be downloaded");
 
     let third = Recorder::new();
     let service = world.service(&third, "25.0.1");
-    run(&service, &third, LaunchTarget::Orbit2612).await;
+    run(&service, &third, LaunchTarget::Orbit263).await;
 
     assert_eq!(
         world.orbit_mods(),
-        ["base-1.jar", "orbit-client-0.2.0+mc26.1.2.jar"]
+        ["base-1.jar", "orbit-client-0.2.0+mc26.3.jar"]
     );
     let logs = service.logs();
     assert!(
@@ -707,7 +726,7 @@ async fn a_release_listing_a_file_elsewhere_downloads_nothing_from_there() {
     let recorder = Recorder::new();
     let service = world.service(&recorder, "25.0.1");
 
-    run(&service, &recorder, LaunchTarget::Orbit2612).await;
+    run(&service, &recorder, LaunchTarget::Orbit263).await;
 
     assert_eq!(world.orbit_mods(), ["base-1.jar"]);
     assert!(elsewhere.received_requests().await.unwrap().is_empty());
@@ -724,11 +743,11 @@ async fn plain_fabric_adds_no_mods_and_keeps_the_players() {
     let world = world().await;
     let recorder = Recorder::new();
     let service = world.service(&recorder, "25.0.1");
-    let mods = world.data().join("instances/26.1.2-fabric/mods");
+    let mods = world.data().join("instances/26.3-fabric/mods");
     std::fs::create_dir_all(&mods).unwrap();
     std::fs::write(mods.join("mine.jar"), b"mine").unwrap();
 
-    let args = run(&service, &recorder, LaunchTarget::FABRIC_2612).await;
+    let args = run(&service, &recorder, LaunchTarget::FABRIC_263).await;
 
     assert!(args.contains("KnotClient"), "{args}");
     let names: Vec<_> = std::fs::read_dir(mods)
@@ -746,7 +765,7 @@ async fn a_fabric_mode_is_not_installed_just_because_vanilla_is() {
 
     run(&service, &recorder, TARGET).await;
 
-    for target in [LaunchTarget::Orbit2612, LaunchTarget::FABRIC_2612] {
+    for target in [LaunchTarget::Orbit263, LaunchTarget::FABRIC_263] {
         assert_eq!(service.readiness_for(target).await.installed, Some(false));
     }
 }

@@ -26,8 +26,8 @@ describe("summarizeReadiness", () => {
   it("describes a downloaded version by what is on disk, not by a local build", () => {
     const vanilla: Readiness = {
       ...ready,
-      target: "26.1.2-vanilla",
-      minecraft: "26.1.2",
+      target: "26.3-vanilla",
+      minecraft: "26.3",
       javaMajor: 25,
       installed: false,
       jar: null,
@@ -36,7 +36,7 @@ describe("summarizeReadiness", () => {
     const missing = summarizeReadiness(vanilla, null, NOW_SECONDS);
     const present = summarizeReadiness({ ...vanilla, installed: true }, null, NOW_SECONDS);
 
-    expect(missing).toMatchObject({ clientTerm: "Versión", client: "Minecraft 26.1.2", builtAgo: "Sin descargar", tone: "ok", label: "Listo para instalar" });
+    expect(missing).toMatchObject({ clientTerm: "Versión", client: "Minecraft 26.3", builtAgo: "Sin descargar", tone: "ok", label: "Listo para instalar" });
     expect(present).toMatchObject({ builtAgo: "Descargados", label: "Listo para jugar" });
   });
 

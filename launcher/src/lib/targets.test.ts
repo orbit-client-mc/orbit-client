@@ -16,7 +16,7 @@ import {
   versionsOfMode,
 } from "./targets";
 
-const OFFERED = ["26.3", "26.1.2", "1.21.11", "1.20.1", "1.16.5"];
+const OFFERED = ["26.3", "26.3", "1.21.11", "1.20.1", "1.16.5"];
 
 const PACK: PackSummary = {
   id: "1KVo5zza",
@@ -29,20 +29,20 @@ const PACK: PackSummary = {
 
 describe("targets", () => {
   it("round-trips a target through its version and mode", () => {
-    const choice = fixedChoice("26.1.2-vanilla");
+    const choice = fixedChoice("26.3-vanilla");
 
-    expect(targetOf(choice.version, choice.mode)).toBe("26.1.2-vanilla");
+    expect(targetOf(choice.version, choice.mode)).toBe("26.3-vanilla");
   });
 
   it("has nothing for a combination that does not work", () => {
     expect(targetOf("1.8.9", "fabric")).toBeNull();
     expect(targetOf("1.20.1", "orbit")).toBeNull();
     expect(targetOf("1.13.2", "vanilla")).toBeNull();
-    expect(targetOf("26.1.2", "modpack")).toBeNull();
+    expect(targetOf("26.3", "modpack")).toBeNull();
   });
 
   it("offers Orbit its two versions, and Vanilla and Fabric every one the launcher lists", () => {
-    expect(versionsOfMode("orbit", OFFERED)).toEqual(["26.1.2", "1.8.9"]);
+    expect(versionsOfMode("orbit", OFFERED)).toEqual(["26.3", "1.8.9"]);
     expect(versionsOfMode("vanilla", OFFERED)).toEqual(OFFERED);
     expect(versionsOfMode("fabric", OFFERED)).toEqual(OFFERED);
   });
@@ -80,11 +80,11 @@ describe("targets", () => {
     ]);
   });
 
-  it("says what Orbit brings on 26.1.2, and where plain Fabric takes mods from", () => {
-    expect(targetNote("26.1.2-orbit", null)).toContain("Todavía no incluye nuestro mod");
-    expect(targetNote("26.1.2-fabric", "C:\\i\\26.1.2-fabric")).toContain("C:\\i\\26.1.2-fabric\\mods");
-    expect(targetNote("26.1.2-fabric", null)).toContain("carpeta mods");
-    expect(targetNote("26.1.2-vanilla", null)).toBeNull();
+  it("says what Orbit brings on 26.3, and where plain Fabric takes mods from", () => {
+    expect(targetNote("26.3-orbit", null)).toContain("Todavía no incluye nuestro mod");
+    expect(targetNote("26.3-fabric", "C:\\i\\26.3-fabric")).toContain("C:\\i\\26.3-fabric\\mods");
+    expect(targetNote("26.3-fabric", null)).toContain("carpeta mods");
+    expect(targetNote("26.3-vanilla", null)).toBeNull();
     expect(targetNote("1.8.9-orbit", null)).toBeNull();
   });
 
@@ -102,8 +102,8 @@ describe("targets", () => {
   });
 
   it("manages mods only where Fabric is on top", () => {
-    expect(["26.1.2-orbit", "26.1.2-fabric"].every((t) => takesMods(t as never))).toBe(true);
-    expect(takesMods("26.1.2-vanilla")).toBe(false);
+    expect(["26.3-orbit", "26.3-fabric"].every((t) => takesMods(t as never))).toBe(true);
+    expect(takesMods("26.3-vanilla")).toBe(false);
     expect(takesMods("1.8.9-orbit")).toBe(false);
   });
 
@@ -119,7 +119,7 @@ describe("targets", () => {
       expect(isPlayTarget(wrong), wrong).toBe(false);
     }
     expect(packIdOf(packTarget("1KVo5zza"))).toBe("1KVo5zza");
-    expect(packIdOf("26.1.2-orbit")).toBeNull();
+    expect(packIdOf("26.3-orbit")).toBeNull();
   });
 
   it("manages the mods of any modpack", () => {
@@ -129,8 +129,8 @@ describe("targets", () => {
 
   it("describes a modpack by its Minecraft and its name, and manages without the list", () => {
     expect(modeOfTarget("pack:1KVo5zza")).toBe("modpack");
-    expect(modeOfTarget("26.1.2-orbit")).toBe("orbit");
-    expect(describeTarget("26.1.2-orbit", [])).toBe("Minecraft 26.1.2 · Orbit");
+    expect(modeOfTarget("26.3-orbit")).toBe("orbit");
+    expect(describeTarget("26.3-orbit", [])).toBe("Minecraft 26.3 · Orbit");
     expect(describeTarget("pack:1KVo5zza", [PACK])).toBe("Minecraft 1.21.11 · Fabulously Optimized");
     expect(describeTarget("pack:1KVo5zza", null)).toBe("Modpack");
     expect(describeTarget("pack:gone", [PACK])).toBe("Modpack");
@@ -139,20 +139,20 @@ describe("targets", () => {
   it("leaves a modpack for a mode of its Minecraft, or the mode's own pick", () => {
     expect(modeTarget("pack:1KVo5zza", "1.21.11", "vanilla", OFFERED)).toBe("1.21.11-vanilla");
     expect(modeTarget("pack:x", "1.20.1", "fabric", OFFERED)).toBe("1.20.1-fabric");
-    expect(modeTarget("pack:1KVo5zza", "1.21.11", "orbit", OFFERED)).toBe("26.1.2-orbit");
-    expect(modeTarget("pack:gone", null, "orbit", OFFERED)).toBe("26.1.2-orbit");
+    expect(modeTarget("pack:1KVo5zza", "1.21.11", "orbit", OFFERED)).toBe("26.3-orbit");
+    expect(modeTarget("pack:gone", null, "orbit", OFFERED)).toBe("26.3-orbit");
     expect(modeTarget("pack:gone", null, "fabric", OFFERED)).toBe("26.3-fabric");
   });
 
   it("keeps the version when the mode picked has it, and otherwise takes one the mode has", () => {
     // The mode is picked first, so no mode is ever out of reach.
-    expect(modeTarget("26.1.2-orbit", null, "fabric", OFFERED)).toBe("26.1.2-fabric");
+    expect(modeTarget("26.3-orbit", null, "fabric", OFFERED)).toBe("26.3-fabric");
     expect(modeTarget("1.16.5-fabric", null, "vanilla", OFFERED)).toBe("1.16.5-vanilla");
     // A version being played is a real one even while the list is the short, offline one.
-    expect(modeTarget("1.16.5-fabric", null, "vanilla", ["26.1.2"])).toBe("1.16.5-vanilla");
+    expect(modeTarget("1.16.5-fabric", null, "vanilla", ["26.3"])).toBe("1.16.5-vanilla");
     expect(modeTarget("1.8.9-orbit", null, "vanilla", OFFERED)).toBe("26.3-vanilla");
     expect(modeTarget("1.8.9-orbit", null, "orbit", OFFERED)).toBe("1.8.9-orbit");
-    expect(modeTarget("26.1.2-vanilla", null, "orbit", OFFERED)).toBe("26.1.2-orbit");
-    expect(modeTarget("1.20.1-fabric", null, "orbit", OFFERED)).toBe("26.1.2-orbit");
+    expect(modeTarget("26.3-vanilla", null, "orbit", OFFERED)).toBe("26.3-orbit");
+    expect(modeTarget("1.20.1-fabric", null, "orbit", OFFERED)).toBe("26.3-orbit");
   });
 });

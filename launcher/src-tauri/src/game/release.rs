@@ -48,6 +48,8 @@ const OLD_KEPT_MANIFEST: (&str, &str) = ("orbit-release.json", "26.1.2");
 pub const PROJECT_ID: &str = "orbit-client";
 /// The largest jar accepted. Today's is about half a MB.
 pub const MAX_JAR_BYTES: u64 = 64 * 1024 * 1024;
+/// The largest installer accepted. Today's is about 4 MB.
+pub const MAX_INSTALLER_BYTES: u64 = 64 * 1024 * 1024;
 const MAX_MANIFEST_BYTES: u64 = 64 * 1024;
 const SCHEMA: u32 = 1;
 const MAX_VERSION_CHARS: usize = 32;
@@ -161,15 +163,8 @@ fn entry_for(
     minecraft: &str,
     download_prefix: &str,
 ) -> Result<Option<(PackMod, Option<String>)>, ReleaseError> {
-    let manifest: Manifest =
-        serde_json::from_slice(manifest).map_err(|error| ReleaseError::Shape(error.to_string()))?;
-    if manifest.schema != SCHEMA {
-        return Err(ReleaseError::Schema(manifest.schema));
-    }
+    let manifest = parse(manifest)?;
     let version = manifest.version;
-    if !is_plain_version(&version) {
-        return Err(ReleaseError::Version);
-    }
     let Some(entry) = manifest
         .files
         .into_iter()
@@ -177,16 +172,7 @@ fn entry_for(
     else {
         return Ok(None);
     };
-    // The whole address is fixed by the version and the name: nothing else can be pointed at.
-    let expected = format!("{download_prefix}v{version}/{}", entry.name);
-    if entry.url != expected || !is_plain_name(&entry.name) {
-        return Err(ReleaseError::Address(entry.url));
-    }
-    let is_hash = entry.sha512.len() == SHA512_HEX_CHARS
-        && entry.sha512.bytes().all(|byte| byte.is_ascii_hexdigit());
-    if !is_hash || entry.size == 0 || entry.size > MAX_JAR_BYTES {
-        return Err(ReleaseError::File(entry.name));
-    }
+    check_file(&entry, &version, download_prefix, MAX_JAR_BYTES)?;
     let jar = PackMod {
         file: format!("orbit-client-{version}+mc{minecraft}.jar"),
         project_id: PROJECT_ID.to_owned(),
@@ -197,6 +183,72 @@ fn entry_for(
         dependency: false,
     };
     Ok(Some((jar, entry.pack)))
+}
+
+/// The newest launcher's installer, as the manifest lists it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Installer {
+    pub version: String,
+    pub url: String,
+    /// Lowercase hex.
+    pub sha512: String,
+    pub size: u64,
+}
+
+/// The installer the manifest lists; `None` when it lists none.
+pub fn installer(
+    manifest: &[u8],
+    download_prefix: &str,
+) -> Result<Option<Installer>, ReleaseError> {
+    let manifest = parse(manifest)?;
+    let version = manifest.version;
+    let Some(entry) = manifest
+        .files
+        .into_iter()
+        .find(|entry| entry.kind == "installer")
+    else {
+        return Ok(None);
+    };
+    check_file(&entry, &version, download_prefix, MAX_INSTALLER_BYTES)?;
+    Ok(Some(Installer {
+        version,
+        url: entry.url,
+        sha512: entry.sha512.to_ascii_lowercase(),
+        size: entry.size,
+    }))
+}
+
+/// A listed file is one of this release's downloads, with a SHA-512 and a size up to `max_bytes`.
+fn check_file(
+    entry: &Entry,
+    version: &str,
+    download_prefix: &str,
+    max_bytes: u64,
+) -> Result<(), ReleaseError> {
+    // The whole address is fixed by the version and the name: nothing else can be pointed at.
+    let expected = format!("{download_prefix}v{version}/{}", entry.name);
+    if entry.url != expected || !is_plain_name(&entry.name) {
+        return Err(ReleaseError::Address(entry.url.clone()));
+    }
+    let is_hash = entry.sha512.len() == SHA512_HEX_CHARS
+        && entry.sha512.bytes().all(|byte| byte.is_ascii_hexdigit());
+    if !is_hash || entry.size == 0 || entry.size > max_bytes {
+        return Err(ReleaseError::File(entry.name.clone()));
+    }
+    Ok(())
+}
+
+/// A manifest of the schema this launcher reads, with a plain version.
+fn parse(manifest: &[u8]) -> Result<Manifest, ReleaseError> {
+    let manifest: Manifest =
+        serde_json::from_slice(manifest).map_err(|error| ReleaseError::Shape(error.to_string()))?;
+    if manifest.schema != SCHEMA {
+        return Err(ReleaseError::Schema(manifest.schema));
+    }
+    if !is_plain_version(&manifest.version) {
+        return Err(ReleaseError::Version);
+    }
+    Ok(manifest)
 }
 
 fn is_plain_version(version: &str) -> bool {
@@ -266,12 +318,22 @@ pub struct Newest {
     pub jar: Option<PackMod>,
 }
 
+/// The newest release's manifest, as downloaded.
+pub async fn latest_manifest(source: &ReleaseSource) -> Result<Vec<u8>, RefreshError> {
+    let fetcher = Fetcher::new(source.origins.clone())?;
+    Ok(fetcher
+        .bytes(&source.manifest_url, MAX_MANIFEST_BYTES)
+        .await?)
+}
+
+/// The version a manifest was released as.
+pub fn release_version(manifest: &[u8]) -> Result<String, ReleaseError> {
+    Ok(parse(manifest)?.version)
+}
+
 /// Reads the newest manifest. Nothing is kept: see [`keep`].
 pub async fn newest(source: &ReleaseSource, minecraft: &str) -> Result<Newest, RefreshError> {
-    let fetcher = Fetcher::new(source.origins.clone())?;
-    let manifest = fetcher
-        .bytes(&source.manifest_url, MAX_MANIFEST_BYTES)
-        .await?;
+    let manifest = latest_manifest(source).await?;
     let pack = source
         .pack_for(minecraft)
         .ok_or_else(|| ReleaseError::OtherPack(format!("Minecraft {minecraft}")))?;
@@ -329,6 +391,50 @@ mod tests {
         assert_eq!(jar.url, format!("{PREFIX}v0.2.0/orbit-client-mc26.1.2.jar"));
         assert_eq!(jar.sha512, HASH.to_ascii_lowercase());
         assert_eq!(jar.size, 553_064);
+    }
+
+    #[test]
+    fn the_release_version_is_read_and_checked() {
+        assert_eq!(release_version(&sound("0.3.1")).unwrap(), "0.3.1");
+        let odd = serde_json::to_vec(&json!({"schema": 1, "version": "../x", "files": []}));
+        assert_eq!(release_version(&odd.unwrap()), Err(ReleaseError::Version));
+        let newer = serde_json::to_vec(&json!({"schema": 2, "version": "1.0.0", "files": []}));
+        assert_eq!(
+            release_version(&newer.unwrap()),
+            Err(ReleaseError::Schema(2))
+        );
+    }
+
+    #[test]
+    fn the_installer_is_read_with_its_hash_lowercased() {
+        let found = installer(&sound("0.3.1"), PREFIX).unwrap().unwrap();
+        assert_eq!(found.version, "0.3.1");
+        assert_eq!(found.url, format!("{PREFIX}v0.3.1/Orbit-client-setup.exe"));
+        assert_eq!(found.sha512, HASH.to_ascii_lowercase());
+        assert_eq!(found.size, 10);
+    }
+
+    #[test]
+    fn an_installer_somewhere_else_or_without_a_hash_is_refused() {
+        let elsewhere = json!({"schema": 1, "version": "0.3.1", "files": [
+            {"kind": "installer", "name": "Orbit-client-setup.exe",
+             "url": "https://example.com/v0.3.1/Orbit-client-setup.exe", "size": 10, "sha512": HASH}]});
+        assert!(matches!(
+            installer(&serde_json::to_vec(&elsewhere).unwrap(), PREFIX),
+            Err(ReleaseError::Address(_))
+        ));
+        let no_hash = json!({"schema": 1, "version": "0.3.1", "files": [
+            {"kind": "installer", "name": "Orbit-client-setup.exe",
+             "url": format!("{PREFIX}v0.3.1/Orbit-client-setup.exe"), "size": 10, "sha512": "x"}]});
+        assert!(matches!(
+            installer(&serde_json::to_vec(&no_hash).unwrap(), PREFIX),
+            Err(ReleaseError::File(_))
+        ));
+        let none = json!({"schema": 1, "version": "0.3.1", "files": []});
+        assert_eq!(
+            installer(&serde_json::to_vec(&none).unwrap(), PREFIX),
+            Ok(None)
+        );
     }
 
     #[test]
@@ -424,7 +530,7 @@ mod tests {
     }
 
     #[test]
-    fn the_manifest_an_older_launcher_kept_still_counts_for_26_1_2() {
+    fn the_manifest_an_older_launcher_kept_still_counts_for_26_3() {
         let dir = tempfile::TempDir::new().unwrap();
         fs::write(dir.path().join("orbit-release.json"), sound("0.1.0")).unwrap();
 
@@ -482,7 +588,7 @@ mod tests {
             .into_iter()
             .map(|(minecraft, _)| minecraft)
             .collect();
-        assert_eq!(versions, ["26.1.2", "1.8.9"]);
+        assert_eq!(versions, ["26.3", "1.8.9"]);
     }
 
     #[test]

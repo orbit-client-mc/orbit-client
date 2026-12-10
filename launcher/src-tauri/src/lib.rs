@@ -10,6 +10,7 @@ mod isolation;
 pub mod modrinth;
 mod modrinth_link;
 pub mod settings;
+pub mod update;
 
 use tauri::Manager;
 
@@ -57,6 +58,9 @@ pub fn run() {
             commands::packs_install_cancel,
             commands::packs_remove,
             commands::packs_open_kept,
+            commands::launcher_update,
+            commands::launcher_update_install,
+            commands::open_launcher_download,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

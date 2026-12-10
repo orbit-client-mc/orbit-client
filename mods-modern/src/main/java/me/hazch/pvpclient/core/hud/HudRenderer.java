@@ -18,7 +18,7 @@ public final class HudRenderer {
 
 	/** Called as the last element of the game's HUD, while in a world. */
 	public static void renderInGame(Minecraft minecraft, GuiGraphicsExtractor graphics) {
-		if (minecraft.options.hideGui || minecraft.getDebugOverlay().showDebugScreen() || ClientHud.isEditing()) {
+		if (minecraft.gui.hud.isHidden() || minecraft.getDebugOverlay().showDebugScreen() || ClientHud.isEditing()) {
 			return;
 		}
 		for (ModuleHudElement element : ClientHud.elements()) {

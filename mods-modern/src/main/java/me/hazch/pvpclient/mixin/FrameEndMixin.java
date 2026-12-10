@@ -1,17 +1,17 @@
 package me.hazch.pvpclient.mixin;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import me.hazch.pvpclient.measure.FrameMeter;
+import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The game calls {@code flipFrame} once per frame, to show it. */
-@Mixin(RenderSystem.class)
+/** The game shows each frame once, at the end of {@code renderFrame}. */
+@Mixin(Minecraft.class)
 abstract class FrameEndMixin {
-	@Inject(method = "flipFrame", at = @At("HEAD"))
-	private static void pvpclient$frameEnd(CallbackInfo info) {
+	@Inject(method = "renderFrame", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuSurface;present()V"))
+	private void pvpclient$frameEnd(boolean renderLevel, CallbackInfo info) {
 		FrameMeter.frameEnd();
 	}
 }

@@ -148,8 +148,8 @@ fn readiness_nests_the_java_runtime_the_jar_and_the_problems() {
 #[test]
 fn readiness_with_nothing_found_uses_null_not_missing_fields() {
     let readiness = Readiness {
-        target: LaunchTarget::VANILLA_2612.into(),
-        minecraft: Some("26.1.2".to_owned()),
+        target: LaunchTarget::VANILLA_263.into(),
+        minecraft: Some("26.3".to_owned()),
         java_major: 25,
         installed: Some(false),
         java: None,
@@ -160,8 +160,8 @@ fn readiness_with_nothing_found_uses_null_not_missing_fields() {
 
     let json = wire(&readiness);
 
-    assert_eq!(json["target"], json!("26.1.2-vanilla"));
-    assert_eq!(json["minecraft"], json!("26.1.2"));
+    assert_eq!(json["target"], json!("26.3-vanilla"));
+    assert_eq!(json["minecraft"], json!("26.3"));
     assert_eq!(json["installed"], json!(false));
     assert_eq!(json["java"], Value::Null);
     assert_eq!(json["jar"], Value::Null);
@@ -237,7 +237,7 @@ fn the_shapes_of_a_project_page_and_its_versions() {
         number: "1.0".to_owned(),
         name: "One".to_owned(),
         channel: Channel::Alpha,
-        minecraft: vec!["26.1.2".to_owned()],
+        minecraft: vec!["26.3".to_owned()],
         published: "2026-11-25T00:08:28Z".to_owned(),
         downloads: 3,
     };
@@ -245,7 +245,7 @@ fn the_shapes_of_a_project_page_and_its_versions() {
         wire(&version),
         json!({
             "id": "V1", "number": "1.0", "name": "One", "channel": "alpha",
-            "minecraft": ["26.1.2"], "published": "2026-11-25T00:08:28Z", "downloads": 3
+            "minecraft": ["26.3"], "published": "2026-11-25T00:08:28Z", "downloads": 3
         })
     );
 }

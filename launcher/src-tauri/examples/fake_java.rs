@@ -10,6 +10,7 @@
 //! - `hang`: logs one line and then sleeps until killed.
 //! - `quiet`: starts, prints no marker, and runs for `--run-ms`.
 //! - `env`: prints the variables a launcher must scrub, or `unset`.
+//! - `hs-err`: like a JVM that dies: writes `hs_err_pid<pid>.log` (with the command line in it) and exits 1.
 //!
 //! With `-version` it prints a banner on stderr like the real thing, taking the version number from
 //! a `<exe>.version` file next to it (default 21.0.2).
@@ -52,6 +53,7 @@ fn main() {
         "hang" => hang(),
         "quiet" => quiet(run_ms),
         "env" => print_env(),
+        "hs-err" => hs_err(&args),
         other => {
             eprintln!("unknown mode {other}");
             std::process::exit(2);
@@ -105,6 +107,22 @@ fn crash() {
     line("java.lang.IllegalStateException: boom");
     line("\tat net.minecraft.Foo.bar(Foo.java:1)");
     eprintln!("Exception in thread \"main\" java.lang.IllegalStateException: boom");
+    std::process::exit(1);
+}
+
+fn hs_err(args: &[String]) {
+    let report = format!(
+        "# A fatal error has been detected by the Java Runtime Environment:
+
+VM Arguments:
+java_command: fake {}
+",
+        args.join(" ")
+    );
+    let path = format!("hs_err_pid{}.log", std::process::id());
+    if let Err(error) = std::fs::write(&path, report) {
+        eprintln!("could not write {path}: {error}");
+    }
     std::process::exit(1);
 }
 

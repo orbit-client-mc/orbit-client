@@ -6,8 +6,10 @@
 //! downloaded for it. The other versions are installed from Mojang by [`mojang`], with Fabric and
 //! mods on top from [`fabric`].
 
+pub mod carry_over;
 pub mod catalog;
 pub mod command;
+pub mod crash_log;
 pub mod error;
 pub mod fabric;
 pub mod instance;
@@ -32,8 +34,8 @@ pub use error::GameError;
 pub(crate) fn embedded_pack_ids() -> Vec<(String, String)> {
     [
         (
-            fabric::pack::FabricPack::for_26_1_2().minecraft,
-            fabric::pack::PACK_26_1_2,
+            fabric::pack::FabricPack::for_26_3().minecraft,
+            fabric::pack::PACK_26_3,
         ),
         (
             sources::published::LegacyPack::for_1_8_9().minecraft,

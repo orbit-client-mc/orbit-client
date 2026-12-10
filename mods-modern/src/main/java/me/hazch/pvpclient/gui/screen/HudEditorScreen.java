@@ -520,7 +520,7 @@ public final class HudEditorScreen extends Screen {
 	/** The module screen; back to it when the editor was opened from there. */
 	void openModules() {
 		addOpen = false;
-		minecraft.setScreen(parent instanceof ModulesScreen ? parent : new ModulesScreen(this, toggleKey));
+		minecraft.gui.setScreen(parent instanceof ModulesScreen ? parent : new ModulesScreen(this, toggleKey));
 	}
 
 	void closeDialog() {
@@ -563,6 +563,6 @@ public final class HudEditorScreen extends Screen {
 	}
 
 	void done() {
-		minecraft.setScreen(parent);
+		minecraft.gui.setScreen(parent);
 	}
 }
