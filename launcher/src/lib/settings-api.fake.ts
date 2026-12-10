@@ -12,7 +12,8 @@ const FAKE_PROMPT_MS = 1200;
 export function createFakeSettingsApi(params: URLSearchParams): SettingsApi {
   const mode = params.get("settings");
   const isolation = params.get("isolation");
-  let saved: SavedSettings = NOTHING_SAVED;
+  let saved: SavedSettings =
+    params.get("game") === "noisolation" ? { ...NOTHING_SAVED, isolateGame: true } : NOTHING_SAVED;
   let isSetUp = false;
   return {
     load: () => (mode === "unreadable" ? Promise.reject(new Error("fake: cannot read")) : Promise.resolve(saved)),
