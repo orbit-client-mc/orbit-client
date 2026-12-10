@@ -29,6 +29,7 @@ dependencies {
 
     // Shared code (common/), a plain jar: Loom nests it with a generated fabric.mod.json.
     include("me.hazch.pvpclient.common:core")
+    include("me.hazch.pvpclient.common:gui")
 
     featureModules.forEach { module ->
         implementation(project(module.path, "namedElements"))
@@ -94,5 +95,6 @@ tasks.test {
 
 // An included build only runs what this one depends on: without this, `build` here would skip common's tests.
 tasks.check {
-    dependsOn(gradle.includedBuild("common").task(":core:check"))
+    val common = gradle.includedBuild("common")
+    dependsOn(common.task(":core:check"), common.task(":gui:check"))
 }

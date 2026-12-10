@@ -11,6 +11,7 @@ import me.hazch.pvpclient.core.lang.KeyNames;
 import me.hazch.pvpclient.core.module.FeatureKey;
 import me.hazch.pvpclient.core.module.FeatureKeys;
 import me.hazch.pvpclient.core.module.Setting;
+import me.hazch.pvpclient.gui.GameGuiTexts;
 import me.hazch.pvpclient.gui.GuiTexts;
 import me.hazch.pvpclient.gui.render.Theme;
 import me.hazch.pvpclient.gui.render.UiFont;
@@ -280,7 +281,7 @@ final class SettingsForm {
 		}
 		List<String> others = FeatureKeys.sharing(bindings.get(), binding).stream().map(SettingsForm::bindingName).toList();
 		return others.isEmpty() ? ""
-			: GuiTexts.KEY_CONFLICT.format(String.join(", ", others));
+			: GameGuiTexts.KEY_CONFLICT.format(String.join(", ", others));
 	}
 
 	private static String bindingName(KeyBinding binding) {

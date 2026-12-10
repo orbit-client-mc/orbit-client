@@ -25,6 +25,10 @@ public final class ModulesScreen extends Screen {
 	private static final int KEY_ESCAPE = 1;
 	private static final int KEY_BACKSPACE = 14;
 	private static final int KEY_K = 37;
+	private static final int KEY_RETURN = 28;
+	private static final int KEY_NUMPAD_ENTER = 156;
+	private static final ProfilesPanel.Keys PROFILE_KEYS =
+		new ProfilesPanel.Keys(KEY_ESCAPE, KEY_RETURN, KEY_NUMPAD_ENTER, KEY_BACKSPACE);
 	private static final int MAX_QUERY = 32;
 	private static final int LEFT_BUTTON = 0;
 
@@ -255,7 +259,7 @@ public final class ModulesScreen extends Screen {
 	void openProfiles() {
 		ClientProfiles.get().ifPresent(store -> {
 			searchFocused = false;
-			profiles = new ProfilesPanel(store);
+			profiles = new ProfilesPanel(store, PROFILE_KEYS);
 			profilesScroll = 0.0F;
 		});
 	}

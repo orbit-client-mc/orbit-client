@@ -13,4 +13,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "orbit-common"
 
-include(":core")
+include(":core", ":gui")

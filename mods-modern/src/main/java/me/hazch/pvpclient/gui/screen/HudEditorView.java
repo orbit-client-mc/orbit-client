@@ -10,6 +10,7 @@ import me.hazch.pvpclient.core.hud.HudAnchor;
 import me.hazch.pvpclient.core.hud.HudGeometry;
 import me.hazch.pvpclient.core.hud.HudPlacement;
 import me.hazch.pvpclient.core.hud.ModuleHudElement;
+import me.hazch.pvpclient.gui.GameGuiTexts;
 import me.hazch.pvpclient.gui.GuiTexts;
 import me.hazch.pvpclient.gui.render.Icon;
 import me.hazch.pvpclient.gui.render.Theme;
@@ -81,7 +82,7 @@ final class HudEditorView {
 		}
 		if (screen.boxes().isEmpty()) {
 			UiFont text = ui.font(Face.MEDIUM, 14);
-			String message = ClientHud.elements().isEmpty() ? GuiTexts.NO_ELEMENTS.get()
+			String message = ClientHud.elements().isEmpty() ? GameGuiTexts.NO_ELEMENTS.get()
 					: GuiTexts.EMPTY_HUD.get();
 			text.draw(ui.renderer(), message, (width - text.width(message)) / 2.0F, height / 2.0F - ui.px(40), Theme.FOREGROUND);
 		}

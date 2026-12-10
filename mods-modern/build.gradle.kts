@@ -24,6 +24,8 @@ dependencies {
     // Config, idiomas, perfiles y el modelo de módulos, compartidos con 1.8.9 (common/core). Va dentro del jar.
     implementation("me.hazch.pvpclient.common:core")
     include("me.hazch.pvpclient.common:core")
+    implementation("me.hazch.pvpclient.common:gui")
+    include("me.hazch.pvpclient.common:gui")
 
     testImplementation(platform("org.junit:junit-bom:5.12.2"))
     testImplementation("org.junit.jupiter:junit-jupiter")
