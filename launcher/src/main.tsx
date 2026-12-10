@@ -8,6 +8,7 @@ import { resolveImportApi } from "./lib/import-api";
 import { resolveModsApi } from "./lib/mods-api";
 import { resolvePacksApi } from "./lib/packs-api";
 import { loadSettings, resolveSettingsApi } from "./lib/settings-api";
+import { resolveUpdateApi } from "./lib/update-api";
 import { resolveVersionsApi } from "./lib/versions-api";
 import "./index.css";
 
@@ -23,16 +24,18 @@ const apis = Promise.all([
   resolvePacksApi(),
   resolveContentApi(),
   resolveVersionsApi(),
+  resolveUpdateApi(),
 ]);
 
 Promise.all([apis, settings]).then(
-  ([[authApi, gameApi, importApi, modsApi, packsApi, contentApi, versionsApi], { api, saved }]) => {
+  ([[authApi, gameApi, importApi, modsApi, packsApi, contentApi, versionsApi, updateApi], { api, saved }]) => {
     root.render(
       <React.StrictMode>
         <App
           authApi={authApi}
           contentApi={contentApi}
           versionsApi={versionsApi}
+          updateApi={updateApi}
           gameApi={gameApi}
           importApi={importApi}
           modsApi={modsApi}

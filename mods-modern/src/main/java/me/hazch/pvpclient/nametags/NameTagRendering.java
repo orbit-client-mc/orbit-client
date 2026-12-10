@@ -1,15 +1,15 @@
 package me.hazch.pvpclient.nametags;
 
+import java.util.function.Supplier;
 import me.hazch.pvpclient.core.config.ClientConfig;
 import me.hazch.pvpclient.performance.PerformanceModule;
 import me.hazch.pvpclient.probe.CostProbes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import org.joml.Matrix4fc;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,6 +27,17 @@ public final class NameTagRendering {
 	private static final long REPORT_EVERY_NANOS = 5_000_000_000L;
 	private static final NameTagTextCache<Font.PreparedText> CACHE = new NameTagTextCache<>();
 	private static final NameTagStats STATS = new NameTagStats();
+	/** What a name left out by the meter draws. */
+	private static final Font.PreparedText NOTHING = new Font.PreparedText() {
+		@Override
+		public void visit(Font.GlyphVisitor visitor) {
+		}
+
+		@Override
+		public ScreenRectangle bounds() {
+			return ScreenRectangle.empty();
+		}
+	};
 
 	private static Mode mode = Mode.ON;
 	/** What the saved option said the last time it was read: only a change in it moves the mode. */
@@ -59,29 +70,36 @@ public final class NameTagRendering {
 		}
 	}
 
+	/** Wraps the visual order text of a name tag so that its content is known when the text is prepared. */
+	public static FormattedCharSequence tagged(Component name, FormattedCharSequence visual) {
+		return new NameTagSequence(name, visual);
+	}
+
 	/**
-	 * Draws one name, doing what {@code Font.drawInBatch(Component, ...)} does.
+	 * Prepares one text, doing what {@code Font.prepareText} does but reusing the result for a name tag.
 	 *
-	 * @return {@code false} if the cache is off and the caller has to make the vanilla call
+	 * @param vanilla the game's own preparation, which also runs for any text that is not a name tag
 	 */
-	public static boolean draw(Font font, Component text, float x, float y, int color, boolean shadow,
-			Matrix4fc pose, MultiBufferSource buffers, Font.DisplayMode displayMode, int backgroundColor, int light) {
+	public static Font.PreparedText prepare(Font font, FormattedCharSequence sequence, float x, float y, int color,
+			boolean shadow, int backgroundColor, Supplier<Font.PreparedText> vanilla) {
+		if (!(sequence instanceof NameTagSequence name)) {
+			return vanilla.get();
+		}
 		STATS.draw();
 		namesSeen++;
 		if (CostProbes.NAMES.shouldSkip()) {
 			// Taken as drawn: the meter is learning what the names cost by leaving them out.
-			return true;
+			return NOTHING;
 		}
 		Mode current = effectiveMode();
 		if (current == Mode.OFF) {
-			return false;
+			return vanilla.get();
 		}
-		NameTagTextCache.Key key = new NameTagTextCache.Key(font, text, x, y, color, shadow, backgroundColor);
+		NameTagTextCache.Key key = new NameTagTextCache.Key(font, name.source(), x, y, color, shadow, backgroundColor);
 		Font.PreparedText prepared = CACHE.lookup(key, passStart);
 		if (prepared == null) {
-			FormattedCharSequence sequence = text.getVisualOrderText();
-			prepared = font.prepareText(sequence, x, y, color, shadow, false, backgroundColor);
-			if (CACHE.store(key, sequence, prepared, passStart)) {
+			prepared = vanilla.get();
+			if (CACHE.store(key, name.visual(), prepared, passStart)) {
 				STATS.stored();
 			} else {
 				STATS.skipped();
@@ -89,17 +107,16 @@ public final class NameTagRendering {
 		} else {
 			STATS.hit();
 			if (current == Mode.VERIFY) {
-				prepared = verified(font, key, prepared);
+				prepared = verified(key, prepared, vanilla);
 			}
 		}
-		prepared.visit(Font.GlyphVisitor.forMultiBufferSource(buffers, pose, displayMode, light));
-		return true;
+		return prepared;
 	}
 
 	/** The cached text if a fresh one emits the same; otherwise the fresh one, and the entry is dropped. */
-	private static Font.PreparedText verified(Font font, NameTagTextCache.Key key, Font.PreparedText cached) {
-		Font.PreparedText fresh = font.prepareText(key.text().getVisualOrderText(), key.x(), key.y(), key.color(),
-				key.shadow(), false, key.backgroundColor());
+	private static Font.PreparedText verified(NameTagTextCache.Key key, Font.PreparedText cached,
+			Supplier<Font.PreparedText> vanilla) {
+		Font.PreparedText fresh = vanilla.get();
 		boolean matched = PreparedTextContent.matches(cached, fresh);
 		STATS.verified(matched);
 		if (matched) {

@@ -4,9 +4,11 @@
 	run/logs/debug.log, and authlib's DEBUG output includes the body of the join request:
 	{"accessToken":"eyJ...","selectedProfile":...}. Capping the whole package at INFO keeps the account's
 	token out of that file; it is merged with Loom's config, which stays in place.
+	Minecraft 26.3 also logs "(Session ID is ...)" at DEBUG from Minecraft itself, and that id carries the token too.
 -->
 <Configuration status="WARN">
 	<Loggers>
 		<Logger name="com.mojang.authlib" level="info"/>
+		<Logger name="net.minecraft.client.Minecraft" level="info"/>
 	</Loggers>
 </Configuration>

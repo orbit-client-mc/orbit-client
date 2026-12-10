@@ -1,0 +1,146 @@
+{
+  "minecraft": "26.3",
+  "loader": "0.20.1",
+  "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+  "jvmArgs": [
+    "-XX:+UnlockDiagnosticVMOptions",
+    "-XX:-UseBASE64Intrinsics",
+    "-DFabricMcEmu= net.minecraft.client.main.Main "
+  ],
+  "libraries": [
+    {
+      "path": "org/ow2/asm/asm/9.10.1/asm-9.10.1.jar",
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar",
+      "sha1": "ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236",
+      "size": 126151
+    },
+    {
+      "path": "org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar",
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar",
+      "sha1": "8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b",
+      "size": 35140
+    },
+    {
+      "path": "org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar",
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar",
+      "sha1": "4229e4c55fd8e01c23f9fe9884075cc628aacc50",
+      "size": 74840
+    },
+    {
+      "path": "org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar",
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar",
+      "sha1": "e244332a17564c1d1572449399a842de35881be2",
+      "size": 51958
+    },
+    {
+      "path": "org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar",
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar",
+      "sha1": "7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15",
+      "size": 95628
+    },
+    {
+      "path": "net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar",
+      "url": "https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar",
+      "sha1": "0cef8519a91129d0c21fa03bb9378f0e8ca810e5",
+      "size": 1551593
+    },
+    {
+      "path": "net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar",
+      "url": "https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar",
+      "sha1": "7c7f9831e9f27b303d5d08decb5f4258a9f03296",
+      "size": 1988880
+    }
+  ],
+  "mods": [
+    {
+      "file": "fabric-api-0.168.0+26.3.jar",
+      "projectId": "P7dR8mSH",
+      "versionId": "MkVuWdxf",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/MkVuWdxf/fabric-api-0.168.0%2B26.3.jar",
+      "sha512": "5637dc2caeb6b1c397340f8066b4ec3db442ba1b1a4801a10a8f76e9466b2fd7bae0da856fd7cc38d1f32d0b40d530e3e5b18395e4eb26f9f54c86089e771e21",
+      "size": 1875408,
+      "dependency": true
+    },
+    {
+      "file": "sodium-fabric-0.9.3+mc26.3.jar",
+      "projectId": "AANobbMI",
+      "versionId": "tFcTKXDx",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/tFcTKXDx/sodium-fabric-0.9.3%2Bmc26.3.jar",
+      "sha512": "fa087631e4677b571336974452ba2d21360c4f844325c1fe1695ee3907c3679212aea9081405c6793d55930b88661d62b615342453719a27cf11184946603dc4",
+      "size": 1914989,
+      "dependency": false
+    },
+    {
+      "file": "lithium-fabric-0.26.4+mc26.3.jar",
+      "projectId": "gvQqBUqZ",
+      "versionId": "Lal8mJGR",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/Lal8mJGR/lithium-fabric-0.26.4%2Bmc26.3.jar",
+      "sha512": "033f85813b0bcafe848a55dd741b9b1a30685dcdf774a922507bf63716b16bfd0fc12856ffc4ca3c76a36f6dc73310a7dfdc4b6dc9e35c21a4482627b1d30b85",
+      "size": 921530,
+      "dependency": false
+    },
+    {
+      "file": "ferritecore-9.0.0-fabric.jar",
+      "projectId": "uXXizFIs",
+      "versionId": "d5ddUdiB",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/d5ddUdiB/ferritecore-9.0.0-fabric.jar",
+      "sha512": "d81fa97e11784c19d42f89c2f433831d007603dd7193cee45fa177e4a6a9c52b384b198586e04a0f7f63cd996fed713322578bde9a8db57e1188854ae5cbe584",
+      "size": 72677,
+      "dependency": false
+    },
+    {
+      "file": "ImmediatelyFast-Fabric-1.17.1+26.3.jar",
+      "projectId": "5ZwdcRci",
+      "versionId": "3MP9UR23",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/3MP9UR23/ImmediatelyFast-Fabric-1.17.1%2B26.3.jar",
+      "sha512": "8e139589fd995bce3d485a34d92a07243964212f7ed2e4fc2f6de5b9a74d0f59b03252e7ce40c64e006cf3e21bed5de27b830d33ef048b286e041f6178ad8428",
+      "size": 99586,
+      "dependency": false
+    },
+    {
+      "file": "entityculling-fabric-1.12.2-mc26.3.jar",
+      "projectId": "NNAgCjsB",
+      "versionId": "42iHT1ru",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/42iHT1ru/entityculling-fabric-1.12.2-mc26.3.jar",
+      "sha512": "501bd756285ebbd887a63d57c4680da5d7b21877b07928ed6cbd33c354ecb7a288f1d62d60d83e6b7ffb22406ee3b1b53ec874a05f0daba790392fbf0a5c7d0c",
+      "size": 1522839,
+      "dependency": false
+    },
+    {
+      "file": "dynamic-fps-3.11.10+minecraft-26.3.0-fabric.jar",
+      "projectId": "LQ3K71Q1",
+      "versionId": "Jwq069rR",
+      "url": "https://cdn.modrinth.com/data/LQ3K71Q1/versions/Jwq069rR/dynamic-fps-3.11.10%2Bminecraft-26.3.0-fabric.jar",
+      "sha512": "7976d11411babfa3ac0c38898f26ee6192f22a4f595b637eeae3cc5185f326c0e4b9fd7d00b3d7e8d020dd861295f0df52f9a9d7c67e88946d0ba9fff4a9f894",
+      "size": 189474,
+      "dependency": false
+    },
+    {
+      "file": "modmenu-21.0.2.jar",
+      "projectId": "mOgUt4GM",
+      "versionId": "Gu63yAGP",
+      "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/Gu63yAGP/modmenu-21.0.2.jar",
+      "sha512": "981670d772d33c463f817d7c93b2197ff3aad482a891795c12ce1d58f9415df436844f6ac8ebad48c15ec450e52c35964dd303aef8bcd53ff773104e0760688d",
+      "size": 864098,
+      "dependency": false
+    },
+    {
+      "file": "placeholder-api-3.2.0+26.3.jar",
+      "projectId": "eXts2L7r",
+      "versionId": "lXytLqWj",
+      "url": "https://cdn.modrinth.com/data/eXts2L7r/versions/lXytLqWj/placeholder-api-3.2.0%2B26.3.jar",
+      "sha512": "eb2bb31e51068aad2581b7864ea7b11b1209ba1c2b27551cd5837d9b312b818b73bb47c06374b46b99b73401c62c6b6c115f702c55aed6afd467ad8ad6448de4",
+      "size": 254959,
+      "dependency": true
+    },
+    {
+      "file": "iris-fabric-1.12.3+mc26.3.jar",
+      "projectId": "YL57xq9U",
+      "versionId": "fvZhQOqk",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/fvZhQOqk/iris-fabric-1.12.3%2Bmc26.3.jar",
+      "sha512": "c6c3017eec6cf816bd672389d0332f2d3f99f54131aaf2c0644d2f8adc9251e6391d0a2228905d6b0b021f1dcb84ef532969ec495b258150080cbfb405510b3b",
+      "size": 3233440,
+      "dependency": false
+    }
+  ]
+}

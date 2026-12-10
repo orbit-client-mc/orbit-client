@@ -48,15 +48,15 @@ public final class GuiControls {
 	/** The keyboard key that also closes the screens it leads to, or -1. */
 	private static int keyCode() {
 		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(modulesKey);
-		return bound.getType() == InputConstants.Type.KEYSYM ? bound.getValue() : -1;
+		return bound.getType() == InputConstants.Type.KEYBOARD ? bound.getValue() : -1;
 	}
 
 	private static void tick(Minecraft minecraft) {
 		int key = keyCode();
-		boolean mayOpen = REOPEN_GUARD.mayOpen(key >= 0 && InputConstants.isKeyDown(minecraft.getWindow(), key));
+		boolean mayOpen = REOPEN_GUARD.mayOpen(key >= 0 && InputConstants.isKeyDown(key));
 		while (modulesKey.consumeClick()) {
-			if (mayOpen && minecraft.screen == null) {
-				minecraft.setScreen(new HudEditorScreen(null, null, keyCode()));
+			if (mayOpen && minecraft.gui.screen() == null) {
+				minecraft.gui.setScreen(new HudEditorScreen(null, null, keyCode()));
 			}
 		}
 	}

@@ -299,7 +299,7 @@ mod tests {
         for name in [
             "orbit-client-0.1.0+mc1.8.9.jar",
             "orbit-client-0.2.0+mc1.8.9.jar",
-            "orbit-client-0.1.0+mc26.1.2.jar",
+            "orbit-client-0.1.0+mc26.3.jar",
             "notes.txt",
         ] {
             fs::write(folder.join(name), b"x").unwrap();
@@ -316,7 +316,7 @@ mod tests {
             left,
             [
                 "notes.txt",
-                "orbit-client-0.1.0+mc26.1.2.jar",
+                "orbit-client-0.1.0+mc26.3.jar",
                 "orbit-client-0.2.0+mc1.8.9.jar"
             ]
         );

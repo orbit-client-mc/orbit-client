@@ -17,7 +17,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * Ties the language files in {@code lang/26.1.2} to the cards the built-in modules declare: the languages the client
+ * Ties the language files in {@code lang/26.3} to the cards the built-in modules declare: the languages the client
  * ships complete have every name and description, no file keeps texts of cards that are gone, and every text fits its
  * card. Other languages may be partial; the rest falls back to English.
  */

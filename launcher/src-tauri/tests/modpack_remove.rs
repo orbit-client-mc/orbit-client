@@ -411,7 +411,7 @@ async fn a_saved_choice_of_a_pack_that_is_gone_counts_as_no_choice() {
     let service = shop.installed_and_played().await;
     let chosen = choice("pack:PACKID");
     assert_eq!(service.usable_settings(chosen.clone()).await, chosen);
-    for kept in [choice("26.1.2-fabric"), SavedSettings::default()] {
+    for kept in [choice("26.3-fabric"), SavedSettings::default()] {
         assert_eq!(service.usable_settings(kept.clone()).await, kept);
     }
     // An id that differs only in case is another project.

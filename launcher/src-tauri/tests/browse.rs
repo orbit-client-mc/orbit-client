@@ -173,7 +173,7 @@ async fn lists_the_fabric_versions_for_the_minecraft_the_launcher_plays() {
             "NEW",
             "AAA",
             "beta",
-            json!(["26.2", "26.1.2"]),
+            json!(["26.2", "26.3"]),
             json!(["fabric"])
         ),
         listed(
@@ -187,16 +187,10 @@ async fn lists_the_fabric_versions_for_the_minecraft_the_launcher_plays() {
             "OTHER",
             "BBB",
             "release",
-            json!(["26.1.2"]),
+            json!(["26.3"]),
             json!(["fabric"])
         ),
-        listed(
-            "FORGE",
-            "AAA",
-            "release",
-            json!(["26.1.2"]),
-            json!(["forge"])
-        ),
+        listed("FORGE", "AAA", "release", json!(["26.3"]), json!(["forge"])),
         listed(
             "ANCIENT",
             "AAA",
@@ -215,7 +209,7 @@ async fn lists_the_fabric_versions_for_the_minecraft_the_launcher_plays() {
             "bad id",
             "AAA",
             "release",
-            json!(["26.1.2"]),
+            json!(["26.3"]),
             json!(["fabric"])
         ),
     ]);
@@ -234,7 +228,7 @@ async fn lists_the_fabric_versions_for_the_minecraft_the_launcher_plays() {
     assert_eq!(ids, ["NEW", "OLD", "ANCIENT"]);
     assert_eq!(found[0].channel, Channel::Beta);
     // Only the versions the launcher can play, of those each file says it is for.
-    assert_eq!(found[0].minecraft, ["26.2", "26.1.2"]);
+    assert_eq!(found[0].minecraft, ["26.2", "26.3"]);
     assert_eq!(found[1].minecraft, ["1.21.11"]);
     assert_eq!(found[2].minecraft, ["1.20.1"]);
     assert_eq!(

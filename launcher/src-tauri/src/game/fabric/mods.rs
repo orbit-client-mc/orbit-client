@@ -324,8 +324,8 @@ mod tests {
     use crate::game::mojang::fetch::sha512_hex;
 
     const IDENTITY: Identity<'static> = Identity {
-        id: "26.1.2-orbit",
-        minecraft: "26.1.2",
+        id: "26.3-orbit",
+        minecraft: "26.3",
         mode: "orbit",
         loader: "0.20.1",
     };
@@ -385,7 +385,7 @@ mod tests {
         assert_eq!(
             record(dir.path()),
             serde_json::json!({
-                "schema": 1, "id": "26.1.2-orbit", "minecraft": "26.1.2", "mode": "orbit",
+                "schema": 1, "id": "26.3-orbit", "minecraft": "26.3", "mode": "orbit",
                 "loader": "0.20.1",
                 "mods": [{
                     "file": "a-1.jar", "source": "base", "projectId": "A",
@@ -597,7 +597,7 @@ mod tests {
         fs::write(
             dir.path().join("instance.json"),
             serde_json::to_vec(&serde_json::json!({
-                "schema": 1, "id": "26.1.2-orbit", "minecraft": "26.1.2", "mode": "orbit",
+                "schema": 1, "id": "26.3-orbit", "minecraft": "26.3", "mode": "orbit",
                 "loader": "0.20.1", "mods": [added],
             }))
             .unwrap(),

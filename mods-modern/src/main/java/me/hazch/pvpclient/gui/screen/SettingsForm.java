@@ -79,11 +79,11 @@ final class SettingsForm {
 	}
 
 	/** Takes a key press while a key is being chosen; false when none is. */
-	boolean captureKey(int key, int scancode) {
+	boolean captureKey(int key) {
 		if (capturing == null) {
 			return false;
 		}
-		bind(FeatureKeys.captured(key, scancode, capturing.required()));
+		bind(FeatureKeys.captured(key, capturing.required()));
 		return true;
 	}
 

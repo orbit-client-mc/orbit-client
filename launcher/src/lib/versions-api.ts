@@ -8,7 +8,7 @@ export interface GameVersions {
   readonly isComplete: boolean;
 }
 
-export const FALLBACK_VERSIONS: GameVersions = { versions: ["26.1.2", "1.21.11"], isComplete: false };
+export const FALLBACK_VERSIONS: GameVersions = { versions: ["26.3", "1.21.11"], isComplete: false };
 
 /** While the list is being read: the short one, with nothing yet to say it will stay short. */
 export const LOADING_VERSIONS: GameVersions = { versions: FALLBACK_VERSIONS.versions, isComplete: true };

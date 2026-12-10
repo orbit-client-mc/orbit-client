@@ -70,7 +70,7 @@ public final class CoreBootstrap {
 		LOGGER.info("Orbit modules started: {}", started);
 	}
 
-	/** In development the local lang/26.1.2 files are what is being edited, so the copy on GitHub is not fetched. */
+	/** In development the local lang/26.3 files are what is being edited, so the copy on GitHub is not fetched. */
 	private static List<LangSource> languageSources() {
 		Logger logger = LogManager.getLogger("PvPClient/Lang");
 		return FabricLoader.getInstance().isDevelopmentEnvironment()

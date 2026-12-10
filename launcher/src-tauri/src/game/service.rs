@@ -18,6 +18,7 @@ use crate::game::mojang::install::InstallLock;
 use crate::modrinth::{Modrinth, ModrinthEndpoints};
 
 use super::GameError;
+use super::carry_over::carry_over;
 use super::catalog::{self, GameVersions};
 use super::command::{self, LaunchCommand, LaunchInputs};
 use super::fabric::mods::{self, Identity};
@@ -147,7 +148,7 @@ impl GameService {
             java: Mutex::new(HashMap::new()),
             changing_folder: AtomicBool::new(false),
             vanilla: None,
-            fabric: FabricPack::for_26_1_2(),
+            fabric: FabricPack::for_26_3(),
             legacy: LegacyPack::for_1_8_9(),
             fabric_endpoints: FabricEndpoints::production(),
             modrinth: Modrinth::new(ModrinthEndpoints::production()),
@@ -205,7 +206,7 @@ impl GameService {
     /// The same with `orbit` as Orbit's own jar.
     fn base_mods_with(&self, target: LaunchTarget, orbit: Option<PackMod>) -> Vec<PackMod> {
         match target {
-            LaunchTarget::Orbit2612 => {
+            LaunchTarget::Orbit263 => {
                 let mut mods = self.fabric.mods.clone();
                 mods.extend(orbit);
                 mods
@@ -664,7 +665,7 @@ impl GameService {
                 .map_err(task_failed)??;
             let newest = match &choice {
                 Downloaded::Fixed {
-                    target: LaunchTarget::Orbit2612,
+                    target: LaunchTarget::Orbit263,
                     ..
                 } => {
                     let minecraft = &self.fabric.minecraft;
@@ -692,7 +693,11 @@ impl GameService {
                         let wanted = self.base_mods_with(*target, orbit);
                         let (id, minecraft, loader) =
                             (target.id(), version.clone(), self.fabric.loader.clone());
+                        let data_dir = vanilla.data_dir.clone();
                         let (plan, returned) = tokio::task::spawn_blocking(move || {
+                            carry_over(&data_dir, &id).map_err(|error| GameError::Instance {
+                                message: error.to_string(),
+                            })?;
                             let identity = Identity {
                                 id: &id,
                                 minecraft: &minecraft,

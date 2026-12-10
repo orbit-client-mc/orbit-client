@@ -1,5 +1,8 @@
 # Textos del cliente 26.1.2
 
+> Solo para los clientes 26.1.2 ya publicados, que leen esta carpeta desde `main`: no la muevas ni la borres.
+> El cliente actual usa [`lang/26.3`](../26.3).
+
 Todo texto que ve el jugador sale de estos archivos, uno por idioma (`es.json`, `en.json`…):
 
 - **Esta carpeta**: nombres y descripciones de las tarjetas del menú de módulos y del editor del HUD.

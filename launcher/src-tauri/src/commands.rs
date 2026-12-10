@@ -4,6 +4,7 @@
 //! settings and the launcher builds and validates the arguments itself.
 
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -40,6 +41,7 @@ use crate::isolation::{self, IsolationError, IsolationStatus};
 use crate::modrinth::{ProjectPage, SearchPage, VersionSummary};
 use crate::modrinth_link;
 use crate::settings::{SavedSettings, SettingsError, SettingsStore};
+use crate::update;
 
 /// Application (client) ID baked in by `build.rs`. `None` when the build had none.
 const CLIENT_ID: Option<&str> = option_env!("PVPCLIENT_MSA_CLIENT_ID");
@@ -412,6 +414,125 @@ pub fn open_modrinth_page(app: AppHandle, url: String) -> Result<(), String> {
     let page = modrinth_link::page_url(&url).ok_or("not a page of modrinth.com")?;
     app.opener()
         .open_url(page, None::<&str>)
+        .map_err(|error| error.to_string())
+}
+
+/// The version of a newer launcher on GitHub; `None` when this one is the newest, or when the
+/// release cannot be read, which only means there is nothing to offer.
+#[tauri::command]
+pub async fn launcher_update(app: AppHandle) -> Option<String> {
+    let current = app.package_info().version.to_string();
+    match update::newer_launcher(&ReleaseSource::github(), &current).await {
+        Ok(newer) => newer,
+        Err(error) => {
+            eprintln!("could not check for a newer launcher: {error}");
+            None
+        }
+    }
+}
+
+/// Why the launcher did not update itself. The window tells the player, and offers the page.
+#[derive(Debug, serde::Serialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum UpdateFailure {
+    /// A game is open: closing the launcher now would take it down.
+    GameOpen,
+    /// The player said no to Windows' administrator prompt.
+    Declined,
+    /// Anything else. What went wrong is in the launcher's log, not sent to the window.
+    Failed,
+}
+
+impl From<update::UpdateError> for UpdateFailure {
+    fn from(error: update::UpdateError) -> Self {
+        match error {
+            update::UpdateError::Declined => Self::Declined,
+            other => failed(other),
+        }
+    }
+}
+
+fn failed(error: impl std::fmt::Display) -> UpdateFailure {
+    eprintln!("could not update the launcher: {error}");
+    UpdateFailure::Failed
+}
+
+/// One update at a time: a second press starts nothing.
+static UPDATING: AtomicBool = AtomicBool::new(false);
+
+/// Lets the next update start once this one is over, however it ended.
+struct UpdatingGuard;
+
+impl UpdatingGuard {
+    fn take() -> Option<Self> {
+        let was = UPDATING.swap(true, Ordering::AcqRel);
+        (!was).then_some(Self)
+    }
+}
+
+impl Drop for UpdatingGuard {
+    fn drop(&mut self) {
+        UPDATING.store(false, Ordering::Release);
+    }
+}
+
+fn is_game_open(state: &GameState) -> bool {
+    state.get().is_ok_and(|game| {
+        matches!(
+            game.status(),
+            GameStatus::Starting | GameStatus::Running { .. }
+        )
+    })
+}
+
+/// The launcher's window, for Windows' administrator prompt to belong to. As a number, which can
+/// cross to the thread that starts the installer.
+#[cfg(windows)]
+fn main_window_handle(app: &AppHandle) -> Option<usize> {
+    let handle = app.get_webview_window("main")?.hwnd().ok()?;
+    Some(handle.0 as usize)
+}
+
+#[cfg(not(windows))]
+fn main_window_handle(_app: &AppHandle) -> Option<usize> {
+    None
+}
+
+/// Downloads the newer launcher's installer, starts it and closes this launcher; the installer
+/// starts the new one when it is done. Returns only when that did not happen.
+#[tauri::command]
+pub async fn launcher_update_install(
+    app: AppHandle,
+    state: State<'_, GameState>,
+) -> Result<(), UpdateFailure> {
+    let Some(_updating) = UpdatingGuard::take() else {
+        return Err(failed("an update is already under way"));
+    };
+    if is_game_open(&state) {
+        return Err(UpdateFailure::GameOpen);
+    }
+    let dir = data_dir(&app).map_err(failed)?.join("updates");
+    let current = app.package_info().version.to_string();
+    let installer = update::download_installer(&ReleaseSource::github(), &current, &dir).await?;
+    // Play stays usable during the download: look again just before the launcher goes.
+    if is_game_open(&state) {
+        return Err(UpdateFailure::GameOpen);
+    }
+    let window = main_window_handle(&app);
+    tokio::task::spawn_blocking(move || {
+        update::start_installer(&installer, window.map(|handle| handle as *mut _))
+    })
+    .await
+    .map_err(failed)??;
+    app.exit(0);
+    Ok(())
+}
+
+/// Opens the newest release's page, where the installer is. The window sends no address.
+#[tauri::command]
+pub fn open_launcher_download(app: AppHandle) -> Result<(), String> {
+    app.opener()
+        .open_url(update::RELEASE_PAGE, None::<&str>)
         .map_err(|error| error.to_string())
 }
 

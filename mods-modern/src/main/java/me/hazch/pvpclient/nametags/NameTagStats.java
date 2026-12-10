@@ -3,9 +3,9 @@ package me.hazch.pvpclient.nametags;
 import java.util.Locale;
 
 /**
- * Counters since the last reset. The time per drawn name is the time of the whole name tag pass
- * (sorting, eviction and any buffer flush inside it too) divided by the names drawn, so it changes
- * with the scene: compare the cache on and off only in the same place and view.
+ * Counters since the last reset. The time per drawn name is the time of every text pass of the frame
+ * (name tags, but also signs and any other submitted text, plus eviction) divided by the names drawn,
+ * so it changes with the scene: compare the cache on and off only in the same place and view.
  */
 final class NameTagStats {
 	private long draws;

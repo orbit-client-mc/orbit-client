@@ -31,9 +31,8 @@ import net.minecraft.network.chat.Component;
 public final class ModulesScreen extends Screen {
 
 	private static final int MAX_QUERY = 32;
-	/** Key codes in this range are for characters, which arrive on their own and may be typed in the search. */
-	private static final int FIRST_PRINTABLE_KEY = 32;
-	private static final int LAST_PRINTABLE_KEY = 162;
+	/** The ISO key next to the left Shift. */
+	private static final int NON_US_BACKSLASH_KEY = 100;
 
 	private final Screen parent;
 	private final int closeKey;
@@ -63,6 +62,15 @@ public final class ModulesScreen extends Screen {
 	@Override
 	public Component getTitle() {
 		return Component.literal(GuiTexts.MODULES_TITLE.get());
+	}
+
+	/**
+	 * Typed characters only arrive while text input is on, and opening a screen turns it off. Search starts by
+	 * typing, so it stays on for as long as the screen is open.
+	 */
+	@Override
+	protected void init() {
+		minecraft.textInputManager().startTextInput(this);
 	}
 
 	@Override
@@ -127,7 +135,7 @@ public final class ModulesScreen extends Screen {
 	public boolean keyPressed(KeyEvent event) {
 		int key = event.key();
 		// Before anything else: Escape and the key that closes the screen are answers while choosing a key.
-		if (view.captureKey(key, event.scancode())) {
+		if (view.captureKey(key)) {
 			return true;
 		}
 		if (profiles != null) {
@@ -186,12 +194,16 @@ public final class ModulesScreen extends Screen {
 		return false;
 	}
 
-	private static boolean isPrintableKey(int key) {
-		return key >= FIRST_PRINTABLE_KEY && key <= LAST_PRINTABLE_KEY;
+	static boolean isPrintableKey(int key) {
+		// Keys are numbered by position: letters and digits, then space and punctuation after Return, Esc,
+		// Backspace and Tab.
+		return key >= InputConstants.KEY_A && key <= InputConstants.KEY_0
+			|| key >= InputConstants.KEY_SPACE && key <= InputConstants.KEY_SLASH
+			|| key == NON_US_BACKSLASH_KEY;
 	}
 
 	void close() {
-		minecraft.setScreen(parent);
+		minecraft.gui.setScreen(parent);
 	}
 
 	private void setQuery(String value) {
@@ -314,9 +326,9 @@ public final class ModulesScreen extends Screen {
 	void editHud(String selectedKey) {
 		if (parent instanceof HudEditorScreen editor) {
 			editor.focus(selectedKey);
-			minecraft.setScreen(editor);
+			minecraft.gui.setScreen(editor);
 		} else {
-			minecraft.setScreen(new HudEditorScreen(this, selectedKey, closeKey));
+			minecraft.gui.setScreen(new HudEditorScreen(this, selectedKey, closeKey));
 		}
 	}
 }

@@ -13,9 +13,9 @@ import { packIdOf, type PlayTarget, type FixedTarget, fixedChoice } from "./targ
  *   nojava | nojar the launch is refused for lack of Java 21 / of a built client
  *   badargs        the launch is refused because of a forbidden JVM argument
  *   signin         the launch is refused because the saved login was revoked
- *   nospace        installing 26.1.2 is refused for lack of disk space
+ *   nospace        installing 26.3 is refused for lack of disk space
  *
- * With any 26.1.2 mode chosen, the first launch "downloads" it, so progress and Cancel can be tried.
+ * With any 26.3 mode chosen, the first launch "downloads" it, so progress and Cancel can be tried.
  */
 
 const INSTANCE_DIR = "C:\\Users\\jugador\\AppData\\Roaming\\PvPClient\\instances\\default";
