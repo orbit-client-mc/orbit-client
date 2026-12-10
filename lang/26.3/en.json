@@ -2,5 +2,7 @@
 	"feature.gui.menu.description": "The key that opens the HUD editor, where you also reach the modules.",
 	"feature.gui.menu.name": "Orbit menu",
 	"feature.performance.nameTagCache.description": "Reuses the nametag text already prepared, so names are drawn in less time.",
-	"feature.performance.nameTagCache.name": "Nametag cache"
+	"feature.performance.nameTagCache.name": "Nametag cache",
+	"feature.visual.tooltipScroll.description": "When an item description does not fit, it starts at the top and the mouse wheel scrolls it.",
+	"feature.visual.tooltipScroll.name": "Long tooltips"
 }
