@@ -1,4 +1,4 @@
-import { describeExit, describeGameError } from "./game-error";
+import { describeExit, describeGameError, ISOLATION_NEEDS_ADMIN_STEP } from "./game-error";
 import type { GameError, GameFailure, GameStatus, Readiness } from "./game-types";
 import { packIdOf } from "./targets";
 
@@ -110,7 +110,7 @@ export interface GameNotice {
   readonly detail?: string;
   /** How many other problems were left out of the message. */
   readonly more?: number;
-  readonly action?: "viewLogs";
+  readonly action?: "viewLogs" | "prepareIsolation";
   /** Notices about the last launch can be closed; those about the current build go away once fixed. */
   readonly dismissible: boolean;
 }
@@ -138,7 +138,9 @@ export function gameNotice({
     launchError !== null && readiness !== null && readiness.problems.some((problem) => problem.kind === launchError.kind);
   if (launchError !== null && !repeatsAProblem) {
     const view = describeGameError(launchError);
-    return { severity: "error", message: view.message, next: view.next, detail: view.detail, dismissible: true };
+    const needsSetup = launchError.kind === "isolation" && launchError.step === ISOLATION_NEEDS_ADMIN_STEP;
+    const action = needsSetup ? ("prepareIsolation" as const) : undefined;
+    return { severity: "error", message: view.message, next: view.next, detail: view.detail, action, dismissible: true };
   }
   const exit = exitDismissed ? null : describeExit(status);
   if (exit !== null) {

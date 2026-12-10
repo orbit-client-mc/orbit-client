@@ -166,6 +166,30 @@ describe("requesting a launch", () => {
     expect(state.launchError).toBeNull();
   });
 
+  it("drops a refusal about isolation once the isolation setting changes", () => {
+    const state = apply(
+      INITIAL_GAME_STATE,
+      { type: "launchRequested" },
+      { type: "launchRejected", error: { kind: "isolation", step: "admin", message: "m" } },
+      { type: "isolationChanged" },
+    );
+
+    expect(state.launchError).toBeNull();
+  });
+
+  it("keeps any other notice when the isolation setting changes", () => {
+    const refused = apply(
+      INITIAL_GAME_STATE,
+      { type: "launchRequested" },
+      { type: "launchRejected", error: { kind: "javaNotFound", major: 21 } },
+    );
+
+    const state = gameReducer(refused, { type: "isolationChanged" });
+
+    expect(state).toBe(refused);
+    expect(state.exitDismissed).toBe(false);
+  });
+
   it("shows a crash notice again for the next crash even if the last one was dismissed", () => {
     const crashed: GameStatus = { state: "exited", code: 1, crashed: true, ranSeconds: 5 };
     const dismissed = apply(

@@ -46,7 +46,7 @@ const QUICK_CRASH_SECONDS = 20;
 const SECONDS_PER_MINUTE = 60;
 const MINUTES_PER_HOUR = 60;
 /** The step of an `isolation` error that the administrator setup fixes (`NEEDS_ADMIN_STEP`). */
-const ISOLATION_NEEDS_ADMIN_STEP = "admin";
+export const ISOLATION_NEEDS_ADMIN_STEP = "admin";
 /** The step of an `isolation` error for an instance that ran isolated (`WAS_ISOLATED_STEP`). */
 const ISOLATION_WAS_ISOLATED_STEP = "was isolated";
 
@@ -55,7 +55,7 @@ function isolationProblem(step: string): Omit<GameErrorView, "detail"> {
     case ISOLATION_NEEDS_ADMIN_STEP:
       return {
         message: "El aislamiento no está preparado en este PC.",
-        next: "Desactívalo y vuelve a activarlo en Ajustes › Seguridad para prepararlo.",
+        next: "Prepáralo con el botón de abajo (Windows pedirá permiso de administrador) y vuelve a pulsar Jugar. Para jugar sin aislar, desactívalo en Ajustes › Seguridad.",
       };
     case ISOLATION_WAS_ISOLATED_STEP:
       return {

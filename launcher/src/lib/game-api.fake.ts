@@ -11,6 +11,7 @@ import { packIdOf, type PlayTarget, type FixedTarget, fixedChoice } from "./targ
  *   flood          starts and keeps printing a line every 60 ms (to watch the log follow the output)
  *   stale          the jar is older than the sources (a warning, not a blocker)
  *   nojava | nojar the launch is refused for lack of Java 21 / of a built client
+ *   noisolation    isolation is saved on but this PC is not prepared for it
  *   badargs        the launch is refused because of a forbidden JVM argument
  *   signin         the launch is refused because the saved login was revoked
  *   nospace        installing 26.3 is refused for lack of disk space
@@ -85,6 +86,8 @@ export function createFakeGameApi(params: URLSearchParams): GameApi {
         return { kind: "javaNotFound", major: 21 };
       case "nojar":
         return { kind: "projectJarMissing", libsDir: "C:\\Users\\jugador\\IdeaProjects\\PvPClient\\build\\libs" };
+      case "noisolation":
+        return { kind: "isolation", step: "admin", message: "cannot open C:\\, C:\\Users to the game" };
       case "badargs":
         return { kind: "invalidJvmArgs", arg: "-javaagent:evil.jar", code: "agent" };
       case "signin":

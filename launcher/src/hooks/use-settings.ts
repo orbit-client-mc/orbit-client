@@ -51,7 +51,7 @@ export function useSettings(api: SettingsApi, loaded: LoadedSettings): SettingsC
       setIsolateGame(enabled);
       return null;
     } catch (error) {
-      return describeIsolationError(error);
+      return describeIsolationError(error, enabled && isolateGame);
     }
   }
 

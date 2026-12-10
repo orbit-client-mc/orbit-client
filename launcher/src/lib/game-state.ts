@@ -33,6 +33,7 @@ export type GameAction =
   | { readonly type: "launchAccepted" }
   | { readonly type: "launchRejected"; readonly error: GameFailure }
   | { readonly type: "noticeDismissed" }
+  | { readonly type: "isolationChanged" }
   | { readonly type: "progressReported"; readonly progress: InstallProgress }
   | { readonly type: "readinessLoaded"; readonly readiness: Readiness }
   | { readonly type: "readinessFailed"; readonly error: GameFailure };
@@ -74,6 +75,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return gamePhase(state) === "starting" ? { ...state, progress: action.progress } : state;
     case "noticeDismissed":
       return { ...state, launchError: null, exitDismissed: true };
+    case "isolationChanged":
+      // A refusal about it no longer holds, and its button would turn the setting back on.
+      return state.launchError?.kind === "isolation" ? { ...state, launchError: null } : state;
     case "readinessLoaded":
       return { ...state, readiness: action.readiness, readinessError: null };
     case "readinessFailed":

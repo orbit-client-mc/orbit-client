@@ -228,6 +228,20 @@ describe("gameNotice", () => {
     expect(notice?.message).toContain("Java 21");
   });
 
+  it("offers to prepare isolation when only the administrator setup is missing", () => {
+    const notice = gameNotice({ ...base, launchError: { kind: "isolation", step: "admin", message: "C:\\" } });
+
+    expect(notice).toMatchObject({ severity: "error", dismissible: true, action: "prepareIsolation" });
+  });
+
+  it("offers no preparation for an isolation failure the administrator setup does not fix", () => {
+    for (const step of ["parent folders", "was isolated", "start"]) {
+      const notice = gameNotice({ ...base, launchError: { kind: "isolation", step, message: "m" } });
+
+      expect(notice?.action, step).toBeUndefined();
+    }
+  });
+
   it("reports a crash, points at the logs and the log file, and can be closed", () => {
     const notice = gameNotice({ ...base, status: crashed });
 
