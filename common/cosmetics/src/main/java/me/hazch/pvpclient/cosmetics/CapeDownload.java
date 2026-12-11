@@ -50,7 +50,7 @@ public final class CapeDownload {
 	/** What to tell the player about the last link, resolved when asked so it follows the game's language. */
 	private volatile Supplier<String> status = () -> "";
 
-	CapeDownload(Path folder) {
+	public CapeDownload(Path folder) {
 		// A thread for each: one that has been given up on may still hold its own.
 		this(folder, new LinkDownloader()::download, task -> {
 			Thread thread = new Thread(task, "PvPClient cape link");
@@ -89,7 +89,7 @@ public final class CapeDownload {
 	}
 
 	/** True once for each image that arrived. */
-	boolean takeArrival() {
+	public boolean takeArrival() {
 		return hasArrived.getAndSet(false);
 	}
 

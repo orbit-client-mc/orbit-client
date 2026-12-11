@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import com.google.gson.JsonObject;
@@ -26,6 +28,9 @@ final class BuiltInModules {
 	static final Path UI_FOLDER = LANG_FOLDER.resolve("ui");
 	private static final Path SOURCES = Path.of("src", "main", "java");
 	private static final Path SHARED = Path.of("..", "common");
+	private static final Path BUILD_FILE = Path.of("build.gradle.kts");
+	private static final Pattern NESTED_PROJECT =
+		Pattern.compile("include\\(\"me\\.hazch\\.pvpclient\\.common:(\\w+)\"\\)");
 	private static final Path MANIFEST = Path.of("src", "main", "resources", "fabric.mod.json");
 	/** Languages whose files must have every text; others may be partial and fall back to English. */
 	static final List<String> COMPLETE_LANGUAGES = List.of("es", "en");
@@ -43,12 +48,13 @@ final class BuiltInModules {
 		return modules;
 	}
 
-	/** The Java sources this client ships: its own, then the shared code's in {@code common/}. */
+	/** The Java sources this client ships: its own, then those of the {@code common/} projects it nests. */
 	static List<Path> sourceFolders() throws IOException {
 		List<Path> sources = new ArrayList<>();
 		sources.add(SOURCES);
-		try (Stream<Path> shared = Files.list(SHARED)) {
-			shared.map(project -> project.resolve(SOURCES)).filter(Files::isDirectory).sorted().forEach(sources::add);
+		Matcher nested = NESTED_PROJECT.matcher(Files.readString(BUILD_FILE));
+		while (nested.find()) {
+			sources.add(SHARED.resolve(nested.group(1)).resolve(SOURCES));
 		}
 		return sources;
 	}

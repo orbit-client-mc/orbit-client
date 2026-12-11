@@ -31,6 +31,7 @@ dependencies {
     include("me.hazch.pvpclient.common:core")
     include("me.hazch.pvpclient.common:gui")
     include("me.hazch.pvpclient.common:shaders")
+    include("me.hazch.pvpclient.common:cosmetics")
 
     featureModules.forEach { module ->
         implementation(project(module.path, "namedElements"))
