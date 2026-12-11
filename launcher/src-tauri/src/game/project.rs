@@ -15,7 +15,15 @@ pub const PROJECT_DIR_ENV: &str = "PVPCLIENT_PROJECT_DIR";
 
 /// Folders (under the project) whose files, when newer than the jar, make it stale.
 const SOURCE_ROOTS: &[&str] = &["legacy/src", "legacy/modules", "common"];
-const IGNORED_FOLDERS: &[&str] = &["build", ".gradle", "node_modules", ".git", "run"];
+const IGNORED_FOLDERS: &[&str] = &[
+    "build",
+    "bin",
+    "logs",
+    ".gradle",
+    "node_modules",
+    ".git",
+    "run",
+];
 const NOT_THE_CLIENT: &[&str] = &["-sources.jar", "-dev.jar", "-javadoc.jar"];
 
 /// The client repository the 1.8.9 client is started from: `PVPCLIENT_PROJECT_DIR`, or in a debug
@@ -265,6 +273,19 @@ mod tests {
             jar.newest_source.as_deref(),
             Some("common/shaders/src/A.java")
         );
+    }
+
+    #[test]
+    fn ide_output_and_test_logs_inside_the_sources_do_not_count() {
+        let root = tempfile::tempdir().unwrap();
+        touch(
+            &root.path().join("legacy/build/libs/pvpclient-1.jar"),
+            at(1000),
+        );
+        touch(&root.path().join("common/core/bin/main/A.class"), at(10));
+        touch(&root.path().join("common/core/logs/latest.log"), at(10));
+
+        assert!(!locate_jar(root.path()).unwrap().is_stale());
     }
 
     #[test]

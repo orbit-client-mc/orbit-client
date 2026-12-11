@@ -21,7 +21,7 @@ It launches a specific, performance-tuned 1.8.9 client (generational ZGC and fix
 ## Operating Context
 - The game is the `pvpclient` Fabric (Ornithe) mod jar for Minecraft 1.8.9, built with Loom; its feature modules (`auth`, `core`, `gui`, `hud`, `network`, `performance`, `pvp`, `security`, `visual`) are bundled inside it via jar-in-jar.
 - Required runtime: Java 21 or newer, Fabric Loader 0.20.1 or newer, legacy-lwjgl3 1.4.x. The client needs `--add-exports=jdk.naming.dns/com.sun.jndi.dns=ALL-UNNAMED`; the dev profile also uses `-XX:+UseZGC -XX:+ZGenerational`, fixed `-Xms/-Xmx`, `-XX:+AlwaysPreTouch`, `-XX:+DisableExplicitGC`, `-XX:ReservedCodeCacheSize=512m`, and an optional `-Dpvpclient.msaClientId=<id>`.
-- The in-game `auth` module already implements Microsoft login (device code flow, then Xbox Live, XSTS and Minecraft services) with a refresh-token store, using the public Azure client ID in `gradle.properties` (`msa_client_id`).
+- The in-game `auth` module already implements Microsoft login (device code flow, then Xbox Live, XSTS and Minecraft services) with a refresh-token store, using the public Azure client ID in `legacy/gradle.properties` (`msa_client_id`).
 
 ## Capabilities and Constraints
 v1 scope, confirmed by the user:
@@ -44,7 +44,7 @@ Standing visual preference (user, in their own words: "me gusta el estándar de 
 Craft-bar products (user-confirmed): Lunar Client, Badlion Client, Modrinth App, Feather Client, Prism Launcher.
 
 ## Evidence on Hand
-- Working game jar: `build/libs/pvpclient-0.1.0+mc1.8.9.jar` (remapped to intermediary; may lag the working tree).
+- Working game jar: `legacy/build/libs/pvpclient-0.1.0+mc1.8.9.jar` (remapped to intermediary; may lag the working tree).
 - Working Microsoft login code and tests under `legacy/modules/auth`.
 - No real server list, news feed, screenshots, skins or brand assets are available for the launcher: any such content in designs must be labeled synthetic and not presented as real.
 

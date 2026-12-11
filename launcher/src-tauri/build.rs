@@ -13,7 +13,7 @@ fn main() {
     match client_id() {
         Some(id) => println!("cargo:rustc-env={VARIABLE}={id}"),
         None => println!(
-            "cargo:warning=no Microsoft client ID: set {VARIABLE} or {GRADLE_KEY} in gradle.properties; \
+            "cargo:warning=no Microsoft client ID: set {VARIABLE} or {GRADLE_KEY} in legacy/gradle.properties; \
              signing in will be unavailable"
         ),
     }

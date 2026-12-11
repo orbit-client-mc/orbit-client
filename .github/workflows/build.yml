@@ -40,7 +40,7 @@ jobs:
           tauri=$(jq -r .version launcher/src-tauri/tauri.conf.json)
           npm=$(jq -r .version launcher/package.json)
           cargo=$(sed -n 's/^version = "\(.*\)"/\1/p' launcher/src-tauri/Cargo.toml | head -n1)
-          echo "gradle.properties=$client modern=$modern tauri.conf.json=$tauri package.json=$npm Cargo.toml=$cargo"
+          echo "legacy=$client modern=$modern tauri.conf.json=$tauri package.json=$npm Cargo.toml=$cargo"
           for other in "$modern" "$tauri" "$npm" "$cargo"; do
             if [ "$other" != "$client" ]; then
               echo "::error::Las versiones no coinciden: súbelas todas a la vez."
