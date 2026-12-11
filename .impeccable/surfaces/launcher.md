@@ -13,7 +13,7 @@ Audience, job, task: Minecraft 1.8.9 PvP players who open the launcher to press 
 
 Proof and content: real feature names and descriptions from the in-game GUI (Interpolación adaptativa, Perfilador, Culling de entidades, VSync adaptativo, Nubes en caché, Nametags por lotes, Texto por lotes, Quitar retraso de golpe, Raw input). Servers, news dates and boot timings are synthetic until real sources exist.
 
-Constraints: shadcn/ui components only for controls; tokens identical to the in-game GUI (`modules/gui/.../Theme.java`); Geist and Geist Mono; Spanish copy; keyboard operable; reduced motion respected. No cards anywhere in the launcher (user decision): no bordered boxes grouping content, no card grids; structure comes from rows, hairlines, group headers and whitespace.
+Constraints: shadcn/ui components only for controls; tokens identical to the in-game GUI (`mod/common/gui/.../Theme.java`); Geist and Geist Mono; Spanish copy; keyboard operable; reduced motion respected. No cards anywhere in the launcher (user decision): no bordered boxes grouping content, no card grids; structure comes from rows, hairlines, group headers and whitespace.
 
 Chosen direction: the category standard (dark launcher in the vein of Lunar Client), layout "Perfiles", colourway "Blanco, como el juego". The user took the standing exit on purpose; convention is the commitment, executed at full craft. Craft bar: Lunar Client, Badlion Client, Modrinth App, Feather Client, Prism Launcher.
 

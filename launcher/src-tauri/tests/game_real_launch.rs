@@ -1,6 +1,6 @@
 //! Starts the real client from this repository's build, through the launcher's own code.
 //!
-//! Ignored by default: it needs Java 21, `build/libs/pvpclient-*.jar` and the Gradle and Loom caches,
+//! Ignored by default: it needs Java 21, `mod/legacy/build/libs/pvpclient-*.jar` and the Gradle and Loom caches,
 //! and it opens the game window for about half a minute. It uses an offline session (a placeholder
 //! token), so it never touches an account, and a throwaway game folder, so it never touches
 //! `%APPDATA%`. Run it with:

@@ -2,11 +2,11 @@
 besides its own jar, pinned by address, size and hash, so the launcher can start it on a PC without
 this repository's build.
 
-Run it from the repository root after `./gradlew :configureClientLaunch`, which writes Loom's
-classpath list: it reads that list and hashes the files Gradle already has. A file is only
+Run it from the repository root after `./gradlew :configureClientLaunch` in mod/legacy/, which writes
+Loom's classpath list: it reads that list and hashes the files Gradle already has. A file is only
 pinned to a repository whose own published SHA-1 matches the local copy.
 
-    ./gradlew :configureClientLaunch
+    (cd mod/legacy && ./gradlew :configureClientLaunch)
     python launcher/scripts/pin_1_8_9.py
 """
 
@@ -19,7 +19,7 @@ import urllib.error
 import urllib.request
 
 MINECRAFT = "1.8.9"
-CLASSPATH_LIST = os.path.join(".gradle", "loom-cache", "remapClasspath.txt")
+CLASSPATH_LIST = os.path.join("mod", "legacy", ".gradle", "loom-cache", "remapClasspath.txt")
 OUT = os.path.join("launcher", "src-tauri", "src", "game", "sources", "pack-1.8.9.json")
 # Tried in this order; the first whose checksum matches wins. The first two are already trusted
 # by the launcher for other files.

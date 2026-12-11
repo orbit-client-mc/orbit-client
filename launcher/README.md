@@ -12,8 +12,8 @@ pnpm tauri dev
 
 ## De dónde sale el cliente 1.8.9
 
-- **`pnpm tauri dev`** (build de depuración) o **`PVPCLIENT_PROJECT_DIR`**: inicia el jar de `build/libs`
-  con las dependencias que Loom ya resolvió. Antes hay que ejecutar `.\gradlew remapJar` en el proyecto.
+- **`pnpm tauri dev`** (build de depuración) o **`PVPCLIENT_PROJECT_DIR`**: inicia el jar de `mod/legacy/build/libs`
+  con las dependencias que Loom ya resolvió. Antes hay que ejecutar `.\gradlew remapJar` en `mod/legacy/`.
 - **El instalador** (build de release, sin la variable): descarga el jar de la última release de GitHub y
   las dependencias que fija `src-tauri/src/game/sources/pack-1.8.9.json`.
 
@@ -21,7 +21,9 @@ Si cambian las dependencias del 1.8.9 (loader, OSL, legacy-lwjgl3…), vuelve a 
 raíz del repositorio:
 
 ```powershell
+cd mod\legacy
 .\gradlew :configureClientLaunch
+cd ..\..
 python launcher/scripts/pin_1_8_9.py
 ```
 
