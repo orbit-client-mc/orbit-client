@@ -15,7 +15,7 @@
   "feature.cosmetics.cape.description": "Imagen, GIF o enlace como capa, que solo ves tú. Se edita en las opciones de skin.",
 
   "feature.font.customFont.name": "Fuente personalizada",
-  "feature.font.customFont.description": "Cambia la letra del juego. Para usar la tuya, pon un .ttf u .otf en config/pvpclient-fonts.",
+  "feature.font.customFont.description": "Cambia la letra del juego. Algunas se bajan de internet; la tuya va en config/pvpclient-fonts.",
 
   "feature.gui.menu.name": "Menú de Orbit",
   "feature.gui.menu.description": "La tecla que abre el editor del HUD; desde ahí entras a los módulos.",

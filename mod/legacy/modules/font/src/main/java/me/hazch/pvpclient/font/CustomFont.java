@@ -3,6 +3,7 @@ package me.hazch.pvpclient.font;
 import java.awt.Font;
 import java.awt.FontFormatException;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -10,6 +11,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
+import me.hazch.pvpclient.font.download.FontStore;
 import me.hazch.pvpclient.gui.render.UiFonts;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
@@ -32,10 +34,14 @@ public final class CustomFont {
 	private static final Logger LOGGER = LogManager.getLogger("PvPClient/Font");
 	private static final Identifier ASCII_PAGE = new Identifier("textures/font/ascii.png");
 	private static final String FOLDER = "pvpclient-fonts";
+	/** Inside it, so that a downloaded font is not taken for the player's own. */
+	private static final String DOWNLOADS = "cdn";
 	private static final int UNITS_PER_CELL = 8;
 	/** Pixels per unit follow the GUI scale, so that text in the GUI is pixel for pixel. */
 	private static final int MIN_SCALE = 2;
 	private static final int MAX_SCALE = 8;
+
+	private static final FontStore STORE = new FontStore(folder().resolve(DOWNLOADS));
 
 	/** The settings the page on screen was made with. */
 	private static Settings applied = Settings.OFF;
@@ -97,6 +103,7 @@ public final class CustomFont {
 
 	/** Once per tick: after a setting changes, or the GUI scale, makes the font again. */
 	static void tick(Minecraft minecraft) {
+		STORE.collect();
 		if (minecraft.textRenderer == null || Settings.current(minecraft).equals(applied)) {
 			return;
 		}
@@ -124,6 +131,12 @@ public final class CustomFont {
 		if (face.bundled() != null) {
 			return Optional.of(UiFonts.load(face.bundled()));
 		}
+		if (face.remote() != null) {
+			// Empty while it downloads: the game's font stays until tick() sees it arrive.
+			Optional<byte[]> data = STORE.load(face.remote());
+			return data.isEmpty() ? Optional.empty()
+				: Optional.of(Font.createFont(Font.TRUETYPE_FONT, new ByteArrayInputStream(data.get())));
+		}
 		Optional<Path> file = UserFonts.first(folder());
 		if (file.isEmpty()) {
 			LOGGER.warn("There is no .ttf or .otf file in {}; keeping the game's font", folder());
@@ -134,10 +147,12 @@ public final class CustomFont {
 		}
 	}
 
-	private record Settings(boolean isOn, FontFace face, boolean overridesPack, int size, boolean isSmooth, int cell) {
+	/** @param downloads how many fonts had arrived, so that one arriving counts as a change */
+	private record Settings(boolean isOn, FontFace face, boolean overridesPack, int size, boolean isSmooth, int cell,
+			int downloads) {
 
 		/** Off, the other settings do not matter. */
-		static final Settings OFF = new Settings(false, FontFace.GEIST, false, 0, false, 0);
+		static final Settings OFF = new Settings(false, FontFace.GEIST, false, 0, false, 0, 0);
 
 		static Settings current(Minecraft minecraft) {
 			if (!ClientConfig.get(FontOptions.ENABLED)) {
@@ -145,7 +160,8 @@ public final class CustomFont {
 			}
 			int scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, new Window(minecraft).getScale()));
 			return new Settings(true, ClientConfig.get(FontOptions.FACE), ClientConfig.get(FontOptions.OVERRIDE_PACK),
-				ClientConfig.get(FontOptions.SIZE), ClientConfig.get(FontOptions.SMOOTH), UNITS_PER_CELL * scale);
+				ClientConfig.get(FontOptions.SIZE), ClientConfig.get(FontOptions.SMOOTH), UNITS_PER_CELL * scale,
+				STORE.arrivals());
 		}
 	}
 }

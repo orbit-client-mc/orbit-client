@@ -24,7 +24,7 @@ class FontModuleTest {
 	}
 
 	@ParameterizedTest
-	@EnumSource(value = FontFace.class, names = "FILE", mode = EnumSource.Mode.EXCLUDE)
+	@EnumSource(value = FontFace.class, names = {"GEIST", "GEIST_BOLD", "MONO"})
 	void everyBundledFaceCanBeLoaded(FontFace face) throws IOException, FontFormatException {
 		Font font = UiFonts.load(face.bundled());
 

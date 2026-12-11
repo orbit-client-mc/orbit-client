@@ -32,7 +32,7 @@ public final class FontModule implements ClientModule {
 	public List<Feature> features() {
 		return List.of(
 			Feature.toggle("customFont", "Fuente personalizada",
-				"Cambia la letra del juego. Para usar la tuya, pon un .ttf u .otf en config/pvpclient-fonts.",
+				"Cambia la letra del juego. Algunas se bajan de internet; la tuya va en config/pvpclient-fonts.",
 				FeatureCategory.VISUAL, FontOptions.ENABLED)
 				.withSettings(
 					Setting.of(FontOptions.FACE, "Fuente", FontFace::label),
