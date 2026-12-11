@@ -4,7 +4,7 @@ use std::{env, fs};
 const VARIABLE: &str = "PVPCLIENT_MSA_CLIENT_ID";
 /// The game's own Gradle build keeps the same client ID, so a checkout of the whole repository
 /// builds the launcher with no setup.
-const GRADLE_PROPERTIES: &str = "../../legacy/gradle.properties";
+const GRADLE_PROPERTIES: &str = "../../mod/legacy/gradle.properties";
 const GRADLE_KEY: &str = "msa_client_id";
 
 fn main() {
@@ -13,7 +13,7 @@ fn main() {
     match client_id() {
         Some(id) => println!("cargo:rustc-env={VARIABLE}={id}"),
         None => println!(
-            "cargo:warning=no Microsoft client ID: set {VARIABLE} or {GRADLE_KEY} in legacy/gradle.properties; \
+            "cargo:warning=no Microsoft client ID: set {VARIABLE} or {GRADLE_KEY} in mod/legacy/gradle.properties; \
              signing in will be unavailable"
         ),
     }

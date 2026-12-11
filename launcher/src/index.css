@@ -5,7 +5,7 @@
 @import "@fontsource-variable/geist-mono";
 
 /*
- * Single dark theme. Every value mirrors the in-game GUI (common/gui/.../render/Theme.java),
+ * Single dark theme. Every value mirrors the in-game GUI (mod/common/gui/.../render/Theme.java),
  * the shadcn zinc dark palette, so the launcher and the client read as one product.
  */
 :root {

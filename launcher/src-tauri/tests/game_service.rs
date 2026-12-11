@@ -71,7 +71,7 @@ fn world(with_jar: bool) -> World {
         .map(|p| p.to_string_lossy().into_owned())
         .collect();
     write(
-        &project.join("legacy/.gradle/loom-cache/remapClasspath.txt"),
+        &project.join("mod/legacy/.gradle/loom-cache/remapClasspath.txt"),
         list.join(";").as_bytes(),
     );
 
@@ -85,7 +85,7 @@ fn world(with_jar: bool) -> World {
     fs::create_dir_all(loom.join("assets/objects")).unwrap();
     if with_jar {
         write(
-            &project.join("legacy/build/libs/pvpclient-0.1.0+mc1.8.9.jar"),
+            &project.join("mod/legacy/build/libs/pvpclient-0.1.0+mc1.8.9.jar"),
             b"client build",
         );
     }
@@ -157,7 +157,7 @@ async fn readiness_lists_every_problem_at_once() {
     fs::remove_file(
         world
             .project
-            .join("legacy/.gradle/loom-cache/remapClasspath.txt"),
+            .join("mod/legacy/.gradle/loom-cache/remapClasspath.txt"),
     )
     .unwrap();
     let recorder = Recorder::new();

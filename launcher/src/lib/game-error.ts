@@ -134,7 +134,7 @@ export function describeGameError(failure: GameFailure): GameErrorView {
     case "projectJarMissing":
       return {
         message: "Todavía no hay un cliente compilado para iniciar.",
-        next: `Ejecuta «gradlew remapJar» en la carpeta legacy del proyecto. El launcher busca el jar en ${failure.libsDir}.`,
+        next: `Ejecuta «gradlew remapJar» en la carpeta mod/legacy del proyecto. El launcher busca el jar en ${failure.libsDir}.`,
       };
     case "clientUnavailable":
       return {
@@ -145,13 +145,13 @@ export function describeGameError(failure: GameFailure): GameErrorView {
     case "classpathListMissing":
       return {
         message: "Faltan las dependencias que Gradle prepara para el juego.",
-        next: "Ejecuta «gradlew remapJar» una vez en la carpeta legacy del proyecto para generarlas.",
+        next: "Ejecuta «gradlew remapJar» una vez en la carpeta mod/legacy del proyecto para generarlas.",
         detail: failure.path,
       };
     case "filesMissing":
       return {
         message: "Faltan archivos de Minecraft en la caché de Gradle.",
-        next: "Ejecuta «gradlew runClient» una vez en la carpeta legacy del proyecto para que se descarguen.",
+        next: "Ejecuta «gradlew runClient» una vez en la carpeta mod/legacy del proyecto para que se descarguen.",
         detail: `${failure.what}: ${failure.path}`,
       };
     case "invalidJvmArgs":

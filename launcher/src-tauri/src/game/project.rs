@@ -1,4 +1,4 @@
-//! The client build this launcher starts: the jar `gradlew remapJar` leaves in `legacy/build/libs`.
+//! The client build this launcher starts: the jar `gradlew remapJar` leaves in `mod/legacy/build/libs`.
 //!
 //! The launcher never builds it. It only says when the jar is older than the code beside it, because
 //! an old jar silently starts an old client (a module added since is simply missing).
@@ -14,7 +14,7 @@ use serde::Serialize;
 pub const PROJECT_DIR_ENV: &str = "PVPCLIENT_PROJECT_DIR";
 
 /// Folders (under the project) whose files, when newer than the jar, make it stale.
-const SOURCE_ROOTS: &[&str] = &["legacy/src", "legacy/modules", "common"];
+const SOURCE_ROOTS: &[&str] = &["mod/legacy/src", "mod/legacy/modules", "mod/common"];
 const IGNORED_FOLDERS: &[&str] = &[
     "build",
     "bin",
@@ -80,7 +80,7 @@ impl ProjectJar {
 
 /// Where the repository's 1.8.9 build leaves its jar.
 pub fn libs_dir(root: &Path) -> PathBuf {
-    root.join("legacy").join("build").join("libs")
+    root.join("mod").join("legacy").join("build").join("libs")
 }
 
 /// The newest client jar in [`libs_dir`], or `None` when there is none.
@@ -173,7 +173,7 @@ mod tests {
     #[test]
     fn picks_the_newest_client_jar_and_ignores_sources_and_other_files() {
         let root = tempfile::tempdir().unwrap();
-        let libs = root.path().join("legacy/build/libs");
+        let libs = root.path().join("mod/legacy/build/libs");
         touch(&libs.join("pvpclient-0.1.0.jar"), at(500));
         touch(&libs.join("pvpclient-0.2.0.jar"), at(100));
         touch(&libs.join("pvpclient-0.3.0-sources.jar"), at(10));
@@ -193,7 +193,7 @@ mod tests {
             "{root:?}"
         );
         assert!(
-            root.join("legacy/settings.gradle.kts").is_file(),
+            root.join("mod/legacy/settings.gradle.kts").is_file(),
             "{root:?} is not the repository"
         );
     }
@@ -220,11 +220,11 @@ mod tests {
     fn a_jar_newer_than_every_source_is_up_to_date() {
         let root = tempfile::tempdir().unwrap();
         touch(
-            &root.path().join("legacy/modules/pvp/src/Main.java"),
+            &root.path().join("mod/legacy/modules/pvp/src/Main.java"),
             at(1000),
         );
         touch(
-            &root.path().join("legacy/build/libs/pvpclient-1.jar"),
+            &root.path().join("mod/legacy/build/libs/pvpclient-1.jar"),
             at(10),
         );
 
@@ -238,15 +238,18 @@ mod tests {
     fn sources_newer_than_the_jar_make_it_stale_and_name_the_newest() {
         let root = tempfile::tempdir().unwrap();
         touch(
-            &root.path().join("legacy/build/libs/pvpclient-1.jar"),
+            &root.path().join("mod/legacy/build/libs/pvpclient-1.jar"),
             at(1000),
         );
-        touch(&root.path().join("legacy/modules/pvp/src/A.java"), at(500));
         touch(
-            &root.path().join("legacy/modules/visual/src/B.java"),
+            &root.path().join("mod/legacy/modules/pvp/src/A.java"),
+            at(500),
+        );
+        touch(
+            &root.path().join("mod/legacy/modules/visual/src/B.java"),
             at(50),
         );
-        touch(&root.path().join("legacy/src/main/C.java"), at(2000));
+        touch(&root.path().join("mod/legacy/src/main/C.java"), at(2000));
 
         let jar = locate_jar(root.path()).unwrap();
 
@@ -254,7 +257,7 @@ mod tests {
         assert_eq!(jar.newer_sources, 2);
         assert_eq!(
             jar.newest_source.as_deref(),
-            Some("legacy/modules/visual/src/B.java")
+            Some("mod/legacy/modules/visual/src/B.java")
         );
     }
 
@@ -262,16 +265,16 @@ mod tests {
     fn shared_code_newer_than_the_jar_makes_it_stale() {
         let root = tempfile::tempdir().unwrap();
         touch(
-            &root.path().join("legacy/build/libs/pvpclient-1.jar"),
+            &root.path().join("mod/legacy/build/libs/pvpclient-1.jar"),
             at(1000),
         );
-        touch(&root.path().join("common/shaders/src/A.java"), at(10));
+        touch(&root.path().join("mod/common/shaders/src/A.java"), at(10));
 
         let jar = locate_jar(root.path()).unwrap();
 
         assert_eq!(
             jar.newest_source.as_deref(),
-            Some("common/shaders/src/A.java")
+            Some("mod/common/shaders/src/A.java")
         );
     }
 
@@ -279,11 +282,14 @@ mod tests {
     fn ide_output_and_test_logs_inside_the_sources_do_not_count() {
         let root = tempfile::tempdir().unwrap();
         touch(
-            &root.path().join("legacy/build/libs/pvpclient-1.jar"),
+            &root.path().join("mod/legacy/build/libs/pvpclient-1.jar"),
             at(1000),
         );
-        touch(&root.path().join("common/core/bin/main/A.class"), at(10));
-        touch(&root.path().join("common/core/logs/latest.log"), at(10));
+        touch(
+            &root.path().join("mod/common/core/bin/main/A.class"),
+            at(10),
+        );
+        touch(&root.path().join("mod/common/core/logs/latest.log"), at(10));
 
         assert!(!locate_jar(root.path()).unwrap().is_stale());
     }
@@ -292,11 +298,13 @@ mod tests {
     fn build_output_inside_the_sources_does_not_count() {
         let root = tempfile::tempdir().unwrap();
         touch(
-            &root.path().join("legacy/build/libs/pvpclient-1.jar"),
+            &root.path().join("mod/legacy/build/libs/pvpclient-1.jar"),
             at(1000),
         );
         touch(
-            &root.path().join("legacy/modules/pvp/build/classes/A.class"),
+            &root
+                .path()
+                .join("mod/legacy/modules/pvp/build/classes/A.class"),
             at(10),
         );
 
