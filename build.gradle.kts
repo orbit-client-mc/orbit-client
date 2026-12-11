@@ -33,6 +33,7 @@ dependencies {
     include("me.hazch.pvpclient.common:shaders")
     include("me.hazch.pvpclient.common:cosmetics")
     include("me.hazch.pvpclient.common:diagnostics")
+    include("me.hazch.pvpclient.common:performance")
 
     featureModules.forEach { module ->
         implementation(project(module.path, "namedElements"))
