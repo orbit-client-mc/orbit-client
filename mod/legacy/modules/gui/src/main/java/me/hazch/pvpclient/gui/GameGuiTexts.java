@@ -11,7 +11,7 @@ public final class GameGuiTexts {
 	public static final LangText SERVER_LIST = LangText.of("text.gui.menu.serverList", "Lista de servidores");
 
 	// Font browser
-	public static final LangText BROWSE_FONTS = LangText.of("text.gui.fonts.browse", "Examinar fuentes");
+	public static final LangText BROWSE_FONTS = LangText.of("text.gui.fonts.browse", "Examinar");
 	public static final LangText FONTS_TITLE = LangText.of("text.gui.fonts.title", "Fuentes");
 	public static final LangText FONTS_DESCRIPTION = LangText.of("text.gui.fonts.description",
 		"Fuentes de Fontsource. Se bajan de internet al instalarlas.");
@@ -32,6 +32,8 @@ public final class GameGuiTexts {
 		"No se pudo bajar. Revisa tu conexión.");
 	public static final LangText FONT_TOO_BIG = LangText.of("text.gui.fonts.tooBig", "El archivo es demasiado grande.");
 	public static final LangText FONT_UNUSABLE = LangText.of("text.gui.fonts.unusable", "Esta fuente no sirve para el juego.");
+	public static final LangText FONT_MISSING = LangText.of("text.gui.fonts.missing",
+		"Esta fuente no tiene archivo para bajar.");
 	public static final LangText FONT_ALL = LangText.of("text.gui.fonts.all", "Todas");
 	public static final LangText FONT_SANS_SERIF = LangText.of("text.gui.fonts.sansSerif", "Sans");
 	public static final LangText FONT_SERIF = LangText.of("text.gui.fonts.serif", "Serif");

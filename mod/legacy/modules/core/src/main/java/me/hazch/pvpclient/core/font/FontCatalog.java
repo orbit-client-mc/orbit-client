@@ -16,8 +16,14 @@ public interface FontCatalog {
 
 	enum Status { AVAILABLE, DOWNLOADING, INSTALLED, IN_USE, FAILED }
 
-	/** Why a font could not be installed. */
-	enum Problem { DOWNLOAD, TOO_BIG, UNUSABLE }
+	/** Why a font could not be installed; only {@link #DOWNLOAD} is worth trying again. */
+	enum Problem {
+		DOWNLOAD, TOO_BIG, UNUSABLE, MISSING;
+
+		public boolean canRetry() {
+			return this == DOWNLOAD;
+		}
+	}
 
 	/**
 	 * @param id       a lowercase slug, safe to put in a path and in an address

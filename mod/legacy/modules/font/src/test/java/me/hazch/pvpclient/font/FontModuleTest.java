@@ -6,6 +6,8 @@ import java.awt.Font;
 import java.awt.FontFormatException;
 import java.io.IOException;
 
+import me.hazch.pvpclient.core.font.FontCatalog;
+import me.hazch.pvpclient.core.module.ModuleFeature;
 import me.hazch.pvpclient.core.module.Setting;
 import me.hazch.pvpclient.gui.render.UiFonts;
 import org.junit.jupiter.api.Test;
@@ -13,6 +15,13 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 class FontModuleTest {
+
+	@Test
+	void theCardIsTheOneTheFontBrowserOpensFrom() {
+		FontModule module = new FontModule();
+
+		assertThat(new ModuleFeature(module.id(), module.features().get(0)).key()).isEqualTo(FontCatalog.FEATURE_KEY);
+	}
 
 	@Test
 	void theModuleDeclaresOneCardWithItsOptions() {

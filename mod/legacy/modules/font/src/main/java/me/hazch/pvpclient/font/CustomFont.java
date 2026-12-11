@@ -78,10 +78,12 @@ public final class CustomFont {
 		if (!settings.isOn()) {
 			return original;
 		}
+		boolean isFontStage = false;
 		try {
 			if (!settings.overridesPack() && isFromPack(minecraft)) {
 				return original;
 			}
+			isFontStage = true;
 			Optional<Font> font = load(settings);
 			if (font.isEmpty()) {
 				return original;
@@ -92,7 +94,9 @@ public final class CustomFont {
 		} catch (IOException | FontFormatException | RuntimeException | InternalError e) {
 			// InternalError: Java2D's answer to some odd outlines. Left through, the game would crash on every start.
 			LOGGER.error("Could not make the font page with {}; keeping the game's", settings.face(), e);
-			settings.remote().ifPresent(STORE::markUnusable);
+			if (isFontStage) {
+				settings.remote().ifPresent(STORE::markUnusable);
+			}
 			return original;
 		}
 	}

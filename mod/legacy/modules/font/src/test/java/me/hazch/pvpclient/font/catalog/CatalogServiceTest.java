@@ -198,6 +198,36 @@ class CatalogServiceTest {
 	}
 
 	@Test
+	void reportsAFontWithNoFileOnTheCdn() {
+		fontFailure = new java.io.FileNotFoundException("404");
+		CatalogService service = service();
+		service.use("lora");
+		run();
+		store.collect();
+
+		assertThat(service.problem("lora")).isEqualTo(Problem.MISSING);
+		assertThat(Problem.MISSING.canRetry()).isFalse();
+		assertThat(Problem.TOO_BIG.canRetry()).isFalse();
+		assertThat(Problem.UNUSABLE.canRetry()).isFalse();
+		assertThat(Problem.DOWNLOAD.canRetry()).isTrue();
+	}
+
+	@Test
+	void aSavedFontThatTheGameCannotDrawStaysFailedUntilTheNextSession() throws IOException {
+		Files.createDirectories(folder.resolve("cdn"));
+		Files.write(folder.resolve("cdn").resolve("lora-latest.ttf"), fontFile);
+		CatalogService service = service();
+		service.open();
+		store.markUnusable(me.hazch.pvpclient.font.download.RemoteFont.unpinned("lora"));
+
+		service.use("lora");
+
+		assertThat(service.status("lora")).isEqualTo(Status.FAILED);
+		assertThat(service.problem("lora")).isEqualTo(Problem.UNUSABLE);
+		assertThat(requested).as("nothing to download again").isEmpty();
+	}
+
+	@Test
 	void reportsAFileThatIsNotAFont() {
 		fontFile = "<html>".getBytes(StandardCharsets.UTF_8);
 		CatalogService service = service();

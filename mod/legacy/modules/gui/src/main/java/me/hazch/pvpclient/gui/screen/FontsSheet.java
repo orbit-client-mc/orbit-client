@@ -197,6 +197,7 @@ final class FontsSheet {
 			case DOWNLOAD -> GameGuiTexts.FONT_DOWNLOAD_FAILED.get();
 			case TOO_BIG -> GameGuiTexts.FONT_TOO_BIG.get();
 			case UNUSABLE -> GameGuiTexts.FONT_UNUSABLE.get();
+			case MISSING -> GameGuiTexts.FONT_MISSING.get();
 		};
 	}
 
@@ -214,7 +215,9 @@ final class FontsSheet {
 				return button(ui, GameGuiTexts.FONT_USE.get(), false, right, buttonY, size, mouseX, mouseY, use);
 			}
 			case FAILED -> {
-				return button(ui, GameGuiTexts.FONT_RETRY.get(), false, right, buttonY, size, mouseX, mouseY, use);
+				FontCatalog.Problem problem = catalog.problem(entry.id());
+				return problem == null || problem.canRetry()
+					? button(ui, GameGuiTexts.FONT_RETRY.get(), false, right, buttonY, size, mouseX, mouseY, use) : 0;
 			}
 			case DOWNLOADING -> {
 				return label(ui, GameGuiTexts.FONT_DOWNLOADING.get(), null, right, y, height, Theme.MUTED_FOREGROUND);

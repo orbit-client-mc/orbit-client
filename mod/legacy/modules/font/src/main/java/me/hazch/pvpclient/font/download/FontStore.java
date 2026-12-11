@@ -1,5 +1,6 @@
 package me.hazch.pvpclient.font.download;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -165,6 +166,9 @@ public final class FontStore {
 		} catch (FileTooBigException e) {
 			problem = Problem.TOO_BIG;
 			LOGGER.warn("The font {} is too big", font.id());
+		} catch (FileNotFoundException e) {
+			problem = Problem.MISSING;
+			LOGGER.warn("The font {} has no file to download", font.id());
 		} catch (IOException | RuntimeException e) {
 			LOGGER.warn("Could not download the font {}", font.id(), e);
 		} finally {
@@ -174,6 +178,6 @@ public final class FontStore {
 
 	private static byte[] download(RemoteFont font) throws IOException {
 		return BoundedDownload.fetch(font.address(), MAX_BYTES, READ_TIMEOUT)
-			.orElseThrow(() -> new IOException("No such file: " + font.address()));
+			.orElseThrow(() -> new FileNotFoundException("No such file: " + font.address()));
 	}
 }
