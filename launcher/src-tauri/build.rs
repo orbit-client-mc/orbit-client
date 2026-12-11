@@ -4,7 +4,7 @@ use std::{env, fs};
 const VARIABLE: &str = "PVPCLIENT_MSA_CLIENT_ID";
 /// The game's own Gradle build keeps the same client ID, so a checkout of the whole repository
 /// builds the launcher with no setup.
-const GRADLE_PROPERTIES: &str = "../../gradle.properties";
+const GRADLE_PROPERTIES: &str = "../../legacy/gradle.properties";
 const GRADLE_KEY: &str = "msa_client_id";
 
 fn main() {

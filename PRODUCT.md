@@ -37,7 +37,7 @@ Constraints and undecided facts:
 - Access tokens and refresh tokens must not be written to disk in plain text.
 
 ## Brand Commitments
-Public name: "Orbit client" (chosen by the user on 2026-11-26; code ids, packages and folders stay `pvpclient`). Logo: a ring with a moon cut into its top right that also stands in for the "o" of the wordmark "orbit"; ring #F4F4F5 (or #09090B on light grounds), moon #818CF8 (#4F46E5 on light), app icon on a #18181B rounded tile, Geist SemiBold wordmark. The violet is only the logo; UI actions stay white. Images are drawn by `modules/brand/tools/GenerateBrandAssets.java`; in-game the mark is `OrbitMark` (gui).
+Public name: "Orbit client" (chosen by the user on 2026-11-26; code ids, packages and folders stay `pvpclient`). Logo: a ring with a moon cut into its top right that also stands in for the "o" of the wordmark "orbit"; ring #F4F4F5 (or #09090B on light grounds), moon #818CF8 (#4F46E5 on light), app icon on a #18181B rounded tile, Geist SemiBold wordmark. The violet is only the logo; UI actions stay white. Images are drawn by `legacy/modules/brand/tools/GenerateBrandAssets.java`; in-game the mark is `OrbitMark` (gui).
 
 Standing visual preference (user, in their own words: "me gusta el estándar de la categoría"): the launcher follows the category convention, a dark launcher in the vein of Lunar Client (side or top navigation, a large Play action, rounded dark cards, one accent colour), executed at full craft. No themed visual world from another tradition. shadcn/ui is mandatory. Layout (user decision, 2026-11-26, replacing the earlier "Perfiles" layout): a sidebar with Play, News and Settings and the account at its foot. The launcher has no profiles; profiles live in the game (active modules, their settings and the HUD) and are saved automatically. Visual tokens must match the in-game GUI (`common/gui/src/main/java/me/hazch/pvpclient/gui/render/Theme.java`, shadcn zinc dark, Geist and Geist Mono); the action colour is white, as in the game (the user rejected the first coral). No cards in the launcher (user decision): content is flat rows, hairlines and group headers.
 
@@ -45,7 +45,7 @@ Craft-bar products (user-confirmed): Lunar Client, Badlion Client, Modrinth App,
 
 ## Evidence on Hand
 - Working game jar: `build/libs/pvpclient-0.1.0+mc1.8.9.jar` (remapped to intermediary; may lag the working tree).
-- Working Microsoft login code and tests under `modules/auth`.
+- Working Microsoft login code and tests under `legacy/modules/auth`.
 - No real server list, news feed, screenshots, skins or brand assets are available for the launcher: any such content in designs must be labeled synthetic and not presented as real.
 
 ## Product Principles

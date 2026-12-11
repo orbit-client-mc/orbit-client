@@ -14,7 +14,7 @@ dependencies {
 // The texts live in the repository's lang/1.8.9 folder, where they are edited on GitHub; released clients also
 // download them from there (see PublishedLang). The jar carries the copy of this build.
 tasks.named<ProcessResources>("processResources") {
-    from(rootProject.file("lang/1.8.9")) {
+    from(rootProject.file("../lang/1.8.9")) {
         include("*.json", "ui/*.json")
         into("pvpclient-lang")
     }

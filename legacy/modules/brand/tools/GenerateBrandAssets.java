@@ -20,7 +20,7 @@ import javax.imageio.ImageIO;
 /**
  * Draws the Orbit client brand images: window icons, the badge under Mojang's logo on the loading screen, the
  * mod icon and the source image of the launcher icons. Run from the repository root:
- * {@code java modules/brand/tools/GenerateBrandAssets.java [launcherSource.png]}.
+ * {@code java legacy/modules/brand/tools/GenerateBrandAssets.java [launcherSource.png]}.
  *
  * <p>The mark (a ring with a moon cut into its top right) uses the same geometry as
  * {@code me.hazch.pvpclient.gui.render.OrbitMark}; change both together.
@@ -37,12 +37,12 @@ public final class GenerateBrandAssets {
 	/** Size of the turning mark on the animated loading screen; it is drawn smaller, with mipmaps. */
 	private static final int SPLASH_MARK_PX = 256;
 
-	private static final Path BRAND = Path.of("modules/brand/src/main/resources/assets/pvpclient-brand");
-	private static final Path FONTS = Path.of("modules/gui/src/main/resources/assets/pvpclient-gui/font");
+	private static final Path BRAND = Path.of("legacy/modules/brand/src/main/resources/assets/pvpclient-brand");
+	private static final Path FONTS = Path.of("legacy/modules/gui/src/main/resources/assets/pvpclient-gui/font");
 
 	private static final Color DONOR_MOON = new Color(0xFFC13B);
 	private static final Path NAME_BADGES =
-		Path.of("modules/cosmetics/src/main/resources/assets/pvpclient-cosmetics/icon");
+		Path.of("legacy/modules/cosmetics/src/main/resources/assets/pvpclient-cosmetics/icon");
 	/** Pixels of a name badge; the game draws it 8 GUI pixels wide, with mipmaps. */
 	private static final int NAME_BADGE_PX = 64;
 	/** As tall as a capital letter, 7 of the line's 8 pixels, less a texture pixel of margin above and below. */
@@ -66,7 +66,7 @@ public final class GenerateBrandAssets {
 		write(titleBadge(), BRAND.resolve("textures/title_badge.png"));
 		write(splashMark(), BRAND.resolve("textures/splash_mark.png"));
 		write(splashWordmark(), BRAND.resolve("textures/splash_wordmark.png"));
-		Path modIcon = Path.of("src/main/resources/assets/pvpclient/icon.png");
+		Path modIcon = Path.of("legacy/src/main/resources/assets/pvpclient/icon.png");
 		Files.createDirectories(modIcon.getParent());
 		write(appIcon(128), modIcon);
 		if (args.length > 0) {

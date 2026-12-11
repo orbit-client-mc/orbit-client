@@ -43,7 +43,7 @@ dependencies {
 
 loom {
     // Keeps authlib's DEBUG output (the join request, with the access token) out of run/logs/debug.log.
-    log4jConfigs.from(file("tools/dev-log4j.xml"))
+    log4jConfigs.from(file("../tools/dev-log4j.xml"))
     runs {
         named("client") {
             runDir("run")

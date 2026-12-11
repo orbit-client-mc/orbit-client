@@ -21,7 +21,7 @@ import me.hazch.pvpclient.core.module.ModuleRegistry;
 /** The modules the client ships and its language files, as the tests over texts see them. */
 final class BuiltInModules {
 
-	static final Path LANG_FOLDER = Path.of("lang", "1.8.9");
+	static final Path LANG_FOLDER = Path.of("..", "lang", "1.8.9");
 	static final Path UI_FOLDER = LANG_FOLDER.resolve("ui");
 	/** Languages whose files must have every text; others may be partial and fall back to English. */
 	static final List<String> COMPLETE_LANGUAGES = List.of("es", "en");
@@ -57,7 +57,7 @@ final class BuiltInModules {
 		for (Path module : moduleFolders()) {
 			sources.add(module.resolve("src/main/java"));
 		}
-		try (Stream<Path> shared = Files.list(Path.of("common"))) {
+		try (Stream<Path> shared = Files.list(Path.of("..", "common"))) {
 			shared.map(project -> project.resolve("src/main/java")).filter(Files::isDirectory).sorted()
 				.forEach(sources::add);
 		}

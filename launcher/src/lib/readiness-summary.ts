@@ -174,7 +174,7 @@ function staleNotice({ jar }: Readiness): GameNotice | null {
   return {
     severity: "warning",
     message: `El cliente compilado es anterior a ${jar.newerSources} ${files} del código. Si no lo recompilas, jugarás con una versión antigua.`,
-    next: "Ejecuta «gradlew remapJar» para actualizarlo.",
+    next: "Ejecuta «gradlew remapJar» en la carpeta legacy para actualizarlo.",
     detail: jar.newestSource === null ? undefined : `Último cambio: ${jar.newestSource}`,
     dismissible: false,
   };

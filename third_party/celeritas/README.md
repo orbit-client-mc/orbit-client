@@ -7,7 +7,7 @@ published here as required.
 
 - Upstream: https://git.taumc.org/embeddedt/celeritas
 - Commit: `f4c050b44493b827b8ec5569f6c7d2927509a350` (2026-11-23, 2.6.0-dev)
-- Binary: `libs/maven/me/hazch/pvpclient/vendored/celeritas/2.6.0-dev+pvpclient-mc1.8.9/` (a Maven
+- Binary: `legacy/libs/maven/me/hazch/pvpclient/vendored/celeritas/2.6.0-dev+pvpclient-mc1.8.9/` (a Maven
   layout, `me.hazch.pvpclient.vendored:celeritas`, so Loom can nest it; fastutil is nested separately)
 
 ## Our patch (`pvpclient-gen2.patch`)

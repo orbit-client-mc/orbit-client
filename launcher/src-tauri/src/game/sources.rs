@@ -1,5 +1,5 @@
 //! Where the 1.8.9 client's files come from when the launcher starts the local build: the libraries
-//! and mods Loom already resolved for the dev run (`.gradle/loom-cache/remapClasspath.txt`) and the
+//! and mods Loom already resolved for the dev run (`legacy/.gradle/loom-cache/remapClasspath.txt`) and the
 //! Gradle and Loom caches. Nothing is downloaded; a missing file is reported with what to run.
 //!
 //! Without a local build (a release build of the launcher, see `project::project_root`) the same
@@ -21,7 +21,7 @@ const ASM_VERSION: &str = "9.10.1";
 const ASM_MODULES: &[&str] = &["asm", "asm-analysis", "asm-commons", "asm-tree", "asm-util"];
 const MIXIN_VERSION: &str = "0.17.5+mixin.0.8.7";
 
-const CLASSPATH_LIST: &[&str] = &[".gradle", "loom-cache", "remapClasspath.txt"];
+const CLASSPATH_LIST: &[&str] = &["legacy", ".gradle", "loom-cache", "remapClasspath.txt"];
 
 /// What Loom resolved, split by the job each file does in a real launch.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -347,7 +347,9 @@ mod tests {
     #[test]
     fn reports_the_first_library_that_is_no_longer_on_disk() {
         let root = tempfile::tempdir().unwrap();
-        let list = root.path().join(".gradle/loom-cache/remapClasspath.txt");
+        let list = root
+            .path()
+            .join("legacy/.gradle/loom-cache/remapClasspath.txt");
         fs::create_dir_all(list.parent().unwrap()).unwrap();
         fs::write(
             &list,

@@ -10,7 +10,7 @@ import java.awt.image.BufferedImage;
 
 /**
  * The Orbit client logo, a ring with a moon cut into its top right, as two white masks so each part takes its own
- * colour. Same geometry as {@code modules/brand/tools/GenerateBrandAssets.java}; change both together.
+ * colour. Same geometry as {@code legacy/modules/brand/tools/GenerateBrandAssets.java}; change both together.
  */
 public enum OrbitMark {
 	RING,

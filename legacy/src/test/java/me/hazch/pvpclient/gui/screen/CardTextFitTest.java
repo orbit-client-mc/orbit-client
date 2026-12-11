@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
  */
 class CardTextFitTest {
 
-	private static final Path LANG_FOLDER = Path.of("lang", "1.8.9");
+	private static final Path LANG_FOLDER = Path.of("..", "lang", "1.8.9");
 
 	/** The module screen's own numbers (see ModulesView). */
 	private static final int PANEL_WIDTH = 1000;
