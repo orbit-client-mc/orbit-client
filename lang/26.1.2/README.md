@@ -12,7 +12,7 @@ El cliente usa el idioma del juego. Si un texto no existe en ese idioma, prueba 
 (`es_ar` → `es`) y después con inglés.
 
 Los nombres de las teclas en la pantalla de Controles del juego no están aquí: van en los archivos de idioma del
-propio Minecraft, en `mods-modern/src/main/resources/assets/pvpclient/lang/` (`en_us`, `es_es`, `es_ar`, `es_mx`), y
+propio Minecraft, en `mod/modern/src/main/resources/assets/pvpclient/lang/` (`en_us`, `es_es`, `es_ar`, `es_mx`), y
 solo cambian con una versión nueva del cliente.
 
 Los textos del cliente 1.8.9 están en `lang/1.8.9`, aparte: las pantallas no son iguales en las dos versiones.
@@ -52,7 +52,7 @@ No cambies las claves: salen de los ids del código. Donde un texto es el mismo 
 - Solo texto: sin códigos de color `§` ni saltos de línea, y solo letras que la fuente del menú sabe dibujar
   (las de Europa occidental y `– — … • ← → ↑ ↓ “ ” ‘ ’`). Un texto que no cumple las reglas se ignora, y un archivo
   que no es JSON válido se ignora entero, así que el cliente sigue con lo que tenía.
-- `es.json` y `en.json` deben tener todos los textos; los tests de `mods-modern` lo comprueban (`ModuleTextsTest`,
+- `es.json` y `en.json` deben tener todos los textos; los tests de `mod/modern` lo comprueban (`ModuleTextsTest`,
   `UiTextsTest`). Otros idiomas pueden estar incompletos.
 
 Para añadir un idioma, crea `<código>.json` aquí y en `ui/` con el código del juego en minúsculas (`pt_br.json`,

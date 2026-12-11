@@ -28,7 +28,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          base=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')
+          base=$(sed -n 's/^mod_version=//p' mod/legacy/gradle.properties | tr -d '\r')
           [[ "$base" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::mod_version=$base no es X.Y.Z"; exit 1; }
           if ! gh release view "v$base" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             version=$base

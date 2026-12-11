@@ -2,7 +2,7 @@
 //! process and streams its log.
 //!
 //! There are two ways to get the files. The 1.8.9 client is the jar this repository builds
-//! (`build/libs`), with libraries and assets from the local Gradle and Loom caches; nothing is
+//! (`mod/legacy/build/libs`), with libraries and assets from the local Gradle and Loom caches; nothing is
 //! downloaded for it. The other versions are installed from Mojang by [`mojang`], with Fabric and
 //! mods on top from [`fabric`].
 

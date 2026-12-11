@@ -399,10 +399,6 @@ impl GameService {
         Some(found)
     }
 
-    fn libs_dir(layout: &LocalLayout) -> PathBuf {
-        layout.project_root.join("build").join("libs")
-    }
-
     fn require_java(&self, major: u32) -> Result<JavaRuntime, GameError> {
         self.java(major).ok_or(GameError::JavaNotFound {
             major: java::to_install(major),
@@ -420,7 +416,9 @@ impl GameService {
         let java = self.require_java(java::REQUIRED_MAJOR)?;
         let jar = project::locate_jar(&layout.project_root).ok_or_else(|| {
             GameError::ProjectJarMissing {
-                libs_dir: Self::libs_dir(layout).to_string_lossy().into_owned(),
+                libs_dir: project::libs_dir(&layout.project_root)
+                    .to_string_lossy()
+                    .into_owned(),
             }
         })?;
         let files = sources::resolve(layout)?;
@@ -469,7 +467,9 @@ impl GameService {
             let jar = project::locate_jar(&layout.project_root);
             if jar.is_none() {
                 problems.push(GameError::ProjectJarMissing {
-                    libs_dir: Self::libs_dir(layout).to_string_lossy().into_owned(),
+                    libs_dir: project::libs_dir(&layout.project_root)
+                        .to_string_lossy()
+                        .into_owned(),
                 });
             }
             if let Err(error) = sources::resolve(layout) {
