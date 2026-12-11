@@ -10,7 +10,7 @@ pluginManagement {
 
 dependencyResolutionManagement {
     versionCatalogs {
-        // At the repository root because common/ reads it too.
+        // One level up because common/ reads it too.
         create("libs") { from(files("../gradle/libs.versions.toml")) }
     }
 }

@@ -35,7 +35,7 @@ git apply ../PvPClient/mod/third_party/celeritas/pvpclient-gen2.patch
 ```
 
 Copy that jar over `celeritas-2.6.0-dev+pvpclient-mc1.8.9.jar` in the Maven folder above (bump the
-version in `gradle/libs.versions.toml` and the folder/pom names if the build changes).
+version in `mod/gradle/libs.versions.toml` and the folder/pom names if the build changes).
 
 The build must report no `Cannot remap ...` warnings: those are mixin targets still using gen1 names
 and crash the game on start.
