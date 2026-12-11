@@ -2,7 +2,7 @@ package me.hazch.pvpclient.gui.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import me.hazch.pvpclient.gui.GuiControls;
-import me.hazch.pvpclient.gui.GuiTexts;
+import me.hazch.pvpclient.gui.GameGuiTexts;
 import me.hazch.pvpclient.gui.render.UiRenderer;
 import java.util.HashMap;
 import java.util.List;
@@ -80,7 +80,7 @@ public final class HudEditorScreen extends Screen {
 	 * @param toggleKey   key that also closes the editor (the one that opens it), or -1
 	 */
 	public HudEditorScreen(Screen parent, String selectedKey, int toggleKey) {
-		super(Component.literal(GuiTexts.HUD_TITLE.get()));
+		super(Component.literal(GameGuiTexts.HUD_TITLE.get()));
 		this.parent = parent;
 		this.selectedKey = selectedKey;
 		this.toggleKey = toggleKey;
@@ -89,7 +89,7 @@ public final class HudEditorScreen extends Screen {
 	/** In the game's language when asked (the narrator reads it), not when the screen was made. */
 	@Override
 	public Component getTitle() {
-		return Component.literal(GuiTexts.HUD_TITLE.get());
+		return Component.literal(GameGuiTexts.HUD_TITLE.get());
 	}
 
 	@Override

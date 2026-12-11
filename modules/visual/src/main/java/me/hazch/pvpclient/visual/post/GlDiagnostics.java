@@ -3,7 +3,7 @@ package me.hazch.pvpclient.visual.post;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.GlMacros;
+import me.hazch.pvpclient.shader.program.GlMacros;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;

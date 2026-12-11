@@ -1,7 +1,7 @@
 package me.hazch.pvpclient.visual.mixin.pack;
 
+import me.hazch.pvpclient.shader.gbuffer.GeometryStage;
 import me.hazch.pvpclient.visual.post.PackBridge;
-import me.hazch.pvpclient.visual.shaderpack.gbuffers.GeometryStage;
 import net.minecraft.client.render.world.WorldRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

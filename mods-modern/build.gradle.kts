@@ -21,6 +21,13 @@ dependencies {
     implementation("net.fabricmc:fabric-loader:$loaderVersion")
     // Solo para el comando /orbit. La misma versión que fija el paquete base del launcher.
     implementation("net.fabricmc.fabric-api:fabric-api:$fabricApiVersion")
+    // Config, idiomas, perfiles y el modelo de módulos, compartidos con 1.8.9 (common/core). Va dentro del jar.
+    implementation("me.hazch.pvpclient.common:core")
+    include("me.hazch.pvpclient.common:core")
+    implementation("me.hazch.pvpclient.common:gui")
+    include("me.hazch.pvpclient.common:gui")
+    implementation("me.hazch.pvpclient.common:diagnostics")
+    include("me.hazch.pvpclient.common:diagnostics")
 
     testImplementation(platform("org.junit:junit-bom:5.12.2"))
     testImplementation("org.junit.jupiter:junit-jupiter")
@@ -112,6 +119,11 @@ abstract class InstallModJar : DefaultTask() {
     private companion object {
         val OWN_JAR = Regex("""pvpclient-.+\+mc.+\.jar""")
     }
+}
+
+// Un build incluido solo ejecuta lo que este le pide: sin esto, `build` se saltaría los tests de common/.
+tasks.check {
+    dependsOn(gradle.includedBuild("common").task(":checkAll"))
 }
 
 // Cada build con las pruebas en verde instala el jar en la instancia Orbit del launcher.

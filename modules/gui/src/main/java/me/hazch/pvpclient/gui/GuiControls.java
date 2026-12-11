@@ -17,7 +17,7 @@ import org.lwjgl.input.Keyboard;
 public final class GuiControls {
 
 	/** Saved in {@code options.txt} as the binding's id: never changes; shown through {@link KeyNames}. */
-	private static final String MODULES = KeyNames.register("Módulos", GuiTexts.KEY_MODULES);
+	private static final String MODULES = KeyNames.register("Módulos", GameGuiTexts.KEY_MODULES);
 
 	private static KeyBinding modulesKey;
 

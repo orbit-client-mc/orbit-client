@@ -1,10 +1,10 @@
 package me.hazch.pvpclient.visual.post;
 
+import me.hazch.pvpclient.shader.program.PackConstants;
+import me.hazch.pvpclient.shader.uniform.Environment;
+import me.hazch.pvpclient.shader.uniform.MatrixMath;
+import me.hazch.pvpclient.shader.uniform.Smoothed;
 import me.hazch.pvpclient.visual.freelook.Freelook;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.Environment;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.MatrixMath;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.PackConstants;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.Smoothed;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.GameOptions;

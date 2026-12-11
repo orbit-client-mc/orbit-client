@@ -1,6 +1,6 @@
 package me.hazch.pvpclient.visual.post;
 
-import me.hazch.pvpclient.visual.shaderpack.gbuffers.ProgramState;
+import me.hazch.pvpclient.shader.gbuffer.ProgramState;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
 

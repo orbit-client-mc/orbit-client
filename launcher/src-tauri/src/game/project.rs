@@ -14,7 +14,7 @@ use serde::Serialize;
 pub const PROJECT_DIR_ENV: &str = "PVPCLIENT_PROJECT_DIR";
 
 /// Folders (under the project) whose files, when newer than the jar, make it stale.
-const SOURCE_ROOTS: &[&str] = &["src", "modules"];
+const SOURCE_ROOTS: &[&str] = &["src", "modules", "common"];
 const IGNORED_FOLDERS: &[&str] = &["build", ".gradle", "node_modules", ".git", "run"];
 const NOT_THE_CLIENT: &[&str] = &["-sources.jar", "-dev.jar", "-javadoc.jar"];
 
@@ -231,6 +231,20 @@ mod tests {
         assert_eq!(
             jar.newest_source.as_deref(),
             Some("modules/visual/src/B.java")
+        );
+    }
+
+    #[test]
+    fn shared_code_newer_than_the_jar_makes_it_stale() {
+        let root = tempfile::tempdir().unwrap();
+        touch(&root.path().join("build/libs/pvpclient-1.jar"), at(1000));
+        touch(&root.path().join("common/shaders/src/A.java"), at(10));
+
+        let jar = locate_jar(root.path()).unwrap();
+
+        assert_eq!(
+            jar.newest_source.as_deref(),
+            Some("common/shaders/src/A.java")
         );
     }
 

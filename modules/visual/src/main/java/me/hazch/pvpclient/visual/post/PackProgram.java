@@ -6,17 +6,17 @@ import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.SourceFinalizer;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.UniformKind;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.UniformValue;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.UniformValue.OfFloat;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.UniformValue.OfIVec2;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.UniformValue.OfInt;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.UniformValue.OfMat4;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.UniformValue.OfVec2;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.UniformValue.OfVec3;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.UniformValue.OfVec4;
-import me.hazch.pvpclient.visual.shaderpack.source.PackText;
+import me.hazch.pvpclient.shader.program.SourceFinalizer;
+import me.hazch.pvpclient.shader.source.PackText;
+import me.hazch.pvpclient.shader.uniform.UniformKind;
+import me.hazch.pvpclient.shader.uniform.UniformValue;
+import me.hazch.pvpclient.shader.uniform.UniformValue.OfFloat;
+import me.hazch.pvpclient.shader.uniform.UniformValue.OfIVec2;
+import me.hazch.pvpclient.shader.uniform.UniformValue.OfInt;
+import me.hazch.pvpclient.shader.uniform.UniformValue.OfMat4;
+import me.hazch.pvpclient.shader.uniform.UniformValue.OfVec2;
+import me.hazch.pvpclient.shader.uniform.UniformValue.OfVec3;
+import me.hazch.pvpclient.shader.uniform.UniformValue.OfVec4;
 import org.lwjgl.opengl.GL20;
 
 /**

@@ -2,12 +2,12 @@ package me.hazch.pvpclient.visual.post;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import me.hazch.pvpclient.visual.shaderpack.ShaderPack;
-import me.hazch.pvpclient.visual.shaderpack.option.OptionStore;
-import me.hazch.pvpclient.visual.shaderpack.option.OptionValues;
-import me.hazch.pvpclient.visual.shaderpack.settings.PackSettings;
-import me.hazch.pvpclient.visual.shaderpack.source.PackDiscovery;
-import me.hazch.pvpclient.visual.shaderpack.source.PackSource;
+import me.hazch.pvpclient.shader.ShaderPack;
+import me.hazch.pvpclient.shader.option.OptionStore;
+import me.hazch.pvpclient.shader.option.OptionValues;
+import me.hazch.pvpclient.shader.setting.PackSettings;
+import me.hazch.pvpclient.shader.source.PackDiscovery;
+import me.hazch.pvpclient.shader.source.PackSource;
 import net.minecraft.client.Minecraft;
 
 /**

@@ -2,7 +2,7 @@ package me.hazch.pvpclient.gui.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import me.hazch.pvpclient.gui.GuiControls;
-import me.hazch.pvpclient.gui.GuiTexts;
+import me.hazch.pvpclient.gui.GameGuiTexts;
 import me.hazch.pvpclient.gui.render.UiRenderer;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +31,8 @@ import net.minecraft.network.chat.Component;
 public final class ModulesScreen extends Screen {
 
 	private static final int MAX_QUERY = 32;
+	private static final ProfilesPanel.Keys PROFILE_KEYS = new ProfilesPanel.Keys(InputConstants.KEY_ESCAPE,
+		InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER, InputConstants.KEY_BACKSPACE);
 	/** The ISO key next to the left Shift. */
 	private static final int NON_US_BACKSLASH_KEY = 100;
 
@@ -53,7 +55,7 @@ public final class ModulesScreen extends Screen {
 	 * @param closeKey key that also closes the screen (the one that opened it), or -1
 	 */
 	public ModulesScreen(Screen parent, int closeKey) {
-		super(Component.literal(GuiTexts.MODULES_TITLE.get()));
+		super(Component.literal(GameGuiTexts.MODULES_TITLE.get()));
 		this.parent = parent;
 		this.closeKey = closeKey;
 	}
@@ -61,7 +63,7 @@ public final class ModulesScreen extends Screen {
 	/** In the game's language when asked (the narrator reads it), not when the screen was made. */
 	@Override
 	public Component getTitle() {
-		return Component.literal(GuiTexts.MODULES_TITLE.get());
+		return Component.literal(GameGuiTexts.MODULES_TITLE.get());
 	}
 
 	/**
@@ -306,7 +308,7 @@ public final class ModulesScreen extends Screen {
 	void openProfiles() {
 		ClientProfiles.get().ifPresent(store -> {
 			searchFocused = false;
-			profiles = new ProfilesPanel(store);
+			profiles = new ProfilesPanel(store, PROFILE_KEYS);
 			profilesScroll = 0.0F;
 		});
 	}

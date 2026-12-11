@@ -2,15 +2,15 @@ package me.hazch.pvpclient.visual.mixin.pack;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import me.hazch.pvpclient.shader.gbuffer.GeometryStage;
 import me.hazch.pvpclient.visual.post.PackBridge;
-import me.hazch.pvpclient.visual.shaderpack.gbuffers.GeometryStage;
 import net.minecraft.client.ParticleManager;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.ItemInHandRenderer;
-import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.HitResult;

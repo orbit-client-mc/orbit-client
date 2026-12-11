@@ -8,6 +8,9 @@ ploceus = "1.19.2"
 legacy-lwjgl3 = "1.4.11"
 # >= 2.12 adds JsonReader nesting limits (protects the recursive chat/book JSON parser)
 gson = "2.13.1"
+# What the 1.8.9 game really loads: common/ compiles and tests against these, so it cannot use a newer API.
+gson-game = { strictly = "2.10" }
+log4j-game = "2.19.0"
 # Same version Celeritas is compiled against (third_party/celeritas)
 fastutil = "8.5.15"
 celeritas = "2.6.0-dev+pvpclient-mc1.8.9"
@@ -23,6 +26,9 @@ legacy-lwjgl3 = { module = "io.github.moehreag:legacy-lwjgl3", version.ref = "le
 # The SDL3 bindings legacy-lwjgl3 ships (same version); only to compile against.
 lwjgl-sdl = { module = "org.lwjgl:lwjgl-sdl", version = "3.4.3" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+gson-game = { module = "com.google.code.gson:gson", version.ref = "gson-game" }
+log4j-api-game = { module = "org.apache.logging.log4j:log4j-api", version.ref = "log4j-game" }
+log4j-core-game = { module = "org.apache.logging.log4j:log4j-core", version.ref = "log4j-game" }
 fastutil = { module = "it.unimi.dsi:fastutil", version.ref = "fastutil" }
 celeritas = { module = "me.hazch.pvpclient.vendored:celeritas", version.ref = "celeritas" }
 joml = { module = "org.joml:joml", version.ref = "joml" }

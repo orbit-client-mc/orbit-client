@@ -51,6 +51,19 @@ final class BuiltInModules {
 		}
 	}
 
+	/** The Java sources this client ships: each module's, then the shared code's in {@code common/}. */
+	static List<Path> sourceFolders() throws IOException {
+		List<Path> sources = new ArrayList<>();
+		for (Path module : moduleFolders()) {
+			sources.add(module.resolve("src/main/java"));
+		}
+		try (Stream<Path> shared = Files.list(Path.of("common"))) {
+			shared.map(project -> project.resolve("src/main/java")).filter(Files::isDirectory).sorted()
+				.forEach(sources::add);
+		}
+		return sources;
+	}
+
 	private static List<String> entrypoints(Path manifest) throws IOException {
 		try (Reader reader = Files.newBufferedReader(manifest)) {
 			JsonObject entrypoints = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("entrypoints");

@@ -71,8 +71,8 @@ class UiTextsTest {
 		for (RainbowSync sync : RainbowSync.values()) {
 			HudRainbow.sharedSettings(sync).forEach(UiTextsTest::addSetting);
 		}
-		for (Path folder : BuiltInModules.moduleFolders()) {
-			collectCatalogs(folder.resolve("src/main/java"));
+		for (Path sources : BuiltInModules.sourceFolders()) {
+			collectCatalogs(sources);
 		}
 		Files.createDirectories(DUMP.getParent());
 		Files.writeString(DUMP, new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(expected),

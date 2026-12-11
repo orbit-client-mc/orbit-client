@@ -2,11 +2,11 @@ package me.hazch.pvpclient.visual.post;
 
 import java.util.HashMap;
 import java.util.Map;
-import me.hazch.pvpclient.visual.shaderpack.ShaderPack;
-import me.hazch.pvpclient.visual.shaderpack.gbuffers.TerrainProgramChoice;
-import me.hazch.pvpclient.visual.shaderpack.gbuffers.TerrainTranslator;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.DrawBuffers;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.SourceFinalizer;
+import me.hazch.pvpclient.shader.ShaderPack;
+import me.hazch.pvpclient.shader.buffer.DrawBuffers;
+import me.hazch.pvpclient.shader.gbuffer.TerrainProgramChoice;
+import me.hazch.pvpclient.shader.gbuffer.TerrainTranslator;
+import me.hazch.pvpclient.shader.program.SourceFinalizer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.embeddedt.embeddium.impl.gl.attribute.GlVertexAttribute;

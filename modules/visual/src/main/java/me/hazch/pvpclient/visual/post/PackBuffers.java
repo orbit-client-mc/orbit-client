@@ -2,11 +2,11 @@ package me.hazch.pvpclient.visual.post;
 
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.BufferFormat;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.BufferSettings;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.DrawBuffers;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.MipState;
-import me.hazch.pvpclient.visual.shaderpack.pipeline.PingPong;
+import me.hazch.pvpclient.shader.buffer.BufferFormat;
+import me.hazch.pvpclient.shader.buffer.BufferSettings;
+import me.hazch.pvpclient.shader.buffer.DrawBuffers;
+import me.hazch.pvpclient.shader.buffer.MipState;
+import me.hazch.pvpclient.shader.buffer.PingPong;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL14;
