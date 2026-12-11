@@ -5,7 +5,7 @@ una build de Gradle aparte de la del cliente 1.8.9.
 
 ## Compilar
 
-Necesitas **JDK 25**.
+Necesitas **JDK 25** y **JDK 21**: el código compartido de `common/` se compila con Java 21.
 
 ```powershell
 cd mods-modern

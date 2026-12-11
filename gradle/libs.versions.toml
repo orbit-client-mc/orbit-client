@@ -9,7 +9,7 @@ legacy-lwjgl3 = "1.4.11"
 # >= 2.12 adds JsonReader nesting limits (protects the recursive chat/book JSON parser)
 gson = "2.13.1"
 # What the 1.8.9 game really loads: common/ compiles and tests against these, so it cannot use a newer API.
-gson-game = "2.10"
+gson-game = { strictly = "2.10" }
 log4j-game = "2.19.0"
 # Same version Celeritas is compiled against (third_party/celeritas)
 fastutil = "8.5.15"

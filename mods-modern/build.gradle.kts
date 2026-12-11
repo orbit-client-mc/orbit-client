@@ -121,6 +121,11 @@ abstract class InstallModJar : DefaultTask() {
     }
 }
 
+// Un build incluido solo ejecuta lo que este le pide: sin esto, `build` se saltaría los tests de common/.
+tasks.check {
+    dependsOn(gradle.includedBuild("common").task(":checkAll"))
+}
+
 // Cada build con las pruebas en verde instala el jar en la instancia Orbit del launcher.
 val installModJar = tasks.register<InstallModJar>("installModJar") {
     val enabled = providers.gradleProperty("orbit_install").map { it.toBoolean() }.orElse(true)
