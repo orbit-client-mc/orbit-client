@@ -9,11 +9,31 @@ optimizaciones de rendimiento medidas en partida.
 |---|---|
 | `src/`, `modules/` | El cliente para **Minecraft 1.8.9** (Fabric sobre Ornithe). Cada módulo es su propio mod y todos van dentro del jar raíz (jar-in-jar). |
 | `mods-modern/` | El cliente para **Minecraft 26.3** (Fabric), una build de Gradle aparte. Ver su [README](mods-modern/README.md). |
+| `common/` | Código sin Minecraft, una build de Gradle que incluyen las dos versiones. Ver [Código compartido](#código-compartido). |
 | `launcher/` | El launcher de escritorio: Tauri 2 (Rust) con React, TypeScript y shadcn/ui. Ver su [README](launcher/README.md). |
 | `lang/` | Nombres y descripciones de los módulos por idioma. Se editan en GitHub y los clientes descargan los de `main`. Ver [`lang/1.8.9`](lang/1.8.9/README.md). |
 | `build-logic/` | Convenciones de Gradle compartidas por los módulos. |
 | `third_party/` | Código de terceros y nuestros parches sobre él. |
 | `tools/` | Herramientas sueltas (por ejemplo, la firma de insignias). |
+
+## Código compartido
+
+En `common/` no entra nada que importe Minecraft, Loom o LWJGL. Cada cliente mete en su jar los
+proyectos que usa:
+
+| Proyecto | Qué tiene | 1.8.9 | 26.3 |
+|---|---|:-:|:-:|
+| `core` | Configuración, idiomas, perfiles y el modelo de módulos | sí | sí |
+| `gui` | La lógica de las pantallas que no dibuja con el juego | sí | sí |
+| `diagnostics` | Benchmark y medidor A/B | sí | sí |
+| `shaders` | Lectura y traducción de packs de shaders | sí | no |
+| `cosmetics` | Capas e insignias firmadas | sí | no |
+| `performance` | Culling, perfilador y cachés | sí | no |
+
+Salvo `shaders`, los paquetes tienen el mismo nombre en `common/` y en el cliente. Lo que un cliente use de
+`common/` tiene que ser `public`: javac no avisa si falta cuando el paquete está repartido entre dos jars.
+
+`.\gradlew build` también pasa los tests de `common/`.
 
 ## Compilar
 
