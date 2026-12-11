@@ -39,6 +39,8 @@ public final class CustomFont {
 
 	/** The settings the page on screen was made with. */
 	private static Settings applied = Settings.OFF;
+	/** Whether the font page in use is one drawn here, which a pack's font or a failure leave false. */
+	private static boolean isDrawn;
 
 	private CustomFont() {
 	}
@@ -59,6 +61,7 @@ public final class CustomFont {
 		Minecraft minecraft = Minecraft.getInstance();
 		Settings settings = Settings.current(minecraft);
 		applied = settings;
+		isDrawn = false;
 		if (!settings.isOn()) {
 			return original;
 		}
@@ -67,13 +70,29 @@ public final class CustomFont {
 				return original;
 			}
 			Optional<Font> font = load(settings.face());
-			return font.isEmpty() ? original
-				: FontPage.render(original, font.get(), settings.cell(), settings.size(), settings.isSmooth());
+			if (font.isEmpty()) {
+				return original;
+			}
+			BufferedImage page = FontPage.render(original, font.get(), settings.cell(), settings.size(), settings.isSmooth());
+			isDrawn = true;
+			return page;
 		} catch (IOException | FontFormatException | RuntimeException | InternalError e) {
 			// InternalError: Java2D's answer to some odd outlines. Left through, the game would crash on every start.
 			LOGGER.error("Could not make the font page with {}; keeping the game's", settings.face(), e);
 			return original;
 		}
+	}
+
+	/** Whether text drawn from {@code page} has soft edges, which only look right with blending on. */
+	public static boolean isSmoothed(Identifier page) {
+		return isDrawn && applied.isSmooth() && ASCII_PAGE.equals(page);
+	}
+
+	/** In units, for the second strike of a bold {@code c} drawn from {@code page}; 0 leaves the game's bold. */
+	public static float boldPullBack(Identifier page, char c) {
+		return isDrawn && ASCII_PAGE.equals(page)
+			? FontPage.boldPullBack(c, applied.cell() / UNITS_PER_CELL)
+			: 0.0F;
 	}
 
 	/** Once per tick: after a setting changes, or the GUI scale, makes the font again. */
