@@ -2,12 +2,14 @@ package me.hazch.pvpclient.font;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 import java.awt.Font;
 import java.awt.image.BufferedImage;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class FontPageTest {
@@ -204,6 +206,19 @@ class FontPageTest {
 				}
 			}
 		}
+	}
+
+	@ParameterizedTest
+	@CsvSource({"2, 1", "3, 1", "4, 2", "5, 2", "8, 4"})
+	void boldStrikesAboutHalfAUnitApartInWholePixels(int pixelsPerUnit, int pixelsApart) {
+		float apart = 1.0F - FontPage.boldPullBack('A', pixelsPerUnit);
+
+		assertThat(apart * pixelsPerUnit).isCloseTo(pixelsApart, within(0.001F));
+	}
+
+	@Test
+	void charactersThatAreNotOnThePageKeepTheGamesBold() {
+		assertThat(FontPage.boldPullBack('漢', 2)).isZero();
 	}
 
 	@Test

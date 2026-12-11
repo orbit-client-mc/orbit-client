@@ -15,7 +15,7 @@
   "feature.cosmetics.cape.description": "An image, GIF or link as your cape, seen only by you. Edit it in Skin Customization.",
 
   "feature.font.customFont.name": "Custom font",
-  "feature.font.customFont.description": "Changes the game's font. To use your own, put a .ttf or .otf file in config/pvpclient-fonts.",
+  "feature.font.customFont.description": "Changes the font. Some are downloaded; yours: config/pvpclient-fonts.",
 
   "feature.gui.menu.name": "Orbit menu",
   "feature.gui.menu.description": "The key that opens the HUD editor, where you also reach the modules.",

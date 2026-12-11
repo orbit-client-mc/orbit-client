@@ -101,6 +101,15 @@ final class FontPage {
 	}
 
 	/**
+	 * How far back, in units, to move the second strike of a bold {@code c}. The game strikes one unit apart, further
+	 * than these strokes are wide; this leaves about half a unit, in whole pixels of the page.
+	 */
+	static float boldPullBack(char c, int pixelsPerUnit) {
+		return VanillaCharset.CHARACTERS.indexOf(c) < 0 ? 0.0F
+			: 1.0F - pixelsPerUnit / 2 / (float) pixelsPerUnit;
+	}
+
+	/**
 	 * Gives every digit the width of the widest, each one centred in it: with the game's widths taken from the ink, a
 	 * counter on screen would otherwise change length as it counts.
 	 */

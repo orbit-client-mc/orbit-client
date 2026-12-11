@@ -218,7 +218,7 @@ final class SettingsForm {
 		return switch (setting.option()) {
 			case Option.Bool bool -> ui.px(ROW);
 			case Option.IntRange range -> ui.px(ROW);
-			case Option.Choice<?> choice -> ui.px(isStacked(ui, setting, choice, width) ? STACKED_ROW : ROW);
+			case Option.Choice<?> choice -> choiceHeight(ui, setting, choice, width);
 			case Option.Rgb rgb -> ui.px(ROW) + (rgb.equals(openColor) ? paletteHeight(ui, rgb) : 0);
 		};
 	}
@@ -333,6 +333,36 @@ final class SettingsForm {
 		return needed > width;
 	}
 
+	private int choiceHeight(Ui ui, Setting setting, Option.Choice<?> option, int width) {
+		if (!isStacked(ui, setting, option, width)) {
+			return ui.px(ROW);
+		}
+		int extraRows = grid(ui, setting, option, width).rows() - 1;
+		return ui.px(STACKED_ROW) + extraRows * cellHeight(ui);
+	}
+
+	private static int cellHeight(Ui ui) {
+		return ui.px(SEGMENTS_HEIGHT) - 2 * ui.px(SEGMENTS_INSET);
+	}
+
+	/** One row while each segment keeps some room around its name; otherwise equal cells. */
+	private static ChoiceGrid grid(Ui ui, Setting setting, Option.Choice<?> option, int width) {
+		Object[] values = option.type().getEnumConstants();
+		UiFont font = ui.font(Face.MEDIUM, 12);
+		int total = 0;
+		int widest = 0;
+		for (Object value : values) {
+			int text = font.width(setting.displayValue(value));
+			total += text;
+			widest = Math.max(widest, text);
+		}
+		int inner = width - 2 * ui.px(SEGMENTS_INSET);
+		int padding = ui.px(SEGMENT_PADDING);
+		return total + values.length * padding <= inner
+			? new ChoiceGrid(values.length, 1)
+			: ChoiceGrid.of(values.length, widest + padding, inner);
+	}
+
 	private static int segmentsWidth(Ui ui, Setting setting, Option.Choice<?> option) {
 		UiFont font = ui.font(Face.MEDIUM, 12);
 		int total = 2 * ui.px(SEGMENTS_INSET);
@@ -350,12 +380,17 @@ final class SettingsForm {
 		E[] values = option.type().getEnumConstants();
 		E current = ClientConfig.get(option);
 		int inset = ui.px(SEGMENTS_INSET);
-		int height = ui.px(SEGMENTS_HEIGHT);
+		ChoiceGrid grid = stacked ? grid(ui, setting, option, width) : new ChoiceGrid(values.length, 1);
+		int height = ui.px(SEGMENTS_HEIGHT) + (grid.rows() - 1) * cellHeight(ui);
 		int boxWidth = stacked ? width : segmentsWidth(ui, setting, option);
 		int boxX = x + width - boxWidth;
 		int boxY = stacked ? y + line - ui.px(2) : y + (line - height) / 2;
 		ui.renderer().roundRect(boxX, boxY, boxWidth, height, ui.px(7), Theme.MUTED);
 		UiFont font = ui.font(Face.MEDIUM, 12);
+		if (grid.rows() > 1) {
+			paintCells(ui, setting, option, grid, boxX + inset, boxY + inset, boxWidth - 2 * inset, mouseX, mouseY);
+			return;
+		}
 		int left = boxX + inset;
 		// Stacked segments fill the row: each is as wide as its text, plus an equal share of what is left over.
 		int spare = width - 2 * inset;
@@ -364,19 +399,35 @@ final class SettingsForm {
 		}
 		int padding = stacked ? spare / values.length : 2 * ui.px(SEGMENT_PADDING);
 		for (E value : values) {
-			String text = setting.displayValue(value);
-			int segment = font.width(text) + padding;
-			boolean active = value == current;
-			boolean hover = Ui.inside(mouseX, mouseY, left, boxY + inset, segment, height - 2 * inset);
-			if (active) {
-				ui.renderer().roundRect(left, boxY + inset, segment, height - 2 * inset, ui.px(5), Theme.SEGMENT_ACTIVE);
-			}
-			int color = active || hover ? Theme.FOREGROUND : Theme.MUTED_FOREGROUND;
-			font.drawCentered(ui.renderer(), text, left + (segment - font.width(text)) / 2.0F, boxY + inset,
-				height - 2 * inset, color);
-			ui.onClick(left, boxY + inset, segment, height - 2 * inset, () -> ClientConfig.set(option, value));
+			int segment = font.width(setting.displayValue(value)) + padding;
+			paintSegment(ui, setting, option, value, value == current, left, boxY + inset, segment, mouseX, mouseY);
 			left += segment;
 		}
+	}
+
+	private <E extends Enum<E>> void paintCells(Ui ui, Setting setting, Option.Choice<E> option, ChoiceGrid grid, int x,
+			int y, int width, int mouseX, int mouseY) {
+		E[] values = option.type().getEnumConstants();
+		E current = ClientConfig.get(option);
+		int cell = width / grid.columns();
+		for (int i = 0; i < values.length; i++) {
+			paintSegment(ui, setting, option, values[i], values[i] == current, x + i % grid.columns() * cell,
+				y + i / grid.columns() * cellHeight(ui), cell, mouseX, mouseY);
+		}
+	}
+
+	private <E extends Enum<E>> void paintSegment(Ui ui, Setting setting, Option.Choice<E> option, E value,
+			boolean active, int x, int y, int width, int mouseX, int mouseY) {
+		int height = cellHeight(ui);
+		String text = setting.displayValue(value);
+		UiFont font = ui.font(Face.MEDIUM, 12);
+		boolean hover = Ui.inside(mouseX, mouseY, x, y, width, height);
+		if (active) {
+			ui.renderer().roundRect(x, y, width, height, ui.px(5), Theme.SEGMENT_ACTIVE);
+		}
+		int color = active || hover ? Theme.FOREGROUND : Theme.MUTED_FOREGROUND;
+		font.drawCentered(ui.renderer(), text, x + (width - font.width(text)) / 2.0F, y, height, color);
+		ui.onClick(x, y, width, height, () -> ClientConfig.set(option, value));
 	}
 
 	private static int paletteHeight(Ui ui, Option.Rgb option) {
