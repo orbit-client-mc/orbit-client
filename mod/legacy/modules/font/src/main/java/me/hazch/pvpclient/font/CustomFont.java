@@ -3,6 +3,7 @@ package me.hazch.pvpclient.font;
 import java.awt.Font;
 import java.awt.FontFormatException;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -10,6 +11,11 @@ import java.nio.file.Path;
 import java.util.Optional;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
+import me.hazch.pvpclient.core.font.FontCatalog;
+import me.hazch.pvpclient.font.catalog.CatalogService;
+import me.hazch.pvpclient.font.catalog.FontSelection;
+import me.hazch.pvpclient.font.download.FontStore;
+import me.hazch.pvpclient.font.download.RemoteFont;
 import me.hazch.pvpclient.gui.render.UiFonts;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
@@ -32,13 +38,22 @@ public final class CustomFont {
 	private static final Logger LOGGER = LogManager.getLogger("PvPClient/Font");
 	private static final Identifier ASCII_PAGE = new Identifier("textures/font/ascii.png");
 	private static final String FOLDER = "pvpclient-fonts";
+	/** Inside it, so that a downloaded font is not taken for the player's own. */
+	private static final String DOWNLOADS = "cdn";
+	private static final String SELECTED = "selected.json";
+	private static final String CATALOG_LIST = "catalog.json";
 	private static final int UNITS_PER_CELL = 8;
 	/** Pixels per unit follow the GUI scale, so that text in the GUI is pixel for pixel. */
 	private static final int MIN_SCALE = 2;
 	private static final int MAX_SCALE = 8;
 
+	private static final FontStore STORE = new FontStore(folder().resolve(DOWNLOADS));
+	private static final FontSelection SELECTION = new FontSelection(folder().resolve(SELECTED));
+
 	/** The settings the page on screen was made with. */
 	private static Settings applied = Settings.OFF;
+	/** Whether the font page in use is one drawn here, which a pack's font or a failure leave false. */
+	private static boolean isDrawn;
 
 	private CustomFont() {
 	}
@@ -59,25 +74,48 @@ public final class CustomFont {
 		Minecraft minecraft = Minecraft.getInstance();
 		Settings settings = Settings.current(minecraft);
 		applied = settings;
+		isDrawn = false;
 		if (!settings.isOn()) {
 			return original;
 		}
+		boolean isFontStage = false;
 		try {
 			if (!settings.overridesPack() && isFromPack(minecraft)) {
 				return original;
 			}
-			Optional<Font> font = load(settings.face());
-			return font.isEmpty() ? original
-				: FontPage.render(original, font.get(), settings.cell(), settings.size(), settings.isSmooth());
+			isFontStage = true;
+			Optional<Font> font = load(settings);
+			if (font.isEmpty()) {
+				return original;
+			}
+			BufferedImage page = FontPage.render(original, font.get(), settings.cell(), settings.size(), settings.isSmooth());
+			isDrawn = true;
+			return page;
 		} catch (IOException | FontFormatException | RuntimeException | InternalError e) {
 			// InternalError: Java2D's answer to some odd outlines. Left through, the game would crash on every start.
 			LOGGER.error("Could not make the font page with {}; keeping the game's", settings.face(), e);
+			if (isFontStage) {
+				settings.remote().ifPresent(STORE::markUnusable);
+			}
 			return original;
 		}
 	}
 
+	/** Whether text drawn from {@code page} has soft edges, which only look right with blending on. */
+	public static boolean isSmoothed(Identifier page) {
+		return isDrawn && applied.isSmooth() && ASCII_PAGE.equals(page);
+	}
+
+	/** In units, for the second strike of a bold {@code c} drawn from {@code page}; 0 leaves the game's bold. */
+	public static float boldPullBack(Identifier page, char c) {
+		return isDrawn && ASCII_PAGE.equals(page)
+			? FontPage.boldPullBack(c, applied.cell() / UNITS_PER_CELL)
+			: 0.0F;
+	}
+
 	/** Once per tick: after a setting changes, or the GUI scale, makes the font again. */
 	static void tick(Minecraft minecraft) {
+		STORE.collect();
 		if (minecraft.textRenderer == null || Settings.current(minecraft).equals(applied)) {
 			return;
 		}
@@ -101,9 +139,26 @@ public final class CustomFont {
 		}
 	}
 
-	private static Optional<Font> load(FontFace face) throws IOException, FontFormatException {
+	/** The catalog the screens browse, which installs into this class's store and selection. */
+	static FontCatalog catalog() {
+		return new CatalogService(folder().resolve(CATALOG_LIST), STORE, SELECTION,
+			() -> ClientConfig.get(FontOptions.FACE) == FontFace.CATALOG,
+			() -> ClientConfig.set(FontOptions.FACE, FontFace.CATALOG));
+	}
+
+	private static Optional<Font> load(Settings settings) throws IOException, FontFormatException {
+		FontFace face = settings.face();
 		if (face.bundled() != null) {
 			return Optional.of(UiFonts.load(face.bundled()));
+		}
+		if (settings.remote().isPresent()) {
+			// Empty while it downloads: the game's font stays until tick() sees it arrive.
+			Optional<byte[]> data = STORE.load(settings.remote().get());
+			return data.isEmpty() ? Optional.empty()
+				: Optional.of(Font.createFont(Font.TRUETYPE_FONT, new ByteArrayInputStream(data.get())));
+		}
+		if (face == FontFace.CATALOG) {
+			return Optional.empty();
 		}
 		Optional<Path> file = UserFonts.first(folder());
 		if (file.isEmpty()) {
@@ -115,18 +170,34 @@ public final class CustomFont {
 		}
 	}
 
-	private record Settings(boolean isOn, FontFace face, boolean overridesPack, int size, boolean isSmooth, int cell) {
+	/**
+	 * @param downloads  how many fonts had arrived, so that one arriving counts as a change
+	 * @param catalogFont the catalog font chosen while the catalog is the face, else empty
+	 */
+	private record Settings(boolean isOn, FontFace face, boolean overridesPack, int size, boolean isSmooth, int cell,
+			int downloads, String catalogFont) {
 
 		/** Off, the other settings do not matter. */
-		static final Settings OFF = new Settings(false, FontFace.GEIST, false, 0, false, 0);
+		static final Settings OFF = new Settings(false, FontFace.GEIST, false, 0, false, 0, 0, "");
+
+		/** The font to download for the face: its own, or the catalog's choice (none until one is made). */
+		Optional<RemoteFont> remote() {
+			if (face == FontFace.CATALOG) {
+				return catalogFont.isEmpty() ? Optional.empty() : Optional.of(RemoteFont.unpinned(catalogFont));
+			}
+			return Optional.ofNullable(face.remote());
+		}
 
 		static Settings current(Minecraft minecraft) {
 			if (!ClientConfig.get(FontOptions.ENABLED)) {
 				return OFF;
 			}
 			int scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, new Window(minecraft).getScale()));
-			return new Settings(true, ClientConfig.get(FontOptions.FACE), ClientConfig.get(FontOptions.OVERRIDE_PACK),
-				ClientConfig.get(FontOptions.SIZE), ClientConfig.get(FontOptions.SMOOTH), UNITS_PER_CELL * scale);
+			FontFace face = ClientConfig.get(FontOptions.FACE);
+			String catalogFont = face == FontFace.CATALOG ? SELECTION.id().orElse("") : "";
+			return new Settings(true, face, ClientConfig.get(FontOptions.OVERRIDE_PACK),
+				ClientConfig.get(FontOptions.SIZE), ClientConfig.get(FontOptions.SMOOTH), UNITS_PER_CELL * scale,
+				STORE.arrivals(), catalogFont);
 		}
 	}
 }

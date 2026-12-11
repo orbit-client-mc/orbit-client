@@ -6,9 +6,11 @@ import java.util.List;
 import java.util.Map;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
+import me.hazch.pvpclient.core.font.FontCatalog;
 import me.hazch.pvpclient.core.hud.ClientHud;
 import me.hazch.pvpclient.core.module.Feature;
 import me.hazch.pvpclient.core.module.FeatureCategory;
+import me.hazch.pvpclient.gui.GameGuiTexts;
 import me.hazch.pvpclient.gui.GuiTexts;
 import me.hazch.pvpclient.gui.render.Icon;
 import me.hazch.pvpclient.gui.render.OrbitMark;
@@ -77,14 +79,17 @@ final class ModulesView {
 		ui.renderer().roundRect(panel.x(), panel.y(), panel.width(), panel.height(), ui.px(14), ui.border(), Theme.BORDER,
 			Theme.BACKGROUND);
 		int headerHeight = ui.px(60);
-		boolean dialogOpen = screen.settingsCard() != null || screen.profiles() != null;
+		boolean dialogOpen = screen.settingsCard() != null || screen.profiles() != null || screen.fonts() != null;
 		int gridMouseX = dialogOpen ? -1 : mouseX;
 		paintGrid(screen, panel, headerHeight, gridMouseX, mouseY);
 		paintHeader(screen, panel, headerHeight, gridMouseX, mouseY);
 		if (screen.profiles() != null) {
 			paintProfiles(screen, panel, mouseX, mouseY);
 		} else if (screen.settingsCard() != null) {
-			paintSettings(screen, screen.settingsCard(), panel, mouseX, mouseY);
+			paintSettings(screen, screen.settingsCard(), panel, screen.fonts() == null ? mouseX : -1, mouseY);
+			if (screen.fonts() != null) {
+				paintFonts(screen, panel, mouseX, mouseY);
+			}
 		}
 		ui.end();
 	}
@@ -201,6 +206,15 @@ final class ModulesView {
 		maxProfilesScroll = ProfilesSheet.paint(ui, screen.profiles(),
 			new SettingsSheet.Bounds(panel.right() - width, panel.y(), width, panel.height()), screen.profilesScroll(),
 			screen::closeProfiles, mouseX, mouseY);
+	}
+
+	/** The font browser, over the settings sheet of the font card. */
+	private void paintFonts(ModulesScreen screen, Box panel, int mouseX, int mouseY) {
+		ui.renderer().roundRect(panel.x(), panel.y(), panel.width(), panel.height(), ui.px(14), Theme.SCRIM);
+		ui.onClick(panel.x(), panel.y(), panel.width(), panel.height(), screen::closeFonts);
+		int width = Math.min(ui.px(SHEET_WIDTH), panel.width() - ui.px(SHEET_MARGIN));
+		FontsSheet.paint(ui, screen.fonts(), new SettingsSheet.Bounds(panel.right() - width, panel.y(), width, panel.height()),
+			screen::closeFonts, mouseX, mouseY);
 	}
 
 	private int paintTabs(ModulesScreen screen, int x, int headerTop, int headerHeight, int mouseX, int mouseY) {
@@ -419,8 +433,12 @@ final class ModulesView {
 			};
 		}
 		trailing.add(new SettingsSheet.Action(GuiTexts.DONE.get(), null, true, screen::closeSettings));
-		maxSettingsScroll = SettingsSheet.paint(ui, form, card.key(), header, rows,
-			List.of(new SettingsSheet.Action(GuiTexts.RESET.get(), Icon.RESET, false, reset)), trailing,
+		List<SettingsSheet.Action> leading = new ArrayList<>(2);
+		leading.add(new SettingsSheet.Action(GuiTexts.RESET.get(), Icon.RESET, false, reset));
+		if (card.key().equals(FontCatalog.FEATURE_KEY) && screen.canBrowseFonts()) {
+			leading.add(new SettingsSheet.Action(GameGuiTexts.BROWSE_FONTS.get(), Icon.SEARCH, false, screen::openFonts));
+		}
+		maxSettingsScroll = SettingsSheet.paint(ui, form, card.key(), header, rows, leading, trailing,
 			new SettingsSheet.Bounds(panel.right() - width, panel.y(), width, panel.height()), screen.settingsScroll(),
 			mouseX, mouseY);
 	}

@@ -4,6 +4,7 @@
 	"package": "me.hazch.pvpclient.font.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"GlStateManagerMixin",
 		"SimpleTextureMixin",
 		"TextRendererMixin"
 	],
