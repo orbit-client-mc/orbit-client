@@ -8,7 +8,7 @@ import java.util.Random;
  * of each, in random order, so a scene that slowly changes weighs on both alike. Its clock only moves with the
  * frames it is given. Storage is reserved up front: taking a sample creates nothing.
  */
-final class AbMeasurement {
+public final class AbMeasurement {
 
 	/** A stretch with fewer counted frames than this says nothing, and neither does its pair. */
 	private static final int MIN_FRAMES_PER_STRETCH = 20;
@@ -31,7 +31,7 @@ final class AbMeasurement {
 	/**
 	 * @param warmupNanos not counted at the start of each stretch, while caches fill again after a change
 	 */
-	AbMeasurement(long durationNanos, long stretchNanos, long warmupNanos, Random order) {
+	public AbMeasurement(long durationNanos, long stretchNanos, long warmupNanos, Random order) {
 		this.stretchNanos = stretchNanos;
 		this.warmupNanos = warmupNanos;
 		int pairs = (int) (durationNanos / stretchNanos / 2);

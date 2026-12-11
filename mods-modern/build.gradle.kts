@@ -26,6 +26,8 @@ dependencies {
     include("me.hazch.pvpclient.common:core")
     implementation("me.hazch.pvpclient.common:gui")
     include("me.hazch.pvpclient.common:gui")
+    implementation("me.hazch.pvpclient.common:diagnostics")
+    include("me.hazch.pvpclient.common:diagnostics")
 
     testImplementation(platform("org.junit:junit-bom:5.12.2"))
     testImplementation("org.junit.jupiter:junit-jupiter")

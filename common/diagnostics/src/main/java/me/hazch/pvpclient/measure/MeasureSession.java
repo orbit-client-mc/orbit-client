@@ -4,7 +4,7 @@ package me.hazch.pvpclient.measure;
  * One running measurement. It hears about the end of every frame: the time since the previous end belongs to
  * the side the target was held at, and then the target is held at the side of the next frame.
  */
-final class MeasureSession {
+public final class MeasureSession {
 
 	private final MeasureTarget target;
 	private final AbMeasurement measurement;
@@ -15,7 +15,7 @@ final class MeasureSession {
 	private long lastEnd;
 	private boolean hasLastEnd;
 
-	MeasureSession(MeasureTarget target, AbMeasurement measurement) {
+	public MeasureSession(MeasureTarget target, AbMeasurement measurement) {
 		this.target = target;
 		this.measurement = measurement;
 		activitySeen = target.activity();
@@ -26,7 +26,7 @@ final class MeasureSession {
 	 * @param isCountable false while a menu is open or the window is not in front: those frames say nothing
 	 * @return true once the measurement is over, with the target released
 	 */
-	boolean frameEnd(long now, boolean isCountable) {
+	public boolean frameEnd(long now, boolean isCountable) {
 		long activityNow = target.activity();
 		long done = activityNow - activitySeen;
 		activitySeen = activityNow;
@@ -51,25 +51,25 @@ final class MeasureSession {
 	}
 
 	/** Stops without a result. */
-	void cancel() {
+	public void cancel() {
 		target.release();
 	}
 
-	AbReport report() {
+	public AbReport report() {
 		return measurement.report();
 	}
 
 	/** What the target did in the frames that counted: it stays held, and working, while a menu is open. */
-	long activity() {
+	public long activity() {
 		return countedActivity;
 	}
 
 	/** The frames drawn while the measurement counted, the first ones of each stretch included. */
-	long frames() {
+	public long frames() {
 		return countedFrames;
 	}
 
-	MeasureTarget target() {
+	public MeasureTarget target() {
 		return target;
 	}
 }

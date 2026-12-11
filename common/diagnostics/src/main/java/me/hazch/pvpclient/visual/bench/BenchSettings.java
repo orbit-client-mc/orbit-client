@@ -95,7 +95,7 @@ public record BenchSettings(boolean enabled, int frames, int warmupSeconds, long
 	}
 
 	/** Letters, digits, dot, dash and underscore only, so the label is safe in a file name. */
-	static String cleanLabel(String text) {
+	public static String cleanLabel(String text) {
 		if (text == null) {
 			return "";
 		}

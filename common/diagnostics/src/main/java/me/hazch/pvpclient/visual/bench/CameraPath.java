@@ -8,7 +8,7 @@ package me.hazch.pvpclient.visual.bench;
  * interpolated between the angle of the last tick and this one, and going from 359.7 to 0.3 would spin it back a whole turn in
  * between.
  */
-final class CameraPath {
+public final class CameraPath {
 
 	/** Ticks of one lap; the path repeats itself after this many. */
 	static final int LAP_TICKS = 600;
@@ -21,11 +21,11 @@ final class CameraPath {
 	private CameraPath() {
 	}
 
-	static float yawAt(int tick) {
+	public static float yawAt(int tick) {
 		return (float) (tick * YAW_PER_TICK);
 	}
 
-	static float pitchAt(int tick) {
+	public static float pitchAt(int tick) {
 		return (float) (PITCH_CENTER + PITCH_AMPLITUDE * Math.sin(2.0 * Math.PI * tick / LAP_TICKS));
 	}
 }

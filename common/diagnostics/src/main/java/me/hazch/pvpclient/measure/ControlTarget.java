@@ -4,7 +4,7 @@ package me.hazch.pvpclient.measure;
  * Changes nothing: both sides are the same game. Whatever difference it shows is the noise of the scene, and a
  * real measurement has to beat it.
  */
-final class ControlTarget implements MeasureTarget {
+public final class ControlTarget implements MeasureTarget {
 
 	private long frames;
 

@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** The report of a measurement, as lines of chat. */
-final class MeasureText {
+public final class MeasureText {
 
 	/** From this share of the frame rate limit on, the limit may be hiding the difference. */
 	private static final double NEAR_LIMIT = 0.95;
@@ -17,7 +17,7 @@ final class MeasureText {
 	/**
 	 * @param framerateLimit the game's frame rate limit, or 0 when there is none
 	 */
-	static List<String> lines(String label, AbReport report, long activity, String detail, int framerateLimit) {
+	public static List<String> lines(String label, AbReport report, long activity, String detail, int framerateLimit) {
 		List<String> lines = new ArrayList<>();
 		lines.add("Orbit · medición de " + label + ": " + report.pairs() + " pares");
 		lines.add(side("Encendido", report.on()));

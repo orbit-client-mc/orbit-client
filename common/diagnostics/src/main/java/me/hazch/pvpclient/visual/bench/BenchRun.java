@@ -20,14 +20,14 @@ import java.util.function.Supplier;
  * A run that cannot go on (no title screen, no world, the world closed, a rate too low to ever get the frames) stops with a reason;
  * a slow one ends with the frames it has, marked {@link #truncated()}.
  */
-final class BenchRun {
+public final class BenchRun {
 
-	enum Phase { WAIT_TITLE, WAIT_WORLD, SETUP, WARMUP, MEASURE, FINISH, DONE, FAILED }
+	public enum Phase { WAIT_TITLE, WAIT_WORLD, SETUP, WARMUP, MEASURE, FINISH, DONE, FAILED }
 
-	enum Action { NONE, START_WORLD, TAKE_OFF, SEND, BEGIN_MEASURE, END_MEASURE, SHUTDOWN }
+	public enum Action { NONE, START_WORLD, TAKE_OFF, SEND, BEGIN_MEASURE, END_MEASURE, SHUTDOWN }
 
 	/** What to do after a tick; {@code command} is the chat line of a SEND and empty otherwise. */
-	record Step(Action action, String command) {
+	public record Step(Action action, String command) {
 		static final Step NONE = new Step(Action.NONE, "");
 
 		static Step of(Action action) {
@@ -64,14 +64,14 @@ final class BenchRun {
 	private int nextCommand;
 
 	/** @param setupCommands asked once, when the world is there, for the commands of the setup (they depend on the spawn) */
-	BenchRun(BenchSettings settings, Supplier<List<String>> setupCommands) {
+	public BenchRun(BenchSettings settings, Supplier<List<String>> setupCommands) {
 		this.settings = settings;
 		this.setupCommands = setupCommands;
 		this.maxMeasureTicks = (settings.frames() / MIN_FPS + 1) * TICKS_PER_SECOND + CameraPath.LAP_TICKS;
 	}
 
 	/** One client tick. {@code titleShown}: a screen is open and there is no world; {@code inWorld}: world and player exist. */
-	Step tick(boolean titleShown, boolean inWorld) {
+	public Step tick(boolean titleShown, boolean inWorld) {
 		ticksInPhase++;
 		if (inWorld) {
 			ticksInWorld++;
@@ -91,50 +91,50 @@ final class BenchRun {
 	}
 
 	/** One frame of the world has been drawn; counted only while measuring. */
-	void frame(long nowNanos) {
+	public void frame(long nowNanos) {
 		if (phase == Phase.MEASURE) {
 			times.frame(nowNanos);
 		}
 	}
 
 	/** Gives the run up: it does nothing more, and says why. */
-	Step fail(String reason) {
+	public Step fail(String reason) {
 		phase = Phase.FAILED;
 		failure = reason;
 		return Step.NONE;
 	}
 
-	Phase phase() {
+	public Phase phase() {
 		return phase;
 	}
 
-	String failure() {
+	public String failure() {
 		return failure;
 	}
 
 	/** Whether the camera is the run's to turn (the warm-up and the measure). */
-	boolean drivesCamera() {
+	public boolean drivesCamera() {
 		return phase == Phase.WARMUP || phase == Phase.MEASURE;
 	}
 
-	float yaw() {
+	public float yaw() {
 		return CameraPath.yawAt(pathTick);
 	}
 
-	float pitch() {
+	public float pitch() {
 		return CameraPath.pitchAt(pathTick);
 	}
 
 	/** The measure ended without the frames asked for, because the game was too slow to get them in a fair time. */
-	boolean truncated() {
+	public boolean truncated() {
 		return truncated;
 	}
 
-	int measureTicks() {
+	public int measureTicks() {
 		return measureTicks;
 	}
 
-	FrameStats stats() {
+	public FrameStats stats() {
 		return times.stats();
 	}
 

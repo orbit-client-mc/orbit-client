@@ -11,18 +11,18 @@ import java.util.Locale;
  *
  * <p>Numbers are written with {@link Locale#ROOT}: a Spanish {@code %.2f} writes {@code 10,90}, which is not JSON.
  */
-final class BenchReport {
+public final class BenchReport {
 
 	static final int SCHEMA = 1;
 	/** The first quarter this much slower than the rest means the world was still settling when the measure began. */
 	static final double SETTLING_RATIO = 1.15;
 
 	/** What the run was done with. {@code pack} is null for none. */
-	record Meta(String label, String when, String pack, boolean packRunning, List<String> overrides, boolean shadowReuse,
+	public record Meta(String label, String when, String pack, boolean packRunning, List<String> overrides, boolean shadowReuse,
 			int shadowReuseFrames, boolean effectsWithPack, boolean vsync, int renderDistance, int width, int height, boolean gpuTimers,
 			boolean primingRun, boolean truncated, long seed, int stands, int warmupSeconds, int framesAsked, String gpu) {
 
-		Meta {
+		public Meta {
 			overrides = List.copyOf(overrides);
 		}
 	}
@@ -52,7 +52,7 @@ final class BenchReport {
 	}
 
 	/** The lines for the log. */
-	static List<String> summary(Meta meta, FrameStats stats) {
+	public static List<String> summary(Meta meta, FrameStats stats) {
 		List<String> lines = new ArrayList<>();
 		lines.add(String.format(Locale.ROOT, "BENCH RESULT label=%s pack=%s frames=%d seconds=%.1f", meta.label(),
 			meta.pack() == null ? "none" : meta.pack(), stats.frames(), stats.seconds()));
@@ -67,7 +67,7 @@ final class BenchReport {
 		return List.copyOf(lines);
 	}
 
-	static String json(Meta meta, FrameStats stats) {
+	public static String json(Meta meta, FrameStats stats) {
 		StringBuilder out = new StringBuilder(1024).append("{\n");
 		field(out, "schema", String.valueOf(SCHEMA));
 		field(out, "label", quote(meta.label()));

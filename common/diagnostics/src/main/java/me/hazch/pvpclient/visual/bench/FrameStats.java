@@ -12,14 +12,14 @@ import java.util.List;
  * {@code quarterMeansMs} is the mean of each fourth of the run in order: a first one far above the others means the world was
  * still settling and the warm-up was too short.
  */
-record FrameStats(int frames, double seconds, double meanMs, double minMs, double maxMs, double p50Ms, double p95Ms, double p99Ms,
+public record FrameStats(int frames, double seconds, double meanMs, double minMs, double maxMs, double p50Ms, double p95Ms, double p99Ms,
 		double meanFps, double lowFps, List<Double> quarterMeansMs) {
 
 	private static final double NANOS_PER_MILLI = 1.0e6;
 	private static final double MILLIS_PER_SECOND = 1000.0;
 	private static final int QUARTERS = 4;
 
-	FrameStats {
+	public FrameStats {
 		quarterMeansMs = List.copyOf(quarterMeansMs);
 	}
 

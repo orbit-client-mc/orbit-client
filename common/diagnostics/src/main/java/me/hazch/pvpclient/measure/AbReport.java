@@ -8,7 +8,7 @@ package me.hazch.pvpclient.measure;
  * @param lowDifferenceMs    a quarter of the pairs are below this
  * @param highDifferenceMs   a quarter of the pairs are above this
  */
-record AbReport(int pairs, int pairsOnFaster, int pairsOnSlower, double medianDifferenceMs, double lowDifferenceMs,
+public record AbReport(int pairs, int pairsOnFaster, int pairsOnSlower, double medianDifferenceMs, double lowDifferenceMs,
 		double highDifferenceMs, Side on, Side off) {
 
 	/** Below this many pairs, chance alone points one way too often to say anything. */
