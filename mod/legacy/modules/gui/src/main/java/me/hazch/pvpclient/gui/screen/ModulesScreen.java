@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
+import me.hazch.pvpclient.core.font.FontBrowser;
+import me.hazch.pvpclient.core.font.FontCatalogs;
 import me.hazch.pvpclient.core.hud.ClientHud;
 import me.hazch.pvpclient.core.module.ClientFeatures;
 import me.hazch.pvpclient.core.module.Feature;
@@ -45,6 +47,8 @@ public final class ModulesScreen extends Screen {
 	/** The profiles sheet while it is open, or null. */
 	private ProfilesPanel profiles;
 	private float profilesScroll;
+	/** The font browser over a card's settings while it is open, or null. */
+	private FontBrowser fonts;
 
 	/**
 	 * @param parent   shown again on close (null returns to the game)
@@ -86,7 +90,9 @@ public final class ModulesScreen extends Screen {
 		int wheel = Mouse.getEventDWheel();
 		if (wheel != 0) {
 			float step = Integer.signum(wheel) * view.scrollStep();
-			if (profiles != null) {
+			if (fonts != null) {
+				fonts.turnPage(-Integer.signum(wheel));
+			} else if (profiles != null) {
 				profilesScroll = Math.max(0.0F, Math.min(profilesScroll - step, view.maxProfilesScroll()));
 			} else if (settingsCard != null) {
 				settingsScroll = Math.max(0.0F, Math.min(settingsScroll - step, view.maxSettingsScroll()));
@@ -106,6 +112,10 @@ public final class ModulesScreen extends Screen {
 	protected void keyPressed(char chr, int key) {
 		// Before anything else: Escape and the key that closes the screen are answers while choosing a key.
 		if (view.captureKey(chr, key)) {
+			return;
+		}
+		if (fonts != null) {
+			keyPressedInFonts(chr, key);
 			return;
 		}
 		if (profiles != null) {
@@ -147,6 +157,17 @@ public final class ModulesScreen extends Screen {
 		}
 		if (key == closeKey && !searchFocused) {
 			close();
+		}
+	}
+
+	/** The search of the font browser takes every character; Escape, or the key that opened the screen, closes it. */
+	private void keyPressedInFonts(char chr, int key) {
+		if (key == KEY_ESCAPE || key == closeKey && !isTypeable(chr)) {
+			closeFonts();
+		} else if (key == KEY_BACKSPACE) {
+			fonts.eraseLast();
+		} else if (isTypeable(chr)) {
+			fonts.type(chr);
 		}
 	}
 
@@ -237,6 +258,7 @@ public final class ModulesScreen extends Screen {
 	}
 
 	void closeSettings() {
+		fonts = null;
 		view.cancelCapture();
 		settingsCard = null;
 		ClientHud.save();
@@ -266,6 +288,28 @@ public final class ModulesScreen extends Screen {
 
 	void closeProfiles() {
 		profiles = null;
+	}
+
+	/** The font browser sheet while it is open, or null. */
+	FontBrowser fonts() {
+		return fonts;
+	}
+
+	/** Whether the font module is there to browse. */
+	boolean canBrowseFonts() {
+		return FontCatalogs.get().isPresent();
+	}
+
+	void openFonts() {
+		FontCatalogs.get().ifPresent(catalog -> {
+			catalog.open();
+			searchFocused = false;
+			fonts = new FontBrowser(catalog);
+		});
+	}
+
+	void closeFonts() {
+		fonts = null;
 	}
 
 	void editHud() {

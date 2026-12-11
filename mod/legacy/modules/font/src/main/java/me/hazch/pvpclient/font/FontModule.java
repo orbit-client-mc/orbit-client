@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.util.List;
 
 import me.hazch.pvpclient.core.config.Option;
+import me.hazch.pvpclient.core.font.FontCatalogs;
 import me.hazch.pvpclient.core.module.ClientModule;
 import me.hazch.pvpclient.core.module.Feature;
 import me.hazch.pvpclient.core.module.FeatureCategory;
@@ -49,6 +50,7 @@ public final class FontModule implements ClientModule {
 		} catch (IOException e) {
 			LOGGER.warn("Could not create {}", CustomFont.folder(), e);
 		}
+		FontCatalogs.install(CustomFont.catalog());
 		MinecraftClientEvents.TICK_END.register(CustomFont::tick);
 		LOGGER.info("Font module active with {} options", FontOptions.ALL.size());
 	}

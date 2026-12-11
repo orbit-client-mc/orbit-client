@@ -4,8 +4,8 @@ import me.hazch.pvpclient.font.download.RemoteFont;
 import me.hazch.pvpclient.gui.render.UiFonts;
 
 /**
- * The fonts offered: the ones the client ships (Geist, from the screens), ones downloaded when first chosen, or a file
- * of the player's. Stored by constant name.
+ * The fonts offered: the ones the client ships (Geist, from the screens), ones downloaded when first chosen, the one
+ * picked in the catalog of downloadable fonts, or a file of the player's. Stored by constant name.
  */
 public enum FontFace {
 	GEIST("Geist", UiFonts.Face.REGULAR),
@@ -21,6 +21,7 @@ public enum FontFace {
 		"a79607c58a37e2db32ad1df45acaec8462b112293b90ce282a2942292f887fef"),
 	JETBRAINS_MONO("JetBrains", "jetbrains-mono", "5.3.1",
 		"473c93ad62d89abd8431c8f5d744c83fe2e3f87d05b2f80c06355f240058d813"),
+	CATALOG("Catálogo", null, null),
 	FILE("Archivo propio", null, null);
 
 	private final String label;

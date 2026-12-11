@@ -50,7 +50,7 @@ public final class BoundedDownload {
 	public static byte[] read(InputStream in, int maxBytes) throws IOException {
 		byte[] data = in.readNBytes(maxBytes + 1);
 		if (data.length > maxBytes) {
-			throw new IOException("A file is over the limit of " + maxBytes + " bytes");
+			throw new FileTooBigException(maxBytes);
 		}
 		return data;
 	}
