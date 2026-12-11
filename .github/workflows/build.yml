@@ -36,11 +36,11 @@ jobs:
           set -euo pipefail
           prop() { sed -n "s/^$1=//p" "$2" | tr -d '\r'; }
           client=$(prop mod_version gradle.properties)
-          modern=$(prop mod_version mods-modern/gradle.properties)
+          modern=$(prop mod_version modern/gradle.properties)
           tauri=$(jq -r .version launcher/src-tauri/tauri.conf.json)
           npm=$(jq -r .version launcher/package.json)
           cargo=$(sed -n 's/^version = "\(.*\)"/\1/p' launcher/src-tauri/Cargo.toml | head -n1)
-          echo "gradle.properties=$client mods-modern=$modern tauri.conf.json=$tauri package.json=$npm Cargo.toml=$cargo"
+          echo "gradle.properties=$client modern=$modern tauri.conf.json=$tauri package.json=$npm Cargo.toml=$cargo"
           for other in "$modern" "$tauri" "$npm" "$cargo"; do
             if [ "$other" != "$client" ]; then
               echo "::error::Las versiones no coinciden: súbelas todas a la vez."
@@ -79,7 +79,7 @@ jobs:
             || { echo "::error::pack-1.8.9.json no coincide con el build: ejecuta launcher/scripts/pin_1_8_9.py"; exit 1; }
       - name: Cliente 26.3
         if: ${{ !cancelled() }}
-        working-directory: mods-modern
+        working-directory: modern
         run: ./gradlew build --continue $VERSION_ARG -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
       - name: Guardar los informes de pruebas
         if: failure()
@@ -94,7 +94,7 @@ jobs:
           set -euo pipefail
           mkdir -p release-files
           pick() { find "$1" -maxdepth 1 -name 'pvpclient-*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar'; }
-          for folder in build/libs mods-modern/build/libs; do
+          for folder in build/libs modern/build/libs; do
             found=$(pick "$folder")
             [ "$(echo "$found" | grep -c .)" = 1 ] || { echo "::error::$folder: se esperaba un jar, hay: $found"; exit 1; }
             cp "$found" release-files/

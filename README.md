@@ -8,7 +8,7 @@ optimizaciones de rendimiento medidas en partida.
 | Carpeta | Qué es |
 |---|---|
 | `src/`, `modules/` | El cliente para **Minecraft 1.8.9** (Fabric sobre Ornithe). Cada módulo es su propio mod y todos van dentro del jar raíz (jar-in-jar). |
-| `mods-modern/` | El cliente para **Minecraft 26.3** (Fabric), una build de Gradle aparte. Ver su [README](mods-modern/README.md). |
+| `modern/` | El cliente para **Minecraft 26.3** (Fabric), una build de Gradle aparte. Ver su [README](modern/README.md). |
 | `common/` | Código sin Minecraft, una build de Gradle que incluyen las dos versiones. Ver [Código compartido](#código-compartido). |
 | `launcher/` | El launcher de escritorio: Tauri 2 (Rust) con React, TypeScript y shadcn/ui. Ver su [README](launcher/README.md). |
 | `lang/` | Nombres y descripciones de los módulos por idioma. Se editan en GitHub y los clientes descargan los de `main`. Ver [`lang/1.8.9`](lang/1.8.9/README.md). |
@@ -66,7 +66,7 @@ release; el launcher instalado descarga el jar nuevo la próxima vez que se puls
 
 La versión sale sola: la de los archivos (`gradle.properties`) mientras no tenga release, y después el siguiente
 parche (0.1.2, 0.1.3…). Para empezar la 0.2.0, cambia la versión en `gradle.properties`,
-`mods-modern/gradle.properties`, `launcher/package.json`, `launcher/src-tauri/tauri.conf.json` y
+`modern/gradle.properties`, `launcher/package.json`, `launcher/src-tauri/tauri.conf.json` y
 `launcher/src-tauri/Cargo.toml`.
 
 ## Licencia

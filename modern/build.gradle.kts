@@ -51,7 +51,7 @@ loom {
     runs {
         named("client") {
             // Tope de memoria para este equipo y una marca para reconocer (y cerrar) solo este cliente de desarrollo.
-            vmArgs("-Xmx2G", "-Dpvpclient.devrun=mods-modern")
+            vmArgs("-Xmx2G", "-Dpvpclient.devrun=modern")
         }
     }
 }

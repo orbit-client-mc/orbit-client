@@ -8,7 +8,7 @@ una build de Gradle aparte de la del cliente 1.8.9.
 Necesitas **JDK 25** y **JDK 21**: el código compartido de `common/` se compila con Java 21.
 
 ```powershell
-cd mods-modern
+cd modern
 .\gradlew build          # jar en build/libs/pvpclient-<versión>+mc26.3.jar
 .\gradlew runClient      # cliente de desarrollo
 ```

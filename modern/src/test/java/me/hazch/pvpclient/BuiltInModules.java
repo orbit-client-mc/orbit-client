@@ -23,7 +23,7 @@ import me.hazch.pvpclient.core.module.ModuleRegistry;
 /** The modules the client ships and its language files, as the tests over texts see them. */
 final class BuiltInModules {
 
-	/** The tests run in {@code mods-modern}; the texts live at the root of the repository. */
+	/** The tests run in {@code modern}; the texts live at the root of the repository. */
 	static final Path LANG_FOLDER = Path.of("..", "lang", "26.3");
 	static final Path UI_FOLDER = LANG_FOLDER.resolve("ui");
 	private static final Path SOURCES = Path.of("src", "main", "java");
