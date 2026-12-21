@@ -76,4 +76,19 @@ class HudLookTest {
 			"Sombra del texto", "Arcoíris");
 	}
 
+	@Test
+	void theSharedOptionsAreDeclaredOnceAndNeverByAnElement() {
+		List<String> shared = HudRainbow.sharedOptions().stream().map(Option::path).toList();
+		List<String> ofAnElement = HudTextStyle.of("hud", "fps", 0xFFFFFF).options().stream().map(Option::path).toList();
+
+		assertThat(shared).hasSize(12).doesNotHaveDuplicates().doesNotContainAnyElementsOf(ofAnElement);
+	}
+
+	@Test
+	void theRainbowChoicesOnlyShowWhileTheRainbowIsOn() {
+		List<Setting> settings = HudTextStyle.of("hud", "fps", 0xFFFFFF).settings();
+
+		assertThat(settings).filteredOn(Setting::isShown).extracting(setting -> setting.option().key())
+			.containsExactly("fpsColor", "fpsShadow", "fpsChroma");
+	}
 }

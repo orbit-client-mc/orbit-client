@@ -1,7 +1,7 @@
 package me.hazch.pvpclient.visual.text;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
-import me.hazch.pvpclient.visual.VisualOptions;
+import me.hazch.pvpclient.visual.LegacyVisualOptions;
 
 /**
  * Name tags and holograms keep one size in the world, so far away they shrink until they cannot be read. Past a
@@ -30,9 +30,9 @@ public final class LabelZoom {
 
 	/** The factor with the player's settings; 1 while the feature is off. */
 	public static float configured(double distance) {
-		if (!ClientConfig.get(VisualOptions.LEGIBLE_LABELS)) {
+		if (!ClientConfig.get(LegacyVisualOptions.LEGIBLE_LABELS)) {
 			return 1.0F;
 		}
-		return factor(distance, ClientConfig.get(VisualOptions.LABEL_START), ClientConfig.get(VisualOptions.LABEL_MAX));
+		return factor(distance, ClientConfig.get(LegacyVisualOptions.LABEL_START), ClientConfig.get(LegacyVisualOptions.LABEL_MAX));
 	}
 }

@@ -31,6 +31,6 @@ class ChatCopyTest {
 		assertThat(new ChatModule().features()).extracting(feature -> feature.id())
 			.containsExactly("chat", "chatCopy", "chatMention");
 		assertThat(new ChatModule().features()).flatExtracting(feature -> feature.settings())
-			.allSatisfy(setting -> assertThat(ChatOptions.ALL).contains(((Setting) setting).option()));
+			.allSatisfy(setting -> assertThat(LegacyChatOptions.ALL).contains(((Setting) setting).option()));
 	}
 }

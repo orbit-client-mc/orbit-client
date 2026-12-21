@@ -13,7 +13,7 @@ import me.hazch.pvpclient.shader.uniform.FrameState;
 import me.hazch.pvpclient.shader.uniform.MatrixMath;
 import me.hazch.pvpclient.shader.uniform.UniformValue;
 import me.hazch.pvpclient.shader.uniform.Uniforms;
-import me.hazch.pvpclient.visual.VisualOptions;
+import me.hazch.pvpclient.visual.LegacyVisualOptions;
 import me.hazch.pvpclient.visual.terrain.PackTerrain;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Culler;
@@ -182,7 +182,7 @@ final class PackHost {
 
 	/** Every how many frames the shadow map is drawn, as the player chose; 1 draws it every frame. */
 	private static int shadowInterval() {
-		return ClientConfig.get(VisualOptions.SHADOW_REUSE) ? ClientConfig.get(VisualOptions.SHADOW_REUSE_FRAMES) : 1;
+		return ClientConfig.get(LegacyVisualOptions.SHADOW_REUSE) ? ClientConfig.get(LegacyVisualOptions.SHADOW_REUSE_FRAMES) : 1;
 	}
 
 	/**

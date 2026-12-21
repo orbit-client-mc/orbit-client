@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
 
 /**
  * Right Shift (rebindable under Controls → "Orbit client") opens the HUD editor while playing; the module screen is
@@ -16,6 +15,7 @@ import net.minecraft.resources.Identifier;
 public final class GuiControls {
 
 	private static final String MENU_KEY = "key.pvpclient.menu";
+	private static final int NO_KEY = -1;
 
 	private static final ReopenGuard REOPEN_GUARD = new ReopenGuard();
 
@@ -25,8 +25,8 @@ public final class GuiControls {
 	}
 
 	public static void install() {
-		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("pvpclient", "orbit"));
-		modulesKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(MENU_KEY, InputConstants.KEY_RSHIFT, category));
+		modulesKey = KeyMappingHelper.registerKeyMapping(
+			new KeyMapping(MENU_KEY, InputConstants.KEY_RSHIFT, FeatureKeys.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(GuiControls::tick);
 	}
 
@@ -47,8 +47,13 @@ public final class GuiControls {
 
 	/** The keyboard key that also closes the screens it leads to, or -1. */
 	private static int keyCode() {
-		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(modulesKey);
-		return bound.getType() == InputConstants.Type.KEYBOARD ? bound.getValue() : -1;
+		return keyCode(modulesKey);
+	}
+
+	/** The keyboard key a binding is bound to, or -1 when it is a mouse button or unbound. */
+	public static int keyCode(KeyMapping binding) {
+		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(binding);
+		return bound.getType() == InputConstants.Type.KEYBOARD ? bound.getValue() : NO_KEY;
 	}
 
 	private static void tick(Minecraft minecraft) {

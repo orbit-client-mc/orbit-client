@@ -11,6 +11,7 @@ import me.hazch.pvpclient.core.lang.LangText;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
 
 /**
  * Keys as the game stores them (a keyboard key or a mouse button): reading a new one, naming it and
@@ -18,6 +19,10 @@ import net.minecraft.client.Minecraft;
  * about it.
  */
 public final class FeatureKeys {
+
+	/** The Controls category of every client binding. The game refuses to register a category twice: share this one. */
+	public static final KeyMapping.Category CATEGORY =
+		KeyMapping.Category.register(Identifier.fromNamespaceAndPath("pvpclient", "orbit"));
 
 	/** Resolved when asked, so they follow the game's language. */
 	private static final Map<InputConstants.Key, LangText> NAMES = Map.ofEntries(

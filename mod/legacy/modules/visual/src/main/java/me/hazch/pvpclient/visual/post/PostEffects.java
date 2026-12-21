@@ -1,7 +1,7 @@
 package me.hazch.pvpclient.visual.post;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
-import me.hazch.pvpclient.visual.VisualOptions;
+import me.hazch.pvpclient.visual.LegacyVisualOptions;
 import me.hazch.pvpclient.visual.bench.Bench;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.pipeline.RenderTarget;
@@ -56,7 +56,7 @@ public final class PostEffects {
 	 * depth for the passes that need it (see {@link SceneDepth}). {@code handClears} says whether that clear happens.
 	 */
 	public static void captureWorldDepth(Minecraft minecraft, boolean handClears) {
-		boolean builtIn = (ClientConfig.get(VisualOptions.SSAO) || ClientConfig.get(VisualOptions.DOF)) && !unavailable;
+		boolean builtIn = (ClientConfig.get(LegacyVisualOptions.SSAO) || ClientConfig.get(LegacyVisualOptions.DOF)) && !unavailable;
 		if (!(builtIn || PackHost.active()) || depthUnavailable || !GLX.useFbo()) {
 			return;
 		}
@@ -120,17 +120,17 @@ public final class PostEffects {
 
 	private static void run(Minecraft minecraft) {
 		boolean packDrew = runPack(minecraft);
-		boolean occlusion = ClientConfig.get(VisualOptions.SSAO) && SceneDepth.ready();
-		boolean depthOfField = ClientConfig.get(VisualOptions.DOF) && SceneDepth.ready();
-		boolean tone = ClientConfig.get(VisualOptions.GRADE) && !gradeChangesNothing();
-		boolean motion = ClientConfig.get(VisualOptions.MOTION_BLUR);
-		boolean antialias = ClientConfig.get(VisualOptions.FXAA);
-		boolean sharp = ClientConfig.get(VisualOptions.SHARPEN);
-		boolean glow = ClientConfig.get(VisualOptions.BLOOM);
+		boolean occlusion = ClientConfig.get(LegacyVisualOptions.SSAO) && SceneDepth.ready();
+		boolean depthOfField = ClientConfig.get(LegacyVisualOptions.DOF) && SceneDepth.ready();
+		boolean tone = ClientConfig.get(LegacyVisualOptions.GRADE) && !gradeChangesNothing();
+		boolean motion = ClientConfig.get(LegacyVisualOptions.MOTION_BLUR);
+		boolean antialias = ClientConfig.get(LegacyVisualOptions.FXAA);
+		boolean sharp = ClientConfig.get(LegacyVisualOptions.SHARPEN);
+		boolean glow = ClientConfig.get(LegacyVisualOptions.BLOOM);
 		long now = System.nanoTime();
 		long frameNanos = lastFrameNanos < 0 ? 0 : now - lastFrameNanos;
 		lastFrameNanos = now;
-		boolean packOnly = packDrew && !ClientConfig.get(VisualOptions.EFFECTS_WITH_PACK);
+		boolean packOnly = packDrew && !ClientConfig.get(LegacyVisualOptions.EFFECTS_WITH_PACK);
 		if (!motion || packOnly) {
 			historyValid = false;
 		}
@@ -204,10 +204,10 @@ public final class PostEffects {
 
 	/** The colour grade is on but every value is at its default, so its pass would only copy the picture. */
 	private static boolean gradeChangesNothing() {
-		return PostMath.isNeutralGrade(ClientConfig.get(VisualOptions.GRADE_BRIGHTNESS), ClientConfig.get(VisualOptions.GRADE_CONTRAST),
-			ClientConfig.get(VisualOptions.GRADE_GAMMA), ClientConfig.get(VisualOptions.GRADE_SATURATION),
-			ClientConfig.get(VisualOptions.GRADE_VIBRANCE), ClientConfig.get(VisualOptions.GRADE_TEMPERATURE),
-			ClientConfig.get(VisualOptions.GRADE_TINT));
+		return PostMath.isNeutralGrade(ClientConfig.get(LegacyVisualOptions.GRADE_BRIGHTNESS), ClientConfig.get(LegacyVisualOptions.GRADE_CONTRAST),
+			ClientConfig.get(LegacyVisualOptions.GRADE_GAMMA), ClientConfig.get(LegacyVisualOptions.GRADE_SATURATION),
+			ClientConfig.get(LegacyVisualOptions.GRADE_VIBRANCE), ClientConfig.get(LegacyVisualOptions.GRADE_TEMPERATURE),
+			ClientConfig.get(LegacyVisualOptions.GRADE_TINT));
 	}
 
 	private static PostTarget other(PostTarget current) {
@@ -218,13 +218,13 @@ public final class PostEffects {
 		PostTarget out = other(source);
 		grade.use();
 		grade.sampler("source", 0);
-		grade.uniform("brightness", PostMath.scaled(ClientConfig.get(VisualOptions.GRADE_BRIGHTNESS)));
-		grade.uniform("contrast", PostMath.scaled(ClientConfig.get(VisualOptions.GRADE_CONTRAST)));
-		grade.uniform("gamma", PostMath.scaled(ClientConfig.get(VisualOptions.GRADE_GAMMA)));
-		grade.uniform("saturation", PostMath.scaled(ClientConfig.get(VisualOptions.GRADE_SATURATION)));
-		grade.uniform("vibrance", PostMath.scaled(ClientConfig.get(VisualOptions.GRADE_VIBRANCE)));
-		grade.uniform("temperature", PostMath.scaled(ClientConfig.get(VisualOptions.GRADE_TEMPERATURE)));
-		grade.uniform("tint", PostMath.scaled(ClientConfig.get(VisualOptions.GRADE_TINT)));
+		grade.uniform("brightness", PostMath.scaled(ClientConfig.get(LegacyVisualOptions.GRADE_BRIGHTNESS)));
+		grade.uniform("contrast", PostMath.scaled(ClientConfig.get(LegacyVisualOptions.GRADE_CONTRAST)));
+		grade.uniform("gamma", PostMath.scaled(ClientConfig.get(LegacyVisualOptions.GRADE_GAMMA)));
+		grade.uniform("saturation", PostMath.scaled(ClientConfig.get(LegacyVisualOptions.GRADE_SATURATION)));
+		grade.uniform("vibrance", PostMath.scaled(ClientConfig.get(LegacyVisualOptions.GRADE_VIBRANCE)));
+		grade.uniform("temperature", PostMath.scaled(ClientConfig.get(LegacyVisualOptions.GRADE_TEMPERATURE)));
+		grade.uniform("tint", PostMath.scaled(ClientConfig.get(LegacyVisualOptions.GRADE_TINT)));
 		draw(source, null, out);
 		return out;
 	}
@@ -243,7 +243,7 @@ public final class PostEffects {
 		sharpen.use();
 		sharpen.sampler("source", 0);
 		sharpen.uniform("texel", 1.0F / source.width, 1.0F / source.height);
-		sharpen.uniform("sharpness", PostMath.fraction(ClientConfig.get(VisualOptions.SHARPEN_STRENGTH)));
+		sharpen.uniform("sharpness", PostMath.fraction(ClientConfig.get(LegacyVisualOptions.SHARPEN_STRENGTH)));
 		draw(source, null, out);
 		return out;
 	}
@@ -252,7 +252,7 @@ public final class PostEffects {
 		bloomExtract.use();
 		bloomExtract.sampler("source", 0);
 		bloomExtract.uniform("texel", 1.0F / source.width, 1.0F / source.height);
-		bloomExtract.uniform("threshold", PostMath.fraction(ClientConfig.get(VisualOptions.BLOOM_THRESHOLD)));
+		bloomExtract.uniform("threshold", PostMath.fraction(ClientConfig.get(LegacyVisualOptions.BLOOM_THRESHOLD)));
 		draw(source, null, glowA);
 
 		blur.use();
@@ -266,7 +266,7 @@ public final class PostEffects {
 		bloomCombine.use();
 		bloomCombine.sampler("source", 0);
 		bloomCombine.sampler("glow", 1);
-		bloomCombine.uniform("intensity", 2.0F * PostMath.fraction(ClientConfig.get(VisualOptions.BLOOM_INTENSITY)));
+		bloomCombine.uniform("intensity", 2.0F * PostMath.fraction(ClientConfig.get(LegacyVisualOptions.BLOOM_INTENSITY)));
 		draw(source, glowA, out);
 		return out;
 	}
@@ -275,7 +275,7 @@ public final class PostEffects {
 		PostTarget previous = historyA;
 		PostTarget out = historyB;
 		float retention = historyValid
-			? PostMath.retention(ClientConfig.get(VisualOptions.MOTION_BLUR_STRENGTH), frameNanos)
+			? PostMath.retention(ClientConfig.get(LegacyVisualOptions.MOTION_BLUR_STRENGTH), frameNanos)
 			: 0.0F;
 		motionBlur.use();
 		motionBlur.sampler("source", 0);

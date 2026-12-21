@@ -46,17 +46,12 @@ public final class HudFrame {
 			int defaultPadding) {
 		Objects.requireNonNull(prefix, "prefix");
 		return new HudFrame(new Options(
-			Option.bool(section, key(prefix, "Background"), defaultBackground),
-			Option.rgb(section, key(prefix, "BackgroundColor"), 0x000000),
-			Option.intRange(section, key(prefix, "BackgroundOpacity"), 0, PERCENT, defaultOpacity),
-			Option.intRange(section, key(prefix, "Padding"), 0, MAX_PADDING, defaultPadding),
-			Option.bool(section, key(prefix, "Border"), false),
-			Option.rgb(section, key(prefix, "BorderColor"), RGB_MASK)));
-	}
-
-	/** {@code prefix + suffix}, or the suffix alone, in camel case, when there is no prefix. */
-	static String key(String prefix, String suffix) {
-		return prefix.isEmpty() ? Character.toLowerCase(suffix.charAt(0)) + suffix.substring(1) : prefix + suffix;
+			Option.bool(section, HudKeys.key(prefix, "Background"), defaultBackground),
+			Option.rgb(section, HudKeys.key(prefix, "BackgroundColor"), 0x000000),
+			Option.intRange(section, HudKeys.key(prefix, "BackgroundOpacity"), 0, PERCENT, defaultOpacity),
+			Option.intRange(section, HudKeys.key(prefix, "Padding"), 0, MAX_PADDING, defaultPadding),
+			Option.bool(section, HudKeys.key(prefix, "Border"), false),
+			Option.rgb(section, HudKeys.key(prefix, "BorderColor"), RGB_MASK)));
 	}
 
 	public List<Option<?>> options() {

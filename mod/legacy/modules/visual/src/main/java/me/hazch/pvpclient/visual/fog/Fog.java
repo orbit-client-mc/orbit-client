@@ -10,12 +10,6 @@ import me.hazch.pvpclient.visual.VisualOptions;
  */
 public final class Fog {
 
-	/** Far beyond any render distance, so the fog factor stays at zero. */
-	static final float FAR = 1.0E6F;
-	/** Fog must end after it starts, or the linear fog factor divides by zero. */
-	private static final float MIN_LENGTH = 1.0F;
-	private static final float PERCENT = 100.0F;
-
 	private Fog() {
 	}
 
@@ -24,7 +18,8 @@ public final class Fog {
 		if (!ClientConfig.get(VisualOptions.FOG)) {
 			return vanilla;
 		}
-		return start(renderDistance, ClientConfig.get(VisualOptions.FOG_NONE), ClientConfig.get(VisualOptions.FOG_START));
+		return FogDistances.start(renderDistance, ClientConfig.get(VisualOptions.FOG_NONE),
+			ClientConfig.get(VisualOptions.FOG_START));
 	}
 
 	/** End of the open-air fog; vanilla uses the render distance. */
@@ -32,8 +27,8 @@ public final class Fog {
 		if (!ClientConfig.get(VisualOptions.FOG)) {
 			return vanilla;
 		}
-		return end(renderDistance, ClientConfig.get(VisualOptions.FOG_NONE), ClientConfig.get(VisualOptions.FOG_START),
-			ClientConfig.get(VisualOptions.FOG_END));
+		return FogDistances.end(renderDistance, ClientConfig.get(VisualOptions.FOG_NONE),
+			ClientConfig.get(VisualOptions.FOG_START), ClientConfig.get(VisualOptions.FOG_END));
 	}
 
 	/** The Nether's thick fog: only "no fog" changes it. {@code isEnd} tells the end distance from the start. */
@@ -41,17 +36,6 @@ public final class Fog {
 		if (!ClientConfig.get(VisualOptions.FOG) || !ClientConfig.get(VisualOptions.FOG_NONE)) {
 			return vanilla;
 		}
-		return isEnd ? FAR * 2 : FAR;
-	}
-
-	static float start(float renderDistance, boolean none, int startPercent) {
-		return none ? FAR : renderDistance * startPercent / PERCENT;
-	}
-
-	static float end(float renderDistance, boolean none, int startPercent, int endPercent) {
-		if (none) {
-			return FAR * 2;
-		}
-		return Math.max(start(renderDistance, false, startPercent) + MIN_LENGTH, renderDistance * endPercent / PERCENT);
+		return isEnd ? FogDistances.FAR * 2 : FogDistances.FAR;
 	}
 }

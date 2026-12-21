@@ -16,6 +16,6 @@ public final class BrandBootstrap implements ClientModInitializer {
 	@Override
 	public void initClient() {
 		BrandingPatchEvents.REGISTER_MODIFIER_COMPONENT.register(registry ->
-			registry.register(BrandingContext.TITLE_SCREEN, COMPONENT, Operation.APPEND, " · " + Brand.NAME));
+			registry.register(BrandingContext.TITLE_SCREEN, COMPONENT, Operation.APPEND, Brand.VERSION_SUFFIX));
 	}
 }

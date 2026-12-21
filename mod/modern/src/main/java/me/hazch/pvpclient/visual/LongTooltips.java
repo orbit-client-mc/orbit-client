@@ -22,7 +22,7 @@ public final class LongTooltips {
 
 	public static Vector2ic place(Vector2ic gamePosition, int width, int height, int screenHeight) {
 		pending = null;
-		if (!ClientConfig.get(VisualModule.TOOLTIP_SCROLL)) {
+		if (!ClientConfig.get(ModernVisualOptions.TOOLTIP_SCROLL)) {
 			return gamePosition;
 		}
 		TooltipScroll.Placement placement = SCROLL.place(height, screenHeight, gamePosition.y());
@@ -43,6 +43,6 @@ public final class LongTooltips {
 	}
 
 	public static boolean scroll(Object item, double amount) {
-		return ClientConfig.get(VisualModule.TOOLTIP_SCROLL) && SCROLL.scroll(item, amount);
+		return ClientConfig.get(ModernVisualOptions.TOOLTIP_SCROLL) && SCROLL.scroll(item, amount);
 	}
 }

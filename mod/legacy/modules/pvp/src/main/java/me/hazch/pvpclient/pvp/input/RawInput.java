@@ -2,7 +2,7 @@ package me.hazch.pvpclient.pvp.input;
 
 import io.github.moehreag.legacylwjgl3.LegacyLWJGL3;
 import me.hazch.pvpclient.core.config.ClientConfig;
-import me.hazch.pvpclient.pvp.PvpOptions;
+import me.hazch.pvpclient.pvp.LegacyPvpOptions;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.glfw.GLFW;
@@ -32,7 +32,7 @@ public final class RawInput {
 			return;
 		}
 		long window = Display.getHandle();
-		boolean raw = ClientConfig.get(PvpOptions.RAW_INPUT);
+		boolean raw = ClientConfig.get(LegacyPvpOptions.RAW_INPUT);
 		if (window == 0 || (window == appliedWindow && appliedRaw != null && appliedRaw == raw)) {
 			return;
 		}

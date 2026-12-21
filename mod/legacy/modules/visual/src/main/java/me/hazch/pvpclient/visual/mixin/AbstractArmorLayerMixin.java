@@ -1,7 +1,7 @@
 package me.hazch.pvpclient.visual.mixin;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
-import me.hazch.pvpclient.visual.VisualOptions;
+import me.hazch.pvpclient.visual.LegacyVisualOptions;
 import net.minecraft.client.render.entity.layer.AbstractArmorLayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,7 +14,7 @@ abstract class AbstractArmorLayerMixin {
 
 	@Inject(method = "colorsWhenDamaged", at = @At("HEAD"), cancellable = true)
 	private void pvpclient$redWhenHurt(CallbackInfoReturnable<Boolean> cir) {
-		if (ClientConfig.get(VisualOptions.OLD_ANIMATIONS) && ClientConfig.get(VisualOptions.OLD_ARMOR_DAMAGE)) {
+		if (ClientConfig.get(LegacyVisualOptions.OLD_ANIMATIONS) && ClientConfig.get(LegacyVisualOptions.OLD_ARMOR_DAMAGE)) {
 			cir.setReturnValue(true);
 		}
 	}

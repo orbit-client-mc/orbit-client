@@ -10,4 +10,6 @@ dependencies {
     implementation(project(":modules:gui", "namedElements"))
     // org.lwjgl.input.Mouse and GL11 come from legacy-lwjgl3 at runtime (LWJGL 2 is excluded).
     modCompileOnly(libs.legacy.lwjgl3)
+    // Waypoints, their file and the server's waypoints, shared with the modern client (common/waypoints).
+    api("me.hazch.pvpclient.common:waypoints")
 }

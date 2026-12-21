@@ -49,9 +49,9 @@ public final class HudTextStyle {
 	public static HudTextStyle of(String section, String prefix, int defaultColor, boolean defaultShadow) {
 		Objects.requireNonNull(prefix, "prefix");
 		return new HudTextStyle(
-			Option.rgb(section, HudFrame.key(prefix, "Color"), defaultColor),
-			Option.bool(section, HudFrame.key(prefix, "Shadow"), defaultShadow),
-			Option.bool(section, HudFrame.key(prefix, "Chroma"), false),
+			Option.rgb(section, HudKeys.key(prefix, "Color"), defaultColor),
+			Option.bool(section, HudKeys.key(prefix, "Shadow"), defaultShadow),
+			Option.bool(section, HudKeys.key(prefix, "Chroma"), false),
 			HudRainbow.of(section, prefix));
 	}
 

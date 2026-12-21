@@ -1,7 +1,7 @@
 package me.hazch.pvpclient.visual.animation;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
-import me.hazch.pvpclient.visual.VisualOptions;
+import me.hazch.pvpclient.visual.LegacyVisualOptions;
 import me.hazch.pvpclient.visual.mixin.LivingEntityAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
@@ -21,7 +21,7 @@ public final class UseSwing {
 	public static void tick(Minecraft minecraft) {
 		LocalClientPlayerEntity player = minecraft.player;
 		if (player == null || minecraft.screen != null || !player.hasItemInUse()
-			|| !ClientConfig.get(VisualOptions.OLD_ANIMATIONS) || !ClientConfig.get(VisualOptions.OLD_SWING_WHILE_USING)
+			|| !ClientConfig.get(LegacyVisualOptions.OLD_ANIMATIONS) || !ClientConfig.get(LegacyVisualOptions.OLD_SWING_WHILE_USING)
 			|| !minecraft.options.attackKey.isPressed()) {
 			return;
 		}

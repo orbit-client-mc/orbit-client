@@ -1,7 +1,7 @@
 package me.hazch.pvpclient.visual.post;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
-import me.hazch.pvpclient.visual.VisualOptions;
+import me.hazch.pvpclient.visual.LegacyVisualOptions;
 
 /**
  * Screen-space ambient occlusion: darkens creases and corners where the depth around a pixel rises above it.
@@ -35,8 +35,8 @@ final class SsaoPass {
 		occlusion.sampler("depth", 0);
 		occlusion.uniform("proj", p[0], p[1], p[2], p[3]);
 		occlusion.uniform("texel", texelX, texelY);
-		occlusion.uniform("radius", ClientConfig.get(VisualOptions.SSAO_RADIUS) / TENTHS);
-		occlusion.uniform("samples", ClientConfig.get(VisualOptions.SSAO_SAMPLES));
+		occlusion.uniform("radius", ClientConfig.get(LegacyVisualOptions.SSAO_RADIUS) / TENTHS);
+		occlusion.uniform("samples", ClientConfig.get(LegacyVisualOptions.SSAO_SAMPLES));
 		Quad.draw(rawOcclusion, SceneDepth.worldTexture());
 
 		blur.use();
@@ -50,7 +50,7 @@ final class SsaoPass {
 		apply.sampler("source", 0);
 		apply.sampler("occlusion", 1);
 		apply.sampler("handDepth", 2);
-		apply.uniform("intensity", PostMath.fraction(ClientConfig.get(VisualOptions.SSAO_INTENSITY)));
+		apply.uniform("intensity", PostMath.fraction(ClientConfig.get(LegacyVisualOptions.SSAO_INTENSITY)));
 		apply.uniform("useHand", SceneDepth.hasHandMask() ? 1.0F : 0.0F);
 		Quad.draw(out, source.texture, smoothOcclusion.texture, SceneDepth.handTexture());
 	}

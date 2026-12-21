@@ -12,7 +12,7 @@ import net.minecraft.client.render.vertex.Tesselator;
  * draw (same corners, same GL state, its colour per vertex instead of per call), so a batch of rectangles that nothing else is
  * drawn between looks the same as filling them one by one, at one draw instead of one per rectangle. Render thread only.
  */
-final class RectBatch {
+final class RectBatch implements RectSink {
 
 	private static final int FIELDS = 5;
 	private static final int GL_QUADS = 7;
@@ -22,7 +22,8 @@ final class RectBatch {
 	private int count;
 
 	/** Adds a rectangle; corners in any order, {@code color} as {@code 0xAARRGGBB}, like {@code GuiElement.fill}. */
-	void fill(int x1, int y1, int x2, int y2, int color) {
+	@Override
+	public void fill(int x1, int y1, int x2, int y2, int color) {
 		int offset = count * FIELDS;
 		if (offset + FIELDS > rects.length) {
 			rects = Arrays.copyOf(rects, rects.length * 2);

@@ -1,7 +1,7 @@
 package me.hazch.pvpclient.visual.post;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
-import me.hazch.pvpclient.visual.VisualOptions;
+import me.hazch.pvpclient.visual.LegacyVisualOptions;
 
 /**
  * Depth of field: what is away from the focus distance is blurred, more the further away it is. The focus
@@ -29,7 +29,7 @@ final class DofPass {
 	void run(PostTarget source, PostTarget out, long frameNanos) {
 		ensureTargets();
 		float[] p = SceneDepth.projectionInfo();
-		boolean automatic = ClientConfig.get(VisualOptions.DOF_FOCUS) == FocusMode.AUTO;
+		boolean automatic = ClientConfig.get(LegacyVisualOptions.DOF_FOCUS) == FocusMode.AUTO;
 		if (automatic) {
 			updateFocus(p, frameNanos);
 		}
@@ -41,16 +41,16 @@ final class DofPass {
 		blur.sampler("focus", 3);
 		blur.uniform("proj", p[0], p[1], p[2], p[3]);
 		blur.uniform("texel", 1.0F / source.width, 1.0F / source.height);
-		blur.uniform("maxRadius", ClientConfig.get(VisualOptions.DOF_RADIUS));
-		blur.uniform("strength", PostMath.fraction(ClientConfig.get(VisualOptions.DOF_STRENGTH)));
-		blur.uniform("fixedFocus", automatic ? 0.0F : ClientConfig.get(VisualOptions.DOF_DISTANCE));
-		blur.uniform("taps", ClientConfig.get(VisualOptions.DOF_SAMPLES));
+		blur.uniform("maxRadius", ClientConfig.get(LegacyVisualOptions.DOF_RADIUS));
+		blur.uniform("strength", PostMath.fraction(ClientConfig.get(LegacyVisualOptions.DOF_STRENGTH)));
+		blur.uniform("fixedFocus", automatic ? 0.0F : ClientConfig.get(LegacyVisualOptions.DOF_DISTANCE));
+		blur.uniform("taps", ClientConfig.get(LegacyVisualOptions.DOF_SAMPLES));
 		blur.uniform("useHand", SceneDepth.hasHandMask() ? 1.0F : 0.0F);
 		Quad.draw(out, source.texture, SceneDepth.worldTexture(), SceneDepth.handTexture(), focus.texture);
 	}
 
 	private void updateFocus(float[] p, long frameNanos) {
-		float rate = ClientConfig.get(VisualOptions.DOF_SPEED) * RATE_PER_SPEED;
+		float rate = ClientConfig.get(LegacyVisualOptions.DOF_SPEED) * RATE_PER_SPEED;
 		float blend = (float) (1.0 - Math.exp(-rate * Math.max(0L, frameNanos) / NANOS_PER_SECOND));
 		focusShader.use();
 		focusShader.sampler("depth", 0);

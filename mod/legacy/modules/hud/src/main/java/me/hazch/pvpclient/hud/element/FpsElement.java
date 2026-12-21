@@ -17,9 +17,8 @@ import net.minecraft.client.Minecraft;
 /** Frames per second, top-left by default. */
 public final class FpsElement implements HudElement {
 
-	static final Option.Choice<FpsLabel.Format> FORMAT = Option.choice("hud", "fpsFormat", FpsLabel.Format.class,
-		FpsLabel.Format.SUFFIX);
-	static final Option.Bool WARNING_COLORS = Option.bool("hud", "fpsWarningColors", false);
+	static final Option.Choice<FpsLabel.Format> FORMAT = HudElementOptions.FPS_FORMAT;
+	static final Option.Bool WARNING_COLORS = HudElementOptions.FPS_WARNING_COLORS;
 	private static final HudFrame FRAME = HudFrame.of("hud", "fps", false);
 	private static final HudTextStyle STYLE = HudTextStyle.of("hud", "fps", 0xFFFFFF);
 	private static final int MARGIN = 4;
