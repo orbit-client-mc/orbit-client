@@ -1,7 +1,7 @@
 package me.hazch.pvpclient.visual.animation;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
-import me.hazch.pvpclient.visual.VisualOptions;
+import me.hazch.pvpclient.visual.LegacyVisualOptions;
 
 /**
  * 1.7 first-person animations: in 1.8 the held item stops swinging while it is being used (blocking, eating,
@@ -34,9 +34,9 @@ public final class OldAnimations {
 	}
 
 	public static boolean swingsWhileUsing(Use use) {
-		return swingsWhileUsing(use, ClientConfig.get(VisualOptions.OLD_ANIMATIONS),
-			ClientConfig.get(VisualOptions.OLD_BLOCK_HIT), ClientConfig.get(VisualOptions.OLD_EATING),
-			ClientConfig.get(VisualOptions.OLD_BOW));
+		return swingsWhileUsing(use, ClientConfig.get(LegacyVisualOptions.OLD_ANIMATIONS),
+			ClientConfig.get(LegacyVisualOptions.OLD_BLOCK_HIT), ClientConfig.get(LegacyVisualOptions.OLD_EATING),
+			ClientConfig.get(LegacyVisualOptions.OLD_BOW));
 	}
 
 	/**

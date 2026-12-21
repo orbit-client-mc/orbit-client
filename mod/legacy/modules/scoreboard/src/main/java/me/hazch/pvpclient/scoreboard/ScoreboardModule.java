@@ -1,6 +1,7 @@
 package me.hazch.pvpclient.scoreboard;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import me.hazch.pvpclient.core.config.Option;
 import me.hazch.pvpclient.core.hud.HudElement;
@@ -14,6 +15,8 @@ import org.apache.logging.log4j.Logger;
 public final class ScoreboardModule implements ClientModule {
 
 	private static final Logger LOGGER = LogManager.getLogger("PvPClient/Scoreboard");
+	private static final List<Option<?>> OPTIONS = Stream.concat(ScoreboardOptions.ALL.stream(),
+		ScoreboardElement.options().stream()).toList();
 
 	@Override
 	public String id() {
@@ -22,7 +25,7 @@ public final class ScoreboardModule implements ClientModule {
 
 	@Override
 	public List<Option<?>> options() {
-		return ScoreboardOptions.ALL;
+		return OPTIONS;
 	}
 
 	@Override
@@ -40,6 +43,6 @@ public final class ScoreboardModule implements ClientModule {
 
 	@Override
 	public void initialize() {
-		LOGGER.info("Scoreboard module active with {} options", ScoreboardOptions.ALL.size());
+		LOGGER.info("Scoreboard module active with {} options", OPTIONS.size());
 	}
 }

@@ -18,10 +18,9 @@ import net.minecraft.client.Minecraft;
 /** The computer's time. */
 public final class ClockElement implements HudElement {
 
-	static final Option.Choice<ClockText.Format> FORMAT = Option.choice("hud", "clockFormat", ClockText.Format.class,
-		ClockText.Format.H24);
-	static final Option.Bool SECONDS = Option.bool("hud", "clockSeconds", false);
-	static final Option.Bool DATE = Option.bool("hud", "clockDate", false);
+	static final Option.Choice<ClockText.Format> FORMAT = HudElementOptions.CLOCK_FORMAT;
+	static final Option.Bool SECONDS = HudElementOptions.CLOCK_SECONDS;
+	static final Option.Bool DATE = HudElementOptions.CLOCK_DATE;
 	private static final HudFrame FRAME = HudFrame.of("hud", "clock", false);
 	private static final HudTextStyle STYLE = HudTextStyle.of("hud", "clock", 0xFFFFFF);
 	private static final int MARGIN = 4;

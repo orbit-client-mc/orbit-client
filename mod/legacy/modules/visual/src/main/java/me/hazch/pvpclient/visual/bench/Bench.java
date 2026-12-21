@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Locale;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
-import me.hazch.pvpclient.visual.VisualOptions;
+import me.hazch.pvpclient.visual.LegacyVisualOptions;
 import me.hazch.pvpclient.visual.post.PackBridge;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.world.ServerWorld;
@@ -208,8 +208,8 @@ public final class Bench {
 		String pack = PackBridge.chosenPack(minecraft);
 		String label = SETTINGS.label().isEmpty() ? (pack == null ? "nopack" : BenchSettings.cleanLabel(pack)) : SETTINGS.label();
 		return new BenchReport.Meta(label, Instant.now().toString(), pack, PackBridge.packRunning(), ClientConfig.sessionOverrides(),
-			ClientConfig.get(VisualOptions.SHADOW_REUSE), ClientConfig.get(VisualOptions.SHADOW_REUSE_FRAMES),
-			ClientConfig.get(VisualOptions.EFFECTS_WITH_PACK), minecraft.options.vsync, minecraft.options.viewDistance, minecraft.width,
+			ClientConfig.get(LegacyVisualOptions.SHADOW_REUSE), ClientConfig.get(LegacyVisualOptions.SHADOW_REUSE_FRAMES),
+			ClientConfig.get(LegacyVisualOptions.EFFECTS_WITH_PACK), minecraft.options.vsync, minecraft.options.viewDistance, minecraft.width,
 			minecraft.height, Boolean.getBoolean("pvpclient.gputimers"), priming, truncated, SETTINGS.seed(), SETTINGS.stands(),
 			SETTINGS.warmupSeconds(), SETTINGS.frames(), gpuName());
 	}

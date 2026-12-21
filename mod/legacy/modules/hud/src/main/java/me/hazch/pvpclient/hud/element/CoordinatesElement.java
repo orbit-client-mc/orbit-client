@@ -19,11 +19,11 @@ import net.minecraft.util.math.BlockPos;
 /** Block coordinates, facing and biome. Lines are rebuilt only when one of them changes. */
 public final class CoordinatesElement implements HudElement {
 
-	static final Option.Bool SHOW_DIRECTION = Option.bool("hud", "coordinatesDirection", true);
-	static final Option.Bool SHOW_BIOME = Option.bool("hud", "coordinatesBiome", true);
-	static final Option.Bool SHOW_HEIGHT = Option.bool("hud", "coordinatesHeight", true);
-	static final Option.Bool ONE_LINE = Option.bool("hud", "coordinatesOneLine", false);
-	static final Option.Bool VALUES_ONLY = Option.bool("hud", "coordinatesValuesOnly", false);
+	static final Option.Bool SHOW_DIRECTION = HudElementOptions.COORDINATES_SHOW_DIRECTION;
+	static final Option.Bool SHOW_BIOME = HudElementOptions.COORDINATES_SHOW_BIOME;
+	static final Option.Bool SHOW_HEIGHT = HudElementOptions.COORDINATES_SHOW_HEIGHT;
+	static final Option.Bool ONE_LINE = HudElementOptions.COORDINATES_ONE_LINE;
+	static final Option.Bool VALUES_ONLY = HudElementOptions.COORDINATES_VALUES_ONLY;
 	private static final HudFrame FRAME = HudFrame.of("hud", "coordinates", true);
 	private static final HudTextStyle STYLE = HudTextStyle.of("hud", "coordinates", 0xFFFFFF);
 

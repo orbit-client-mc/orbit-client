@@ -4,7 +4,7 @@ import java.util.List;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
 import me.hazch.pvpclient.core.module.ServerRestrictions;
-import me.hazch.pvpclient.pvp.PvpOptions;
+import me.hazch.pvpclient.pvp.LegacyPvpOptions;
 import me.hazch.pvpclient.pvp.input.KeyResync;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.GameOptions;
@@ -37,7 +37,7 @@ abstract class MinecraftMixin {
 	/** Hit delay: the only 10s in doAttack are the two "missed, wait 10 ticks" cooldowns. */
 	@ModifyConstant(method = "doAttack", constant = @Constant(intValue = MISS_COOLDOWN_TICKS))
 	private int pvpclient$hitDelay(int ticks) {
-		boolean remove = ClientConfig.get(PvpOptions.REMOVE_HIT_DELAY)
+		boolean remove = ClientConfig.get(LegacyPvpOptions.REMOVE_HIT_DELAY)
 			&& !ServerRestrictions.isForbidden(ServerRestrictions.HIT_DELAY_REMOVAL);
 		return remove ? 0 : ticks;
 	}
@@ -45,7 +45,7 @@ abstract class MinecraftMixin {
 	/** Clicks and keys that arrived while the last frame was presented are handled by this frame's ticks. */
 	@Inject(method = "runGame", at = @At("HEAD"))
 	private void pvpclient$pollBeforeTicks(CallbackInfo ci) {
-		if (ClientConfig.get(PvpOptions.FRESH_INPUT) && Display.isCreated()) {
+		if (ClientConfig.get(LegacyPvpOptions.FRESH_INPUT) && Display.isCreated()) {
 			Display.processMessages();
 		}
 	}
@@ -53,7 +53,7 @@ abstract class MinecraftMixin {
 	/** Waits until the GPU has shown the frame, so the next one starts from the newest input. */
 	@Inject(method = "runGame", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;updateDisplay()V", shift = At.Shift.AFTER))
 	private void pvpclient$flushFrame(CallbackInfo ci) {
-		if (ClientConfig.get(PvpOptions.FRESH_INPUT) && ClientConfig.get(PvpOptions.FLUSH_FRAMES)) {
+		if (ClientConfig.get(LegacyPvpOptions.FRESH_INPUT) && ClientConfig.get(LegacyPvpOptions.FLUSH_FRAMES)) {
 			GL11.glFinish();
 		}
 	}

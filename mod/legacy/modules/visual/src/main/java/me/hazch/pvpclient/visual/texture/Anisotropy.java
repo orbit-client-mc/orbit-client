@@ -1,7 +1,7 @@
 package me.hazch.pvpclient.visual.texture;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
-import me.hazch.pvpclient.visual.VisualOptions;
+import me.hazch.pvpclient.visual.LegacyVisualOptions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
@@ -44,8 +44,8 @@ public final class Anisotropy {
 			return;
 		}
 		float max = gpuMax();
-		float wanted = ClientConfig.get(VisualOptions.ANISOTROPY) && max > OFF
-			? AnisotropyLevel.clamp(ClientConfig.get(VisualOptions.ANISOTROPY_LEVEL).samples(), max)
+		float wanted = ClientConfig.get(LegacyVisualOptions.ANISOTROPY) && max > OFF
+			? AnisotropyLevel.clamp(ClientConfig.get(LegacyVisualOptions.ANISOTROPY_LEVEL).samples(), max)
 			: OFF;
 		int texture = atlas.getGlId();
 		if (!dirty && texture == appliedTexture && wanted == appliedLevel) {

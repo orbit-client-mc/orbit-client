@@ -3,7 +3,7 @@ package me.hazch.pvpclient.network.diag;
 import me.hazch.pvpclient.core.hud.ClientHud;
 import me.hazch.pvpclient.core.lang.KeyNames;
 import me.hazch.pvpclient.core.module.FeatureKeys;
-import me.hazch.pvpclient.network.NetworkTexts;
+import me.hazch.pvpclient.network.LegacyNetworkTexts;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.KeyBinding;
 import net.ornithemc.osl.keybinds.api.KeybindEvents;
@@ -24,7 +24,7 @@ public final class NetworkControls {
 	public static void install() {
 		KeybindEvents.REGISTER_KEYBINDS.register(() ->
 			overlayKey = KeybindRegistry.register(
-				KeyNames.register("Diagnóstico de red", NetworkTexts.KEY_DIAGNOSTICS), KEY_F8, KeyNames.CATEGORY));
+				KeyNames.register("Diagnóstico de red", LegacyNetworkTexts.KEY_DIAGNOSTICS), KEY_F8, KeyNames.CATEGORY));
 		MinecraftClientEvents.TICK_END.register(NetworkControls::tick);
 	}
 
@@ -45,7 +45,8 @@ public final class NetworkControls {
 		while (overlayKey.consumeClick()) {
 			ClientHud.find(NetOverlay.KEY).ifPresent(element -> ClientHud.setVisible(element, !ClientHud.placement(element).visible()));
 		}
-		PingSampler.tick(minecraft,
-			ClientHud.isEditing() || ClientHud.isVisible(NetOverlay.KEY) || ClientHud.isVisible(PingElement.KEY));
+		boolean wanted = ClientHud.isEditing() || ClientHud.isVisible(NetOverlay.KEY)
+			|| ClientHud.isVisible(PingElement.KEY);
+		PingSampler.tick(wanted ? PingTargets.current(minecraft) : null);
 	}
 }

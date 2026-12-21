@@ -9,23 +9,28 @@ import java.util.List;
 import me.hazch.pvpclient.core.config.Option;
 import org.junit.jupiter.api.Test;
 
-/** The client only loads the options in {@link VisualOptions#ALL}; reading one that is missing from it crashes the game. */
+/**
+ * The client only loads the options in {@link LegacyVisualOptions#ALL}; reading one that is missing from it crashes
+ * the game. Both the shared {@link VisualOptions} and the 1.8.9-only ones must be in it.
+ */
 class VisualOptionsRegistrationTest {
 
 	@Test
 	void everyOptionDeclaredIsInTheListTheClientRegisters() throws IllegalAccessException {
 		List<String> missing = new ArrayList<>();
-		for (Field field : VisualOptions.class.getDeclaredFields()) {
-			if (Modifier.isStatic(field.getModifiers()) && Option.class.isAssignableFrom(field.getType())
-					&& !VisualOptions.ALL.contains(field.get(null))) {
-				missing.add(field.getName());
+		for (Class<?> declaring : List.of(VisualOptions.class, LegacyVisualOptions.class)) {
+			for (Field field : declaring.getDeclaredFields()) {
+				if (Modifier.isStatic(field.getModifiers()) && Option.class.isAssignableFrom(field.getType())
+						&& !LegacyVisualOptions.ALL.contains(field.get(null))) {
+					missing.add(declaring.getSimpleName() + "." + field.getName());
+				}
 			}
 		}
-		assertThat(missing).as("options declared in VisualOptions but not in ALL").isEmpty();
+		assertThat(missing).as("options declared but not in LegacyVisualOptions.ALL").isEmpty();
 	}
 
 	@Test
 	void noOptionIsListedTwice() {
-		assertThat(VisualOptions.ALL).doesNotHaveDuplicates();
+		assertThat(LegacyVisualOptions.ALL).doesNotHaveDuplicates();
 	}
 }

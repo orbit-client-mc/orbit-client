@@ -19,7 +19,7 @@ abstract class MinecraftMixin {
 	@ModifyArg(method = "initDisplay", at = @At(value = "INVOKE",
 		target = "Lorg/lwjgl/opengl/Display;setTitle(Ljava/lang/String;)V"))
 	private String pvpclient$windowTitle(String title) {
-		return Brand.WINDOW_TITLE;
+		return Brand.windowTitle("1.8.9");
 	}
 
 	@Inject(method = "initIcon", at = @At("HEAD"), cancellable = true)

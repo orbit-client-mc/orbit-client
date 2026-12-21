@@ -7,6 +7,8 @@ base.archivesName.set("pvpclient-core")
 dependencies {
     // Config, lang, profiles and the module model, shared with the modern client (common/core).
     api("me.hazch.pvpclient.common:core")
+    // The font browser's model (core.font), which the screens show and the font module fills (common/font).
+    api("me.hazch.pvpclient.common:font")
     // Ships the fixed Gson to the runtime classpath (vanilla/Ornithe bring 2.10, which has no nesting limit).
     api(libs.gson)
 }

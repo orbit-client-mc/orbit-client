@@ -11,6 +11,7 @@ import me.hazch.pvpclient.chat.ChatLineSource;
 import me.hazch.pvpclient.chat.ChatMessageLookup;
 import me.hazch.pvpclient.chat.ChatOptions;
 import me.hazch.pvpclient.chat.ChatStacker;
+import me.hazch.pvpclient.chat.LegacyChatOptions;
 import me.hazch.pvpclient.chat.MentionAlert;
 import me.hazch.pvpclient.core.config.ClientConfig;
 import net.minecraft.client.Minecraft;
@@ -205,7 +206,8 @@ abstract class ChatGuiMixin implements ChatMessageLookup {
 		if (!ClientConfig.get(ChatOptions.ENABLED)) {
 			return color;
 		}
-		int alpha = (color >>> PVPCLIENT$ALPHA_SHIFT) * ClientConfig.get(ChatOptions.BACKGROUND) / PVPCLIENT$PERCENT;
+		int alpha = (color >>> PVPCLIENT$ALPHA_SHIFT) * ClientConfig.get(LegacyChatOptions.BACKGROUND)
+			/ PVPCLIENT$PERCENT;
 		return alpha << PVPCLIENT$ALPHA_SHIFT;
 	}
 }

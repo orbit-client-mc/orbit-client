@@ -23,7 +23,9 @@ class KeyBindingTextsTest {
 	private static final Path FOLDER = Path.of("src", "main", "resources", "assets", "pvpclient", "lang");
 	private static final List<String> LANGUAGES = List.of("en_us", "es_es", "es_ar", "es_mx");
 	/** The bindings the client registers and the category of the Controls screen they are listed under. */
-	private static final List<String> KEYS = List.of("key.pvpclient.menu", "key.category.pvpclient.orbit");
+	private static final List<String> KEYS = List.of("key.pvpclient.menu", "key.pvpclient.zoom", "key.pvpclient.freelook",
+		"key.pvpclient.waypoints.add", "key.pvpclient.waypoints.list", "key.pvpclient.waypoints.nextProfile",
+		"key.pvpclient.editCape", "key.pvpclient.network.diagnostics", "key.category.pvpclient.orbit");
 
 	private static Map<String, String> read(String code) throws IOException {
 		Map<String, String> texts = new TreeMap<>();

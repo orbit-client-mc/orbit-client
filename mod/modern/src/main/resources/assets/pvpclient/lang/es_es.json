@@ -1,4 +1,11 @@
 {
 	"key.pvpclient.menu": "Abrir el menú",
-	"key.category.pvpclient.orbit": "Orbit client"
+	"key.category.pvpclient.orbit": "Orbit client",
+	"key.pvpclient.zoom": "Zoom",
+	"key.pvpclient.freelook": "Freelook",
+	"key.pvpclient.waypoints.add": "Añadir waypoint",
+	"key.pvpclient.waypoints.list": "Waypoints",
+	"key.pvpclient.waypoints.nextProfile": "Siguiente perfil de waypoints",
+	"key.pvpclient.editCape": "Editar capa",
+	"key.pvpclient.network.diagnostics": "Diagnóstico de red"
 }

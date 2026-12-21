@@ -27,6 +27,8 @@ public final class Textures {
 	private static final Map<Long, Integer> MARKS = new HashMap<>();
 	/** Every uploaded texture; its position is the handle the screens draw with. */
 	private static final List<Image> IMAGES = new ArrayList<>();
+	/** The handles of textures made elsewhere, by the name the game knows them by. */
+	private static final Map<Identifier, Integer> EXTERNAL = new HashMap<>();
 
 	/** An uploaded texture, by the name the game knows it by, and its size. */
 	record Image(Identifier id, int width, int height) {
@@ -64,6 +66,23 @@ public final class Textures {
 	public static int orbitMark(OrbitMark part, int size) {
 		long key = (long) part.ordinal() << 32 | size;
 		return MARKS.computeIfAbsent(key, k -> upload(part.pixels(size), size, size));
+	}
+
+	/**
+	 * A handle for a texture its owner registered with the game under {@code id} and may replace, at another size too:
+	 * asked again for the same id, the same handle comes back, drawing at the new size.
+	 */
+	public static int external(Identifier id, int width, int height) {
+		Image image = new Image(id, width, height);
+		Integer known = EXTERNAL.get(id);
+		if (known != null) {
+			IMAGES.set(known, image);
+			return known;
+		}
+		int handle = IMAGES.size();
+		IMAGES.add(image);
+		EXTERNAL.put(id, handle);
+		return handle;
 	}
 
 	static Image image(int handle) {

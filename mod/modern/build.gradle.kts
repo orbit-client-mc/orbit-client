@@ -28,6 +28,34 @@ dependencies {
     include("me.hazch.pvpclient.common:gui")
     implementation("me.hazch.pvpclient.common:diagnostics")
     include("me.hazch.pvpclient.common:diagnostics")
+    implementation("me.hazch.pvpclient.common:hud")
+    include("me.hazch.pvpclient.common:hud")
+    implementation("me.hazch.pvpclient.common:scoreboard")
+    include("me.hazch.pvpclient.common:scoreboard")
+    implementation("me.hazch.pvpclient.common:tab")
+    include("me.hazch.pvpclient.common:tab")
+    implementation("me.hazch.pvpclient.common:chat")
+    include("me.hazch.pvpclient.common:chat")
+    implementation("me.hazch.pvpclient.common:visual")
+    include("me.hazch.pvpclient.common:visual")
+    implementation("me.hazch.pvpclient.common:pvp")
+    include("me.hazch.pvpclient.common:pvp")
+    implementation("me.hazch.pvpclient.common:waypoints")
+    include("me.hazch.pvpclient.common:waypoints")
+    implementation("me.hazch.pvpclient.common:apollo")
+    include("me.hazch.pvpclient.common:apollo")
+    implementation("me.hazch.pvpclient.common:cosmetics")
+    include("me.hazch.pvpclient.common:cosmetics")
+    implementation("me.hazch.pvpclient.common:network")
+    include("me.hazch.pvpclient.common:network")
+    implementation("me.hazch.pvpclient.common:window")
+    include("me.hazch.pvpclient.common:window")
+    implementation("me.hazch.pvpclient.common:brand")
+    include("me.hazch.pvpclient.common:brand")
+    implementation("me.hazch.pvpclient.common:font")
+    include("me.hazch.pvpclient.common:font")
+    implementation("me.hazch.pvpclient.common:auth")
+    include("me.hazch.pvpclient.common:auth")
 
     testImplementation(platform("org.junit:junit-bom:5.12.2"))
     testImplementation("org.junit.jupiter:junit-jupiter")
@@ -69,6 +97,10 @@ tasks.processResources {
     )
     inputs.properties(properties)
     filesMatching("fabric.mod.json") { expand(properties) }
+    // El launcher no pasa -Dpvpclient.msaClientId: el client ID (público) de la app de Azure va dentro del jar.
+    val msaClientId = providers.gradleProperty("msa_client_id").getOrElse("")
+    inputs.property("msaClientId", msaClientId)
+    filesMatching("pvpclient-auth.properties") { expand(mapOf("msaClientId" to msaClientId)) }
     // Los textos viven en lang/26.3 del repositorio, donde se editan en GitHub; los clientes publicados también
     // los descargan de ahí (ver PublishedLang). El jar lleva la copia de esta build.
     from(file("../../lang/26.3")) {

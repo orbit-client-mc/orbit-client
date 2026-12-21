@@ -16,7 +16,6 @@ import me.hazch.pvpclient.font.catalog.CatalogService;
 import me.hazch.pvpclient.font.catalog.FontSelection;
 import me.hazch.pvpclient.font.download.FontStore;
 import me.hazch.pvpclient.font.download.RemoteFont;
-import me.hazch.pvpclient.gui.render.UiFonts;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Window;
@@ -149,7 +148,9 @@ public final class CustomFont {
 	private static Optional<Font> load(Settings settings) throws IOException, FontFormatException {
 		FontFace face = settings.face();
 		if (face.bundled() != null) {
-			return Optional.of(UiFonts.load(face.bundled()));
+			try (InputStream in = face.openBundled()) {
+				return Optional.of(Font.createFont(Font.TRUETYPE_FONT, in));
+			}
 		}
 		if (settings.remote().isPresent()) {
 			// Empty while it downloads: the game's font stays until tick() sees it arrive.

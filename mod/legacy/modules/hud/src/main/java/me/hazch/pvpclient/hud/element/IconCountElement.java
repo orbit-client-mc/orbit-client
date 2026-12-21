@@ -37,7 +37,7 @@ abstract class IconCountElement implements HudElement {
 
 	private final HudFrame frame;
 	private final HudTextStyle style;
-	private final Option.Choice<ArmorElement.Layout> layout;
+	private final Option.Choice<ItemLayout> layout;
 	private final Option.Bool hideEmpty;
 	private List<Row> rows = List.of();
 	private int countedAtTick = -1;
@@ -45,7 +45,7 @@ abstract class IconCountElement implements HudElement {
 	private int width;
 	private int height;
 
-	IconCountElement(HudFrame frame, HudTextStyle style, Option.Choice<ArmorElement.Layout> layout,
+	IconCountElement(HudFrame frame, HudTextStyle style, Option.Choice<ItemLayout> layout,
 			Option.Bool hideEmpty) {
 		this.frame = frame;
 		this.style = style;
@@ -54,7 +54,7 @@ abstract class IconCountElement implements HudElement {
 	}
 
 	/** The options every counter declares: its look, how its rows are laid out and whether empty ones show. */
-	static List<Option<?>> sharedOptions(HudFrame frame, HudTextStyle style, Option.Choice<ArmorElement.Layout> layout,
+	static List<Option<?>> sharedOptions(HudFrame frame, HudTextStyle style, Option.Choice<ItemLayout> layout,
 			Option.Bool hideEmpty) {
 		List<Option<?>> options = new ArrayList<>(frame.options());
 		options.addAll(style.options());
@@ -88,7 +88,7 @@ abstract class IconCountElement implements HudElement {
 	public final List<Setting> settings() {
 		List<Setting> settings = new ArrayList<>(ownSettings());
 		settings.add(Setting.of(layout, "Disposición",
-			value -> value == ArmorElement.Layout.VERTICAL ? "Vertical" : "Horizontal"));
+			value -> value == ItemLayout.VERTICAL ? "Vertical" : "Horizontal"));
 		settings.add(Setting.of(hideEmpty, "Ocultar si no quedan"));
 		return List.copyOf(settings);
 	}
@@ -121,7 +121,7 @@ abstract class IconCountElement implements HudElement {
 		if (rows.isEmpty()) {
 			width = 0;
 			height = 0;
-		} else if (ClientConfig.get(layout) == ArmorElement.Layout.VERTICAL) {
+		} else if (ClientConfig.get(layout) == ItemLayout.VERTICAL) {
 			width = widest;
 			height = rows.size() * ROW - 1;
 		} else {
@@ -148,7 +148,7 @@ abstract class IconCountElement implements HudElement {
 	public final void render(Minecraft minecraft, boolean alignRight) {
 		TextRenderer text = minecraft.textRenderer;
 		ItemRenderer renderer = minecraft.getItemRenderer();
-		boolean vertical = ClientConfig.get(layout) == ArmorElement.Layout.VERTICAL;
+		boolean vertical = ClientConfig.get(layout) == ItemLayout.VERTICAL;
 		int left = 0;
 		int y = 0;
 		for (int i = 0; i < rows.size(); i++) {

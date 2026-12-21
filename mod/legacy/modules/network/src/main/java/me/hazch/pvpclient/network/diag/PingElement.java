@@ -20,7 +20,7 @@ import net.minecraft.client.Minecraft;
 public final class PingElement implements HudElement {
 
 	static final String KEY = "network.ping";
-	static final Option.Bool LATENCY_COLORS = Option.bool("network", "pingLatencyColors", false);
+	static final Option.Bool LATENCY_COLORS = NetDiagOptions.PING_LATENCY_COLORS;
 	private static final HudFrame FRAME = HudFrame.of("network", "ping", false);
 	private static final HudTextStyle STYLE = HudTextStyle.of("network", "ping", 0xFFFFFF);
 	private static final int MARGIN = 4;

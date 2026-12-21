@@ -1,7 +1,7 @@
 package me.hazch.pvpclient.network.mixin.diag;
 
 import io.netty.channel.ChannelHandlerContext;
-import me.hazch.pvpclient.network.diag.NetStats;
+import me.hazch.pvpclient.network.diag.NetPackets;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.network.Connection;
 import net.minecraft.network.handler.PacketHandler;
@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Timestamps every play packet the client receives, on the network thread (see {@link NetStats}). */
+/** Timestamps every play packet the client receives, on the network thread (see {@link NetPackets}). */
 @Mixin(Connection.class)
 abstract class ConnectionMixin {
 
@@ -22,7 +22,7 @@ abstract class ConnectionMixin {
 	@Inject(method = "channelRead0(Lio/netty/channel/ChannelHandlerContext;Lnet/minecraft/network/packet/Packet;)V", at = @At("HEAD"))
 	private void pvpclient$timestamp(ChannelHandlerContext ctx, Packet<?> packet, CallbackInfo ci) {
 		if (listener instanceof ClientPlayNetworkHandler) {
-			NetStats.INSTANCE.onPacket(this, packet, System.nanoTime());
+			NetPackets.onPacket(this, packet, System.nanoTime());
 		}
 	}
 }

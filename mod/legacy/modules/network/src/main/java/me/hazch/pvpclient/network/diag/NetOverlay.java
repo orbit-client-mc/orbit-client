@@ -14,6 +14,7 @@ import me.hazch.pvpclient.core.hud.HudPlacement;
 import me.hazch.pvpclient.core.hud.HudTextStyle;
 import me.hazch.pvpclient.core.lang.ClientLang;
 import me.hazch.pvpclient.core.module.Setting;
+import me.hazch.pvpclient.network.LegacyNetworkTexts;
 import me.hazch.pvpclient.network.NetworkOptions;
 import me.hazch.pvpclient.network.NetworkTexts;
 import me.hazch.pvpclient.network.interpolation.InterpolationSteps;
@@ -33,11 +34,11 @@ public final class NetOverlay implements HudElement {
 	/** Key of this element in the HUD layout. */
 	public static final String KEY = "network.diagnostics";
 
-	static final Option.Bool SHOW_PING = Option.bool("network", "diagPing", true);
-	static final Option.Bool SHOW_JITTER = Option.bool("network", "diagJitter", true);
-	static final Option.Bool SHOW_TPS = Option.bool("network", "diagTps", true);
-	static final Option.Bool SHOW_QUEUE = Option.bool("network", "diagQueue", true);
-	static final Option.Bool SHOW_PACKETS = Option.bool("network", "diagPackets", true);
+	static final Option.Bool SHOW_PING = NetDiagOptions.DIAG_SHOW_PING;
+	static final Option.Bool SHOW_JITTER = NetDiagOptions.DIAG_SHOW_JITTER;
+	static final Option.Bool SHOW_TPS = NetDiagOptions.DIAG_SHOW_TPS;
+	static final Option.Bool SHOW_QUEUE = NetDiagOptions.DIAG_SHOW_QUEUE;
+	static final Option.Bool SHOW_PACKETS = NetDiagOptions.DIAG_SHOW_PACKETS;
 	static final Option.Bool SHOW_INTERPOLATION = Option.bool("network", "diagInterpolation", true);
 	private static final HudFrame FRAME = HudFrame.of("network", "diag", false);
 	private static final HudTextStyle STYLE = HudTextStyle.of("network", "diag", 0xFFFFFF);
@@ -153,17 +154,17 @@ public final class NetOverlay implements HudElement {
 			built.add(NetworkTexts.PACKETS.format(format(perSecond, "%.0f/s")));
 		}
 		if (ClientConfig.get(SHOW_INTERPOLATION)) {
-			built.add(NetworkTexts.INTERPOLATION.format(interpolation(stats)));
+			built.add(LegacyNetworkTexts.INTERPOLATION.format(interpolation(stats)));
 		}
 		lines = built.isEmpty() ? List.of(NetworkTexts.NOTHING_SHOWN.get()) : List.copyOf(built);
 	}
 
 	private static String interpolation(NetStats stats) {
 		if (!ClientConfig.get(NetworkOptions.REDUCED_INTERPOLATION)) {
-			return NetworkTexts.TICKS_VANILLA.format(InterpolationSteps.VANILLA);
+			return LegacyNetworkTexts.TICKS_VANILLA.format(InterpolationSteps.VANILLA);
 		}
 		int steps = InterpolationSteps.forJitter(stats.jitterMillis());
-		return steps == 1 ? NetworkTexts.ONE_TICK_ADAPTIVE.get() : NetworkTexts.TICKS_ADAPTIVE.format(steps);
+		return steps == 1 ? LegacyNetworkTexts.ONE_TICK_ADAPTIVE.get() : LegacyNetworkTexts.TICKS_ADAPTIVE.format(steps);
 	}
 
 	private static String realPing() {

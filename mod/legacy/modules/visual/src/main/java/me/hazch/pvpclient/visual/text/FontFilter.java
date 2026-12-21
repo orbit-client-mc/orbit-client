@@ -3,7 +3,7 @@ package me.hazch.pvpclient.visual.text;
 import java.util.BitSet;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
-import me.hazch.pvpclient.visual.VisualOptions;
+import me.hazch.pvpclient.visual.LegacyVisualOptions;
 import net.minecraft.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
@@ -29,7 +29,7 @@ public final class FontFilter {
 		if (glId < 0 || !location.getPath().startsWith(FONT_PATH)) {
 			return;
 		}
-		boolean wanted = ClientConfig.get(VisualOptions.LEGIBLE_LABELS) && ClientConfig.get(VisualOptions.FONT_SMOOTH);
+		boolean wanted = ClientConfig.get(LegacyVisualOptions.LEGIBLE_LABELS) && ClientConfig.get(LegacyVisualOptions.FONT_SMOOTH);
 		if (wanted == smoothed.get(glId)) {
 			return;
 		}

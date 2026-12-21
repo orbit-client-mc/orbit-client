@@ -22,18 +22,11 @@ import net.minecraft.item.Items;
 /** Worn armor (helmet first) and the held item, each with its durability. */
 public final class ArmorElement implements HudElement {
 
-	/** One column or one row. */
-	public enum Layout {
-		VERTICAL,
-		HORIZONTAL
-	}
-
-	static final Option.Choice<Layout> LAYOUT = Option.choice("hud", "armorLayout", Layout.class, Layout.VERTICAL);
-	static final Option.Choice<Durability> DURABILITY = Option.choice("hud", "armorDurability", Durability.class,
-		Durability.REMAINING);
-	static final Option.Bool HELD_ITEM = Option.bool("hud", "armorHeldItem", true);
-	static final Option.Bool DURABILITY_COLORS = Option.bool("hud", "armorDurabilityColors", true);
-	static final Option.Bool REVERSED = Option.bool("hud", "armorReversed", false);
+	static final Option.Choice<ItemLayout> LAYOUT = HudElementOptions.ARMOR_LAYOUT;
+	static final Option.Choice<Durability> DURABILITY = HudElementOptions.ARMOR_DURABILITY;
+	static final Option.Bool HELD_ITEM = HudElementOptions.ARMOR_HELD_ITEM;
+	static final Option.Bool DURABILITY_COLORS = HudElementOptions.ARMOR_DURABILITY_COLORS;
+	static final Option.Bool REVERSED = HudElementOptions.ARMOR_REVERSED;
 	private static final HudFrame FRAME = HudFrame.of("hud", "armor", false);
 	private static final HudTextStyle STYLE = HudTextStyle.of("hud", "armor", 0xFFFFFF);
 
@@ -94,7 +87,7 @@ public final class ArmorElement implements HudElement {
 	@Override
 	public List<Setting> settings() {
 		return List.of(
-			Setting.of(LAYOUT, "Disposición", layout -> layout == Layout.VERTICAL ? "Vertical" : "Horizontal"),
+			Setting.of(LAYOUT, "Disposición", layout -> layout == ItemLayout.VERTICAL ? "Vertical" : "Horizontal"),
 			Setting.of(DURABILITY, "Durabilidad", Durability::label),
 			Setting.of(HELD_ITEM, "Objeto en mano"),
 			Setting.of(DURABILITY_COLORS, "Color según desgaste"),
@@ -136,7 +129,7 @@ public final class ArmorElement implements HudElement {
 		if (items.isEmpty()) {
 			width = 0;
 			height = 0;
-		} else if (ClientConfig.get(LAYOUT) == Layout.VERTICAL) {
+		} else if (ClientConfig.get(LAYOUT) == ItemLayout.VERTICAL) {
 			width = widest;
 			height = items.size() * ROW;
 		} else {
@@ -171,7 +164,7 @@ public final class ArmorElement implements HudElement {
 
 	@Override
 	public void render(Minecraft minecraft, boolean alignRight) {
-		boolean vertical = ClientConfig.get(LAYOUT) == Layout.VERTICAL;
+		boolean vertical = ClientConfig.get(LAYOUT) == ItemLayout.VERTICAL;
 		boolean colors = ClientConfig.get(DURABILITY_COLORS);
 		TextRenderer text = minecraft.textRenderer;
 		ItemRenderer renderer = minecraft.getItemRenderer();

@@ -7,10 +7,10 @@ import java.util.Map;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
 import me.hazch.pvpclient.core.font.FontCatalog;
+import me.hazch.pvpclient.core.font.FontTexts;
 import me.hazch.pvpclient.core.hud.ClientHud;
 import me.hazch.pvpclient.core.module.Feature;
 import me.hazch.pvpclient.core.module.FeatureCategory;
-import me.hazch.pvpclient.gui.GameGuiTexts;
 import me.hazch.pvpclient.gui.GuiTexts;
 import me.hazch.pvpclient.gui.render.Icon;
 import me.hazch.pvpclient.gui.render.OrbitMark;
@@ -436,7 +436,7 @@ final class ModulesView {
 		List<SettingsSheet.Action> leading = new ArrayList<>(2);
 		leading.add(new SettingsSheet.Action(GuiTexts.RESET.get(), Icon.RESET, false, reset));
 		if (card.key().equals(FontCatalog.FEATURE_KEY) && screen.canBrowseFonts()) {
-			leading.add(new SettingsSheet.Action(GameGuiTexts.BROWSE_FONTS.get(), Icon.SEARCH, false, screen::openFonts));
+			leading.add(new SettingsSheet.Action(FontTexts.BROWSE_FONTS.get(), Icon.SEARCH, false, screen::openFonts));
 		}
 		maxSettingsScroll = SettingsSheet.paint(ui, form, card.key(), header, rows, leading, trailing,
 			new SettingsSheet.Bounds(panel.right() - width, panel.y(), width, panel.height()), screen.settingsScroll(),

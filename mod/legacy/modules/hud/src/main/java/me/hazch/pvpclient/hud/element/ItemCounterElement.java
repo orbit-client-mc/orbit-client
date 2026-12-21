@@ -18,12 +18,11 @@ import net.minecraft.item.Items;
 /** How many golden apples, ender pearls and arrows you carry. */
 public final class ItemCounterElement extends IconCountElement {
 
-	static final Option.Bool GOLDEN_APPLES = Option.bool("hud", "itemCounterGoldenApples", true);
-	static final Option.Bool ENDER_PEARLS = Option.bool("hud", "itemCounterEnderPearls", true);
-	static final Option.Bool ARROWS = Option.bool("hud", "itemCounterArrows", true);
-	static final Option.Choice<ArmorElement.Layout> LAYOUT = Option.choice("hud", "itemCounterLayout",
-		ArmorElement.Layout.class, ArmorElement.Layout.VERTICAL);
-	static final Option.Bool HIDE_EMPTY = Option.bool("hud", "itemCounterHideEmpty", false);
+	static final Option.Bool GOLDEN_APPLES = HudElementOptions.ITEM_COUNTER_GOLDEN_APPLES;
+	static final Option.Bool ENDER_PEARLS = HudElementOptions.ITEM_COUNTER_ENDER_PEARLS;
+	static final Option.Bool ARROWS = HudElementOptions.ITEM_COUNTER_ARROWS;
+	static final Option.Choice<ItemLayout> LAYOUT = HudElementOptions.ITEM_COUNTER_LAYOUT;
+	static final Option.Bool HIDE_EMPTY = HudElementOptions.ITEM_COUNTER_HIDE_EMPTY;
 	private static final HudFrame FRAME = HudFrame.of("hud", "itemCounter", false);
 	private static final HudTextStyle STYLE = HudTextStyle.of("hud", "itemCounter", 0xFFFFFF);
 	private static final int SAMPLE_COUNT = 16;
