@@ -16,9 +16,8 @@ import net.minecraft.client.Minecraft;
 /** Java heap in use. It rises and falls as the garbage collector runs; that is normal. */
 public final class MemoryElement implements HudElement {
 
-	static final Option.Choice<MemoryText.Format> FORMAT = Option.choice("hud", "memoryFormat", MemoryText.Format.class,
-		MemoryText.Format.AMOUNT);
-	static final Option.Bool WARNING_COLOR = Option.bool("hud", "memoryWarningColor", false);
+	static final Option.Choice<MemoryText.Format> FORMAT = HudElementOptions.MEMORY_FORMAT;
+	static final Option.Bool WARNING_COLOR = HudElementOptions.MEMORY_WARNING_COLOR;
 	private static final HudFrame FRAME = HudFrame.of("hud", "memory", false);
 	private static final HudTextStyle STYLE = HudTextStyle.of("hud", "memory", 0xFFFFFF);
 	private static final int MARGIN = 4;

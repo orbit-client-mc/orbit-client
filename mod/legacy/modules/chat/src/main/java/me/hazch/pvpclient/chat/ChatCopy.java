@@ -17,7 +17,15 @@ public final class ChatCopy {
 	/** Whether this click asks to copy the message under the pointer. */
 	public static boolean isCopyClick(int button) {
 		return button == RIGHT_BUTTON && ClientConfig.get(ChatOptions.COPY)
-			&& ClientConfig.get(ChatOptions.COPY_MODIFIER).isDown();
+			&& isDown(ClientConfig.get(ChatOptions.COPY_MODIFIER));
+	}
+
+	private static boolean isDown(CopyModifier modifier) {
+		return switch (modifier) {
+			case CTRL -> Screen.isControlDown();
+			case SHIFT -> Screen.isShiftDown();
+			case ALT -> Screen.isAltDown();
+		};
 	}
 
 	/** Puts the message on the clipboard and says so above the hotbar, which leaves the chat as it was. */

@@ -17,9 +17,8 @@ import net.minecraft.item.PotionItem;
 /** Splash potions of instant health in the inventory (the "pots" of pot PvP). */
 public final class PotionCounterElement extends IconCountElement {
 
-	static final Option.Choice<ArmorElement.Layout> LAYOUT = Option.choice("hud", "potCounterLayout",
-		ArmorElement.Layout.class, ArmorElement.Layout.VERTICAL);
-	static final Option.Bool HIDE_EMPTY = Option.bool("hud", "potCounterHideEmpty", false);
+	static final Option.Choice<ItemLayout> LAYOUT = HudElementOptions.POT_COUNTER_LAYOUT;
+	static final Option.Bool HIDE_EMPTY = HudElementOptions.POT_COUNTER_HIDE_EMPTY;
 	private static final HudFrame FRAME = HudFrame.of("hud", "potCounter", false);
 	private static final HudTextStyle STYLE = HudTextStyle.of("hud", "potCounter", 0xFFFFFF);
 	/** Splash potion of healing II, for the icon. */

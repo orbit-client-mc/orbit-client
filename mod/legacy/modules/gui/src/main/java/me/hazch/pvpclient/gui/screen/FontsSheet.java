@@ -9,7 +9,7 @@ import me.hazch.pvpclient.core.font.FontCatalog;
 import me.hazch.pvpclient.core.font.FontCatalog.Entry;
 import me.hazch.pvpclient.core.font.FontCatalog.Status;
 import me.hazch.pvpclient.core.font.FontListing;
-import me.hazch.pvpclient.gui.GameGuiTexts;
+import me.hazch.pvpclient.core.font.FontTexts;
 import me.hazch.pvpclient.gui.GuiTexts;
 import me.hazch.pvpclient.gui.render.Icon;
 import me.hazch.pvpclient.gui.render.Theme;
@@ -61,15 +61,15 @@ final class FontsSheet {
 			int width, int mouseX, int mouseY) {
 		int line = ui.px(CLOSE);
 		int top = bounds.y() + ui.px(HEADER_TOP);
-		ui.font(Face.SEMIBOLD, 16).drawCentered(ui.renderer(), GameGuiTexts.FONTS_TITLE.get(), x, top, line,
+		ui.font(Face.SEMIBOLD, 16).drawCentered(ui.renderer(), FontTexts.FONTS_TITLE.get(), x, top, line,
 			Theme.FOREGROUND);
 		ui.iconButton(Icon.CLOSE, bounds.x() + bounds.width() - ui.px(12) - line, top, line, mouseX, mouseY, close);
 
 		boolean isFailed = catalog.load() == FontCatalog.Load.FAILED;
 		String text = switch (catalog.load()) {
-			case LOADING -> GameGuiTexts.FONTS_LOADING.get();
-			case FAILED -> GameGuiTexts.FONTS_FAILED.get();
-			case READY -> GameGuiTexts.FONTS_DESCRIPTION.get();
+			case LOADING -> FontTexts.FONTS_LOADING.get();
+			case FAILED -> FontTexts.FONTS_FAILED.get();
+			case READY -> FontTexts.FONTS_DESCRIPTION.get();
 		};
 		UiFont font = ui.font(Face.REGULAR, 12);
 		int textY = top + line + ui.px(4);
@@ -92,7 +92,7 @@ final class FontsSheet {
 		int textX = x + ui.px(30);
 		String query = browser.query();
 		if (query.isEmpty()) {
-			font.drawCentered(ui.renderer(), GameGuiTexts.FONTS_SEARCH.get(), textX, y, height, Theme.MUTED_FOREGROUND);
+			font.drawCentered(ui.renderer(), FontTexts.FONTS_SEARCH.get(), textX, y, height, Theme.MUTED_FOREGROUND);
 		} else {
 			font.drawCentered(ui.renderer(), query, textX, y, height, Theme.FOREGROUND);
 		}
@@ -112,7 +112,7 @@ final class FontsSheet {
 		filters.add(null);
 		filters.addAll(FontListing.CATEGORIES);
 		for (String filter : filters) {
-			String label = categoryLabel(filter);
+			String label = FontTexts.category(filter);
 			int chipWidth = ui.buttonWidth(label, null, false);
 			if (chipX > x && chipX + chipWidth > x + width) {
 				chipX = x;
@@ -126,20 +126,6 @@ final class FontsSheet {
 		return chipY + height;
 	}
 
-	static String categoryLabel(String category) {
-		if (category == null) {
-			return GameGuiTexts.FONT_ALL.get();
-		}
-		return switch (category) {
-			case "sans-serif" -> GameGuiTexts.FONT_SANS_SERIF.get();
-			case "serif" -> GameGuiTexts.FONT_SERIF.get();
-			case "monospace" -> GameGuiTexts.FONT_MONOSPACE.get();
-			case "display" -> GameGuiTexts.FONT_DISPLAY.get();
-			case "handwriting" -> GameGuiTexts.FONT_HANDWRITING.get();
-			default -> category;
-		};
-	}
-
 	private static void paintRows(Ui ui, FontBrowser browser, SettingsSheet.Bounds bounds, int top, int bottom,
 			int mouseX, int mouseY) {
 		int step = ui.px(ROW) + ui.px(ROW_GAP);
@@ -148,13 +134,13 @@ final class FontsSheet {
 		int x = bounds.x() + ui.px(PADDING - 8);
 		int width = bounds.width() - 2 * ui.px(PADDING - 8);
 		if (catalog.load() == FontCatalog.Load.FAILED) {
-			String retry = GameGuiTexts.FONT_RETRY.get();
+			String retry = FontTexts.FONT_RETRY.get();
 			ui.button(retry, null, x + ui.px(8), top, ui.px(BUTTON), false, true, false, mouseX, mouseY, catalog::open);
 			return;
 		}
 		List<Entry> page = browser.pageEntries();
 		if (page.isEmpty() && catalog.load() == FontCatalog.Load.READY) {
-			ui.font(Face.REGULAR, 13).draw(ui.renderer(), GameGuiTexts.FONTS_NO_MATCH.get(), x + ui.px(8), top + ui.px(8),
+			ui.font(Face.REGULAR, 13).draw(ui.renderer(), FontTexts.FONTS_NO_MATCH.get(), x + ui.px(8), top + ui.px(8),
 				Theme.MUTED_FOREGROUND);
 			return;
 		}
@@ -183,22 +169,9 @@ final class FontsSheet {
 		name.draw(ui.renderer(), TextWrap.wrap(entry.family(), textWidth, 1, name::width).get(0), x + inset, textY,
 			Theme.FOREGROUND);
 		boolean isFailed = status == Status.FAILED;
-		String detail = isFailed ? problemText(catalog, entry) : categoryLabel(entry.category());
+		String detail = isFailed ? FontTexts.problem(catalog.problem(entry.id())) : FontTexts.category(entry.category());
 		note.draw(ui.renderer(), TextWrap.wrap(detail, textWidth, 1, note::width).get(0), x + inset,
 			textY + name.lineHeight() + ui.px(2), isFailed ? Theme.WARNING : Theme.MUTED_FOREGROUND);
-	}
-
-	private static String problemText(FontCatalog catalog, Entry entry) {
-		FontCatalog.Problem problem = catalog.problem(entry.id());
-		if (problem == null) {
-			return GameGuiTexts.FONT_DOWNLOAD_FAILED.get();
-		}
-		return switch (problem) {
-			case DOWNLOAD -> GameGuiTexts.FONT_DOWNLOAD_FAILED.get();
-			case TOO_BIG -> GameGuiTexts.FONT_TOO_BIG.get();
-			case UNUSABLE -> GameGuiTexts.FONT_UNUSABLE.get();
-			case MISSING -> GameGuiTexts.FONT_MISSING.get();
-		};
 	}
 
 	/** The button or label for the font's state, ending at {@code right}; returns its width. */
@@ -209,21 +182,21 @@ final class FontsSheet {
 		Runnable use = () -> catalog.use(entry.id());
 		switch (status) {
 			case AVAILABLE -> {
-				return button(ui, GameGuiTexts.FONT_INSTALL.get(), true, right, buttonY, size, mouseX, mouseY, use);
+				return button(ui, FontTexts.FONT_INSTALL.get(), true, right, buttonY, size, mouseX, mouseY, use);
 			}
 			case INSTALLED -> {
-				return button(ui, GameGuiTexts.FONT_USE.get(), false, right, buttonY, size, mouseX, mouseY, use);
+				return button(ui, FontTexts.FONT_USE.get(), false, right, buttonY, size, mouseX, mouseY, use);
 			}
 			case FAILED -> {
 				FontCatalog.Problem problem = catalog.problem(entry.id());
 				return problem == null || problem.canRetry()
-					? button(ui, GameGuiTexts.FONT_RETRY.get(), false, right, buttonY, size, mouseX, mouseY, use) : 0;
+					? button(ui, FontTexts.FONT_RETRY.get(), false, right, buttonY, size, mouseX, mouseY, use) : 0;
 			}
 			case DOWNLOADING -> {
-				return label(ui, GameGuiTexts.FONT_DOWNLOADING.get(), null, right, y, height, Theme.MUTED_FOREGROUND);
+				return label(ui, FontTexts.FONT_DOWNLOADING.get(), null, right, y, height, Theme.MUTED_FOREGROUND);
 			}
 			default -> {
-				return label(ui, GameGuiTexts.FONT_IN_USE.get(), Icon.CHECK, right, y, height, Theme.FOREGROUND);
+				return label(ui, FontTexts.FONT_IN_USE.get(), Icon.CHECK, right, y, height, Theme.FOREGROUND);
 			}
 		}
 	}
@@ -259,11 +232,11 @@ final class FontsSheet {
 		ui.button(GuiTexts.DONE.get(), null, doneX, y, height, true, false, false, mouseX, mouseY, close);
 
 		int x = bounds.x() + padding;
-		x += ui.px(GAP) / 2 + ui.button(GameGuiTexts.FONTS_PREVIOUS.get(), null, x, y, height, false, true, false, mouseX,
+		x += ui.px(GAP) / 2 + ui.button(FontTexts.FONTS_PREVIOUS.get(), null, x, y, height, false, true, false, mouseX,
 			mouseY, () -> browser.turnPage(-1));
-		x += ui.px(GAP) / 2 + ui.button(GameGuiTexts.FONTS_NEXT.get(), null, x, y, height, false, true, false, mouseX,
+		x += ui.px(GAP) / 2 + ui.button(FontTexts.FONTS_NEXT.get(), null, x, y, height, false, true, false, mouseX,
 			mouseY, () -> browser.turnPage(1));
-		String page = GameGuiTexts.FONTS_PAGE.format(browser.page() + 1, browser.pageCount());
+		String page = FontTexts.FONTS_PAGE.format(browser.page() + 1, browser.pageCount());
 		UiFont font = ui.font(Face.REGULAR, 12);
 		int labelX = x + ui.px(GAP);
 		if (labelX + font.width(page) < doneX - ui.px(GAP)) {

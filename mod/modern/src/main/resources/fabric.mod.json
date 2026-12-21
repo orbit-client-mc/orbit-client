@@ -11,9 +11,21 @@
 	"entrypoints": {
 		"client": ["me.hazch.pvpclient.OrbitClient"],
 		"pvpclient:module": [
+			"me.hazch.pvpclient.chat.ChatModule",
+			"me.hazch.pvpclient.cosmetics.CosmeticsModule",
+			"me.hazch.pvpclient.font.FontModule",
 			"me.hazch.pvpclient.gui.GuiModule",
+			"me.hazch.pvpclient.hud.HudModule",
+			"me.hazch.pvpclient.network.NetworkModule",
 			"me.hazch.pvpclient.performance.PerformanceModule",
-			"me.hazch.pvpclient.visual.VisualModule"
+			"me.hazch.pvpclient.pvp.PvpModule",
+			"me.hazch.pvpclient.scoreboard.ScoreboardModule",
+			"me.hazch.pvpclient.tab.TabModule",
+			"me.hazch.pvpclient.visual.VisualModule",
+			"me.hazch.pvpclient.waypoints.WaypointsModule",
+			"me.hazch.pvpclient.apollo.ApolloModule",
+			"me.hazch.pvpclient.window.WindowModule",
+			"me.hazch.pvpclient.auth.AuthModule"
 		]
 	},
 	"mixins": ["pvpclient.mixins.json"],

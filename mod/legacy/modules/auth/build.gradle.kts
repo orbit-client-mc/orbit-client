@@ -7,6 +7,8 @@ base.archivesName.set("pvpclient-auth")
 dependencies {
     implementation(project(":modules:core", "namedElements"))
     implementation(libs.gson)
+    // Login chain, saved token, account state and texts, shared with the modern client (common/auth).
+    api("me.hazch.pvpclient.common:auth")
 }
 
 // The launcher passes no -Dpvpclient.msaClientId, so the public client ID travels in the jar.

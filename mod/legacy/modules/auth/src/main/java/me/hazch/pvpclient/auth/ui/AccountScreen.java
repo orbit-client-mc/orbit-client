@@ -69,6 +69,12 @@ public final class AccountScreen extends Screen {
 		updateButtons();
 	}
 
+	/** Leaving the screen gives up a login still waiting for the browser, so a later approval changes nothing. */
+	@Override
+	public void removed() {
+		accounts().cancelLogin();
+	}
+
 	private void updateButtons() {
 		State state = accounts().state();
 		boolean waiting = state instanceof State.Waiting;

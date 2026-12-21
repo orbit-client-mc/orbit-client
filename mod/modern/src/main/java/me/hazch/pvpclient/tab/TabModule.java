@@ -1,0 +1,47 @@
+package me.hazch.pvpclient.tab;
+
+import java.util.List;
+
+import me.hazch.pvpclient.core.config.Option;
+import me.hazch.pvpclient.core.module.ClientModule;
+import me.hazch.pvpclient.core.module.Feature;
+import me.hazch.pvpclient.core.module.FeatureCategory;
+import me.hazch.pvpclient.core.module.Setting;
+
+/** The player list (held Tab): what the ping column shows and which parts are drawn. */
+public final class TabModule implements ClientModule {
+
+	@Override
+	public String id() {
+		return "tab";
+	}
+
+	@Override
+	public List<Option<?>> options() {
+		return TabOptions.ALL;
+	}
+
+	@Override
+	public List<Feature> features() {
+		return List.of(
+			Feature.toggle("tabList", "Tab mejorado",
+				"Elige cómo se ve el ping, ocúltalo cuando es bajo y quita partes de la lista.", FeatureCategory.HUD,
+				TabOptions.ENABLED)
+				.withSettings(
+					Setting.of(TabOptions.PING_STYLE, "Ping", style -> switch (style) {
+						case BARS -> "Barras";
+						case NUMBER -> "Número";
+						case NONE -> "Oculto";
+					}),
+					Setting.of(TabOptions.HIDE_PING_BELOW, "Ocultar ping por debajo de", "ms"),
+					Setting.of(TabOptions.PING_COLORS, "Color según el ping"),
+					Setting.of(TabOptions.SHOW_HEADS, "Cabezas"),
+					Setting.of(TabOptions.SHOW_HEADER, "Texto de arriba"),
+					Setting.of(TabOptions.SHOW_FOOTER, "Texto de abajo")));
+	}
+
+	/** Nothing to start: {@code PlayerTabOverlayMixin} reads the options while the list draws. */
+	@Override
+	public void initialize() {
+	}
+}

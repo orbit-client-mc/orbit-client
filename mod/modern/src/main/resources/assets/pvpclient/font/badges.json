@@ -1,0 +1,6 @@
+{
+	"providers": [
+		{"type": "bitmap", "file": "pvpclient:font/badge/donor.png", "ascent": 7, "height": 8, "chars": ["\uE000"]},
+		{"type": "bitmap", "file": "pvpclient:font/badge/contributor.png", "ascent": 7, "height": 8, "chars": ["\uE001"]}
+	]
+}

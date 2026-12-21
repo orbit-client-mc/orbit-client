@@ -26,7 +26,7 @@ public final class ChatModule implements ClientModule {
 
 	@Override
 	public List<Option<?>> options() {
-		return ChatOptions.ALL;
+		return LegacyChatOptions.ALL;
 	}
 
 	@Override
@@ -39,7 +39,7 @@ public final class ChatModule implements ClientModule {
 					Setting.of(ChatOptions.TIMESTAMPS, "Hora"),
 					Setting.of(ChatOptions.STACK, "Agrupar mensajes repetidos"),
 					Setting.of(ChatOptions.HISTORY, "Historial", "mensajes"),
-					Setting.of(ChatOptions.BACKGROUND, "Opacidad del fondo", "%")),
+					Setting.of(LegacyChatOptions.BACKGROUND, "Opacidad del fondo", "%")),
 			Feature.toggle("chatCopy", "Copiar mensajes",
 				"Con el chat abierto, mantén la tecla elegida y haz clic derecho en un mensaje para copiarlo.",
 				FeatureCategory.HUD,
@@ -57,6 +57,6 @@ public final class ChatModule implements ClientModule {
 	@Override
 	public void initialize() {
 		MinecraftClientEvents.TICK_END.register(MentionAlert::tick);
-		LOGGER.info("Chat module active with {} options", ChatOptions.ALL.size());
+		LOGGER.info("Chat module active with {} options", LegacyChatOptions.ALL.size());
 	}
 }

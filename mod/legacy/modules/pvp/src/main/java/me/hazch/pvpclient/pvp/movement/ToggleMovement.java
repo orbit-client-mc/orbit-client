@@ -1,6 +1,7 @@
 package me.hazch.pvpclient.pvp.movement;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
+import me.hazch.pvpclient.pvp.LegacyPvpOptions;
 import me.hazch.pvpclient.pvp.PvpOptions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.GameOptions;
@@ -70,19 +71,19 @@ public final class ToggleMovement {
 
 	/** Once, for settings saved when sprint and sneak were two separate switches. Needs the config loaded. */
 	public static void carryOverOldToggles() {
-		MovementModes.fromOldToggles(ClientConfig.get(PvpOptions.OLD_TOGGLE_SPRINT),
-			ClientConfig.get(PvpOptions.OLD_TOGGLE_SNEAK)).ifPresent(modes -> {
-				ClientConfig.set(PvpOptions.SPRINT_MODE, modes.sprint());
-				ClientConfig.set(PvpOptions.SNEAK_MODE, modes.sneak());
+		MovementModes.fromOldToggles(ClientConfig.get(LegacyPvpOptions.OLD_TOGGLE_SPRINT),
+			ClientConfig.get(LegacyPvpOptions.OLD_TOGGLE_SNEAK)).ifPresent(modes -> {
+				ClientConfig.set(LegacyPvpOptions.SPRINT_MODE, modes.sprint());
+				ClientConfig.set(LegacyPvpOptions.SNEAK_MODE, modes.sneak());
 				ClientConfig.set(PvpOptions.MOVEMENT_MODES, true);
 				// Last, so that an interrupted start carries them over again instead of losing them.
-				ClientConfig.set(PvpOptions.OLD_TOGGLE_SPRINT, false);
-				ClientConfig.set(PvpOptions.OLD_TOGGLE_SNEAK, false);
+				ClientConfig.set(LegacyPvpOptions.OLD_TOGGLE_SPRINT, false);
+				ClientConfig.set(LegacyPvpOptions.OLD_TOGGLE_SNEAK, false);
 			});
 	}
 
 	private static MovementModes modes() {
 		return MovementModes.effective(ClientConfig.get(PvpOptions.MOVEMENT_MODES),
-			ClientConfig.get(PvpOptions.SPRINT_MODE), ClientConfig.get(PvpOptions.SNEAK_MODE));
+			ClientConfig.get(LegacyPvpOptions.SPRINT_MODE), ClientConfig.get(LegacyPvpOptions.SNEAK_MODE));
 	}
 }

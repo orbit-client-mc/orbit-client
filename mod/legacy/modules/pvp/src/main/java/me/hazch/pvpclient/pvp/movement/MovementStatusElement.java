@@ -18,35 +18,14 @@ import net.minecraft.client.Minecraft;
 /** Says when sprint or sneak is on without holding its key; empty when neither is. */
 public final class MovementStatusElement implements HudElement {
 
-	static final Option.Bool BRACKETS = Option.bool("pvp", "movementStatusBrackets", true);
+	static final Option.Bool BRACKETS = MovementStatusOptions.BRACKETS;
 	private static final HudFrame FRAME = HudFrame.of("pvp", "movementStatus", false);
 	private static final HudTextStyle STYLE = HudTextStyle.of("pvp", "movementStatus", 0xFFFFFF);
 	private static final int MARGIN = 4;
 	private static final List<String> NONE = List.of();
 
-	/** Every text there is to show, made once for each way of writing it and again when the language changes. */
-	private record Texts(List<String> sprint, List<String> always, List<String> sneak, List<String> both,
-			List<String> alwaysAndSneak) {
-
-		static Texts of(String sprint, String always, String sneak) {
-			return new Texts(List.of(sprint), List.of(always), List.of(sneak), List.of(sprint, sneak),
-				List.of(always, sneak));
-		}
-
-		/** The lines for what is on; none when nothing is. */
-		List<String> showing(boolean alwaysSprint, boolean sprintLatched, boolean sneakLatched) {
-			if (alwaysSprint) {
-				return sneakLatched ? alwaysAndSneak : always;
-			}
-			if (sprintLatched) {
-				return sneakLatched ? both : sprint;
-			}
-			return sneakLatched ? sneak : NONE;
-		}
-	}
-
-	private Texts plain;
-	private Texts inBrackets;
+	private MovementStatusLines plain;
+	private MovementStatusLines inBrackets;
 	/** The language revision {@link #plain} and {@link #inBrackets} were made for; none yet. */
 	private int textsRevision = -1;
 	private List<String> lines = NONE;
@@ -101,10 +80,10 @@ public final class MovementStatusElement implements HudElement {
 			String sprint = PvpTexts.SPRINT_LATCHED.get();
 			String always = PvpTexts.SPRINT_ALWAYS.get();
 			String sneak = PvpTexts.SNEAK_LATCHED.get();
-			plain = Texts.of(sprint, always, sneak);
-			inBrackets = Texts.of("[" + sprint + "]", "[" + always + "]", "[" + sneak + "]");
+			plain = MovementStatusLines.of(sprint, always, sneak);
+			inBrackets = MovementStatusLines.inBrackets(sprint, always, sneak);
 		}
-		Texts texts = ClientConfig.get(BRACKETS) ? inBrackets : plain;
+		MovementStatusLines texts = ClientConfig.get(BRACKETS) ? inBrackets : plain;
 		List<String> showing = texts.showing(ToggleMovement.sprintAlways(), ToggleMovement.sprintLatched(),
 			ToggleMovement.sneakLatched());
 		lines = showing.isEmpty() && preview ? texts.both() : showing;

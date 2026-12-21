@@ -2,6 +2,7 @@ package me.hazch.pvpclient.pvp.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import me.hazch.pvpclient.core.config.ClientConfig;
+import me.hazch.pvpclient.pvp.LegacyPvpOptions;
 import me.hazch.pvpclient.pvp.PvpOptions;
 import me.hazch.pvpclient.pvp.input.Sensitivity;
 import net.minecraft.client.render.GameRenderer;
@@ -19,7 +20,7 @@ abstract class GameRendererMixin {
 	/** Mouse motion that arrived while the ticks ran turns the camera this frame instead of the next one. */
 	@Inject(method = "render(FJ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Mouse;tick()V"))
 	private void pvpclient$pollBeforeCamera(float tickDelta, long startTime, CallbackInfo ci) {
-		if (ClientConfig.get(PvpOptions.FRESH_INPUT)) {
+		if (ClientConfig.get(LegacyPvpOptions.FRESH_INPUT)) {
 			Display.processMessages();
 		}
 	}

@@ -36,21 +36,22 @@ public final class PvpModule implements ClientModule {
 
 	@Override
 	public List<Option<?>> options() {
-		return PvpOptions.ALL;
+		return LegacyPvpOptions.ALL;
 	}
 
 	@Override
 	public List<Feature> features() {
 		return List.of(
 			Feature.toggle("removeHitDelay", "Sin retraso de golpe",
-				"Quita la espera de 1.8 después de pegar al aire.", FeatureCategory.PVP, PvpOptions.REMOVE_HIT_DELAY),
+				"Quita la espera de 1.8 después de pegar al aire.", FeatureCategory.PVP,
+				LegacyPvpOptions.REMOVE_HIT_DELAY),
 			Feature.toggle("rawInput", "Raw input",
 				"El ratón ignora la aceleración y la velocidad de puntero del sistema.", FeatureCategory.PVP,
-				PvpOptions.RAW_INPUT),
+				LegacyPvpOptions.RAW_INPUT),
 			Feature.toggle("freshInput", "Menos input lag",
 				"Lee el ratón y el teclado justo antes de cada tick y de mover la cámara.", FeatureCategory.PVP,
-				PvpOptions.FRESH_INPUT)
-				.withSettings(Setting.of(PvpOptions.FLUSH_FRAMES, "Sin frames en cola (menos FPS)")),
+				LegacyPvpOptions.FRESH_INPUT)
+				.withSettings(Setting.of(LegacyPvpOptions.FLUSH_FRAMES, "Sin frames en cola (menos FPS)")),
 			Feature.toggle("preciseSensitivity", "Sensibilidad precisa",
 				"Sensibilidad exacta en porcentaje, con la velocidad vertical aparte.", FeatureCategory.PVP,
 				PvpOptions.PRECISE_SENSITIVITY)
@@ -61,8 +62,8 @@ public final class PvpModule implements ClientModule {
 				"Para cada tecla: mantener, alternar con una pulsación o sprint siempre.",
 				FeatureCategory.PVP, PvpOptions.MOVEMENT_MODES)
 				.withSettings(
-					Setting.of(PvpOptions.SPRINT_MODE, "Sprint", SprintMode::label),
-					Setting.of(PvpOptions.SNEAK_MODE, "Agachado", SneakMode::label))
+					Setting.of(LegacyPvpOptions.SPRINT_MODE, "Sprint", SprintMode::label),
+					Setting.of(LegacyPvpOptions.SNEAK_MODE, "Agachado", SneakMode::label))
 				.withKeys(
 					new FeatureKey("sprint", "Tecla de sprint", () -> Minecraft.getInstance().options.sprintKey, true),
 					new FeatureKey("sneak", "Tecla de agacharse", () -> Minecraft.getInstance().options.sneakKey,
@@ -85,7 +86,7 @@ public final class PvpModule implements ClientModule {
 		MinecraftClientEvents.TICK_END.register(minecraft -> RawInput.tick());
 		MinecraftClientEvents.TICK_END.register(ToggleMovement::tickWorld);
 		LOGGER.info("PvP fixes active: mouse-delay, reequip, key-resync, removeHitDelay={}, rawInput={}, freshInput={}",
-			ClientConfig.get(PvpOptions.REMOVE_HIT_DELAY), ClientConfig.get(PvpOptions.RAW_INPUT),
-			ClientConfig.get(PvpOptions.FRESH_INPUT));
+			ClientConfig.get(LegacyPvpOptions.REMOVE_HIT_DELAY), ClientConfig.get(LegacyPvpOptions.RAW_INPUT),
+			ClientConfig.get(LegacyPvpOptions.FRESH_INPUT));
 	}
 }

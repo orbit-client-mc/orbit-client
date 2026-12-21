@@ -24,22 +24,20 @@ import net.minecraft.client.render.TextRenderer;
  */
 public final class KeystrokesElement implements HudElement {
 
-	static final Option.Choice<KeyStyle> KEY_STYLE =
-		Option.choice("hud", "keystrokesStyle", KeyStyle.class, KeyStyle.FILLED);
-	static final Option.Choice<KeyLabels> LABELS =
-		Option.choice("hud", "keystrokesLabels", KeyLabels.class, KeyLabels.LETTERS);
-	static final Option.IntRange KEY_SIZE = Option.intRange("hud", "keystrokesSize", 18, 30, 22);
-	static final Option.Rgb KEY_COLOR = Option.rgb("hud", "keystrokesKeyColor", 0x000000);
-	static final Option.Rgb OUTLINE_COLOR = Option.rgb("hud", "keystrokesOutlineColor", 0xFFFFFF);
-	static final Option.Rgb PRESSED_TEXT_COLOR = Option.rgb("hud", "keystrokesPressedTextColor", 0x000000);
-	static final Option.IntRange PRESSED_OPACITY = Option.intRange("hud", "keystrokesPressedOpacity", 0, 100, 75);
-	static final Option.IntRange FADE = Option.intRange("hud", "keystrokesFade", 0, 500, 0);
-	static final Option.Bool SHOW_MOUSE = Option.bool("hud", "keystrokesMouse", true);
-	static final Option.Bool SHOW_CPS = Option.bool("hud", "keystrokesCps", true);
-	static final Option.Bool SHOW_SPACE = Option.bool("hud", "keystrokesSpace", true);
-	static final Option.Rgb PRESSED_COLOR = Option.rgb("hud", "keystrokesPressedColor", 0xFFFFFF);
-	static final Option.IntRange OPACITY = Option.intRange("hud", "keystrokesOpacity", 0, 100, 45);
-	static final Option.IntRange KEY_GAP = Option.intRange("hud", "keystrokesGap", 0, 6, 2);
+	static final Option.Choice<KeyStyle> KEY_STYLE = HudElementOptions.KEYSTROKES_KEY_STYLE;
+	static final Option.Choice<KeyLabels> LABELS = HudElementOptions.KEYSTROKES_LABELS;
+	static final Option.IntRange KEY_SIZE = HudElementOptions.KEYSTROKES_KEY_SIZE;
+	static final Option.Rgb KEY_COLOR = HudElementOptions.KEYSTROKES_KEY_COLOR;
+	static final Option.Rgb OUTLINE_COLOR = HudElementOptions.KEYSTROKES_OUTLINE_COLOR;
+	static final Option.Rgb PRESSED_TEXT_COLOR = HudElementOptions.KEYSTROKES_PRESSED_TEXT_COLOR;
+	static final Option.IntRange PRESSED_OPACITY = HudElementOptions.KEYSTROKES_PRESSED_OPACITY;
+	static final Option.IntRange FADE = HudElementOptions.KEYSTROKES_FADE;
+	static final Option.Bool SHOW_MOUSE = HudElementOptions.KEYSTROKES_SHOW_MOUSE;
+	static final Option.Bool SHOW_CPS = HudElementOptions.KEYSTROKES_SHOW_CPS;
+	static final Option.Bool SHOW_SPACE = HudElementOptions.KEYSTROKES_SHOW_SPACE;
+	static final Option.Rgb PRESSED_COLOR = HudElementOptions.KEYSTROKES_PRESSED_COLOR;
+	static final Option.IntRange OPACITY = HudElementOptions.KEYSTROKES_OPACITY;
+	static final Option.IntRange KEY_GAP = HudElementOptions.KEYSTROKES_KEY_GAP;
 	private static final HudFrame FRAME = HudFrame.of("hud", "keystrokes", false);
 	private static final HudTextStyle STYLE = HudTextStyle.of("hud", "keystrokes", 0xFFFFFF, false);
 

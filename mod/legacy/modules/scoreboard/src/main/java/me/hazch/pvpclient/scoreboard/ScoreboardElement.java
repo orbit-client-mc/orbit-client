@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import me.hazch.pvpclient.core.config.ClientConfig;
+import me.hazch.pvpclient.core.config.Option;
 import me.hazch.pvpclient.core.hud.ClientHud;
 import me.hazch.pvpclient.core.hud.HudAnchor;
 import me.hazch.pvpclient.core.hud.HudElement;
@@ -28,6 +29,11 @@ import net.minecraft.text.Formatting;
 public final class ScoreboardElement implements HudElement {
 
 	private static final String KEY = "scoreboard.scoreboard";
+	/** Vanilla's look by default (see {@link ScoreboardOptions}): black behind the rows, text without a shadow. */
+	static final HudFrame FRAME = HudFrame.of(ScoreboardOptions.SECTION, "", ScoreboardOptions.VANILLA_BACKGROUND,
+		ScoreboardOptions.VANILLA_OPACITY, ScoreboardOptions.VANILLA_PADDING);
+	static final HudTextStyle TEXT = HudTextStyle.of(ScoreboardOptions.SECTION, "",
+		ScoreboardOptions.VANILLA_TEXT_COLOR, ScoreboardOptions.VANILLA_TEXT_SHADOW);
 	private static final int LINE = 9;
 	private static final int PADDING = 2;
 	private static final int TITLE_GAP = 1;
@@ -59,6 +65,13 @@ public final class ScoreboardElement implements HudElement {
 		return registered != null && ClientHud.placement(registered).visible();
 	}
 
+	/** The box and text options this element declares; the module registers them with {@link ScoreboardOptions#ALL}. */
+	public static List<Option<?>> options() {
+		List<Option<?>> options = new ArrayList<>(FRAME.options());
+		options.addAll(TEXT.options());
+		return List.copyOf(options);
+	}
+
 	@Override
 	public String id() {
 		return "scoreboard";
@@ -81,12 +94,12 @@ public final class ScoreboardElement implements HudElement {
 
 	@Override
 	public HudFrame frame() {
-		return ScoreboardOptions.FRAME;
+		return FRAME;
 	}
 
 	@Override
 	public List<Setting> generalSettings() {
-		return ScoreboardOptions.FRAME.settingsWith(ScoreboardOptions.TEXT);
+		return FRAME.settingsWith(TEXT);
 	}
 
 	@Override
@@ -198,11 +211,11 @@ public final class ScoreboardElement implements HudElement {
 		}
 		TextRenderer text = minecraft.textRenderer;
 		// Names the server colours keep their colour; the style's is for the rest.
-		HudTextStyle style = ScoreboardOptions.TEXT;
+		HudTextStyle style = TEXT;
 		int y = 0;
 		if (ClientConfig.get(ScoreboardOptions.TITLE)) {
-			if (ScoreboardOptions.FRAME.hasBackground()) {
-				int around = ScoreboardOptions.FRAME.padding();
+			if (FRAME.hasBackground()) {
+				int around = FRAME.padding();
 				GuiElement.fill(-around, -around, width + around, LINE, TITLE_SHADE);
 			}
 			style.drawText(text, title, (width - titleWidth) / 2, 0, HudTextStyle.STYLED);

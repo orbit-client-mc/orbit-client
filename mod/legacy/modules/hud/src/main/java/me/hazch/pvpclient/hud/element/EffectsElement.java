@@ -25,10 +25,10 @@ import net.minecraft.resource.Identifier;
 /** Active potion effects with icon, level and time left. Rows are rebuilt every frame only while effects exist. */
 public final class EffectsElement implements HudElement {
 
-	static final Option.Bool SHOW_ICONS = Option.bool("hud", "effectsIcons", true);
-	static final Option.Bool SHOW_NAMES = Option.bool("hud", "effectsNames", true);
-	static final Option.Rgb TIME_COLOR = Option.rgb("hud", "effectsTimeColor", 0xAAAAAA);
-	static final Option.Bool BLINK = Option.bool("hud", "effectsBlink", false);
+	static final Option.Bool SHOW_ICONS = HudElementOptions.EFFECTS_SHOW_ICONS;
+	static final Option.Bool SHOW_NAMES = HudElementOptions.EFFECTS_SHOW_NAMES;
+	static final Option.Rgb TIME_COLOR = HudElementOptions.EFFECTS_TIME_COLOR;
+	static final Option.Bool BLINK = HudElementOptions.EFFECTS_BLINK;
 	private static final HudFrame FRAME = HudFrame.of("hud", "effects", false);
 	private static final HudTextStyle STYLE = HudTextStyle.of("hud", "effects", 0xFFFFFF);
 
